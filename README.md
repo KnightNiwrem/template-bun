@@ -5,7 +5,7 @@ and formatting.
 
 ## Getting started
 
-Install [Bun](https://bun.sh/docs/installation) 1.4.4, then install dependencies:
+Install [Bun](https://bun.sh/docs/installation) 1.4.5, then install dependencies:
 
 ```sh
 bun install --frozen-lockfile
