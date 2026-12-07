@@ -3,7 +3,7 @@ import { html, type SafeHtml } from './safeHtml.ts';
 
 /** Small visual scales shared by the board's sections. */
 
-const REVERSAL_COST_LABEL: Record<ReversalCost, string> = {
+export const REVERSAL_COST_LABEL: Record<ReversalCost, string> = {
   irreversible: 'Cannot be undone',
   costly: 'Costly to undo',
   cheap: 'Cheap to undo',
@@ -49,6 +49,16 @@ export function effortScale(effort: DecisionOption['effort']): SafeHtml {
   return threeStepScale('Effort', EFFORT_LEVEL[effort], effort);
 }
 
+/** Effort as a three-step scale followed by its word; the caller supplies the row or label. */
+export function effortMeter(effort: DecisionOption['effort']): SafeHtml {
+  return threeStepScale('', EFFORT_LEVEL[effort], effort);
+}
+
 export function recordId(id: string): SafeHtml {
   return html`<span class="id">${id}</span>`;
+}
+
+/** The option's key in a circle, as the user types it when answering. */
+export function optionKey(key: string): SafeHtml {
+  return html`<span class="option__key">${key}</span>`;
 }
