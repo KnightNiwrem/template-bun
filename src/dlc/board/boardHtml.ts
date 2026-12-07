@@ -54,10 +54,11 @@ function summaryItems(board: Board): string[] {
   const yellowOrRedCount = board.plan.filter((step) => step.reviewLoad !== 'within-budget').length;
 
   return [
+    board.problem.status === 'draft' ? 'Problem statement to confirm' : undefined,
     countOf(answerCount, 'decision needs your answer', 'decisions need your answer'),
     countOf(reconfirmationCount, 'decision to re-confirm', 'decisions to re-confirm'),
     countOf(board.openQuestions.length, 'question for you', 'questions for you'),
-    countOf(board.plan.length, 'slice planned', 'slices planned'),
+    countOf(board.plan.length, 'slice in the plan', 'slices in the plan'),
     countOf(yellowOrRedCount, 'slice over the review budget', 'slices over the review budget'),
   ].filter((item) => item !== undefined);
 }

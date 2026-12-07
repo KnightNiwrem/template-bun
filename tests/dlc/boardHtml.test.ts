@@ -25,6 +25,7 @@ test('summarises what waits on the user and shows it costliest first', async () 
   expect(page).toContain('<li>2 decisions need your answer</li>');
   expect(page).toContain('<li>1 decision to re-confirm</li>');
   expect(page).toContain('<li>1 question for you</li>');
+  expect(page).toContain('<li>4 slices in the plan</li>');
   expect(page).toContain('<li>1 slice over the review budget</li>');
 
   const positionOf = (cardId: string): number => page.indexOf(`id="${cardId}"`);
@@ -58,6 +59,7 @@ test('asks the user to confirm a draft problem and escapes its text', () => {
     buildBoard(buildRecordSet({ problems: [problem] }), problem, EXAMPLE_TODAY),
   );
 
+  expect(page).toContain('<li>Problem statement to confirm</li>');
   expect(page).toContain('Is this the right problem?');
   expect(page).toContain('Exports &lt;b&gt;fail&lt;/b&gt; &amp; nobody knows.');
   expect(page).toContain('<kbd>P-001 yes</kbd>');
