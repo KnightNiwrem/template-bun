@@ -2,7 +2,7 @@ id: S-050
 title: Briefing summary and the problem section
 status: built
 problem: P-003
-outcome: The page opens with the problem, the proposal, and the asks, then shows today against the proposal.
+outcome: The page opens with the problem as today against the proposal; the problem in depth is folded away.
 dependsOn: [S-048, S-049]
 reliesOn: [D-012]
 estimatedLines: 360

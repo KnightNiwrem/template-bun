@@ -38,11 +38,11 @@ proposal:
     - { id: produce, who: Invoice app, does: Produces one file of the invoices }
     - { id: receive, who: Accounting tool, kind: outside, does: Imports the file }
 mechanism:
-  says: The app reads one customer's invoices for the month and streams them as CSV
+  says: The app reads one customer's invoices for the month and writes them as one CSV file
   steps:
     - { id: query, who: Invoice app, does: Reads one customer's invoices for the month }
     - { id: rows, who: Export writer, does: Turns each invoice into a CSV row }
-    - { id: stream, who: Invoice app, does: Streams the rows as a download }
+    - { id: file, who: Invoice app, does: Hands the customer the file }
 raisedBy: user
 raisedOn: 2026-11-02
 revisitWhen:

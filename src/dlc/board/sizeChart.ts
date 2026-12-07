@@ -12,14 +12,6 @@ const STATES_IN_LEGEND = [
   { state: 'waiting', words: 'waiting for your answer' },
 ] as const;
 
-const FLAGS_IN_LEGEND = [
-  { load: 'yellow-flag', words: `above ${REVIEW_BUDGET.yellowFlagAboveLines} lines` },
-  {
-    load: 'red-flag',
-    words: `above ${REVIEW_BUDGET.redFlagAboveLines.toLocaleString('en-US')} lines`,
-  },
-] as const;
-
 type ChartState = (typeof STATES_IN_LEGEND)[number]['state'];
 
 /**
@@ -33,8 +25,9 @@ const PLOT_FULL_LINES = 1200;
 
 /**
  * Charts the size of every pull request in merge order against the review budget, so it can be
- * seen at a glance whether each is small enough for a person to review. The legend counts the
- * pull requests in each state, which is where the plan stands.
+ * seen at a glance whether each is small enough for a person to review. A bar's colour is its
+ * state, and the legend counts the pull requests in each, which is where the plan stands. A bar
+ * that passes a flag line shows it by its height and by its number, set in the flag's colour.
  */
 export function renderSizeChart(board: Board): SafeHtml {
   const share = (lines: number): number => Math.min(100, (lines / PLOT_FULL_LINES) * 100);
@@ -81,16 +74,6 @@ export function renderSizeChart(board: Board): SafeHtml {
           .map(
             (entry) =>
               html`<span><i class="legend__state size-bar--${entry.state}"><i></i></i> ${entry.count} ${entry.words}</span>`,
-          )}
-        ${FLAGS_IN_LEGEND.map(({ load, words }) => ({
-          load,
-          words,
-          count: board.plan.filter((step) => step.reviewLoad === load).length,
-        }))
-          .filter((entry) => entry.count > 0)
-          .map(
-            (entry) =>
-              html`<span><i class="legend__state load--${entry.load}"><i></i></i> ${entry.count} ${entry.words}</span>`,
           )}
       </p>
     </figure>`;

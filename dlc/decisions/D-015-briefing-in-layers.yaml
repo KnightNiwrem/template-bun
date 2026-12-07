@@ -1,0 +1,67 @@
+id: D-015
+title: How much the briefing shows at once
+question: How should a briefing with a lot to say avoid being a wall of text?
+status: tentative
+problem: P-003
+appliesTo: The page written by the board tool. What the records hold is unaffected.
+criteria:
+  - { id: light, label: A newcomer reads it in two minutes }
+  - { id: answerable, label: Asks can be answered from the page }
+  - { id: complete, label: Nothing the reader needs is lost }
+  - { id: kept, label: Stays light as the work grows }
+options:
+  - key: a
+    name: Layers under a reading budget
+    summary: The open page is the brief; detail opens from the line it supports; the tool counts the words.
+    ratings:
+      - { criterion: light, rating: strong, note: About 450 words }
+      - { criterion: answerable, rating: strong, note: One row per ask }
+      - { criterion: complete, rating: fair, note: Detail is a click away }
+      - { criterion: kept, rating: strong, note: The tool fails a red flag }
+    risks:
+      - risk: Something needed to answer ends up behind a fold
+        likelihood: medium
+        impact: medium
+        mitigation: Cold readers are asked whether each row can be answered on its own
+    effort: medium
+    reversal:
+      cost: cheap
+      how: Open the folds by default; the records and sections are unchanged.
+  - key: b
+    name: Trim the text in place
+    summary: Keep everything open and shorten each part.
+    ratings:
+      - { criterion: light, rating: weak, note: Six screens stay six screens }
+      - { criterion: answerable, rating: fair }
+      - { criterion: complete, rating: strong }
+      - { criterion: kept, rating: weak, note: Grows with every decision }
+    effort: small
+    reversal:
+      cost: trivial
+      how: Restore the text.
+  - key: c
+    name: Several pages
+    summary: A summary page that links to a page per decision and a page for the plan.
+    ratings:
+      - { criterion: light, rating: strong }
+      - { criterion: answerable, rating: fair, note: Answering means leaving the page }
+      - { criterion: complete, rating: strong }
+      - { criterion: kept, rating: fair }
+    risks:
+      - risk: A briefing of several files cannot be attached or published as one page
+        likelihood: high
+        impact: medium
+    effort: large
+    reversal:
+      cost: cheap
+      how: Join the pages back into one.
+recommended: a
+rationale: Readers stopped at the first comparison table; with layers they reached every ask, and rated the text 2 of 5.
+confidence: medium
+chosen: a
+decidedBy: agent
+decidedOn: 2026-12-07
+restsOn: [C-018, C-017]
+revisitWhen:
+  - The user has to open most folds to answer a round of asks
+  - The user still finds the open page heavy to read

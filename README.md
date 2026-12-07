@@ -38,7 +38,7 @@ verifies the result.
 ### What to expect
 
 1. **You state a problem.** The agent gathers context on its own, restates the problem, and shows
-   you a decision board. You confirm the statement or correct it.
+   you a briefing. You confirm the statement or correct it.
 2. **You decide what is hard to undo.** Every choice is rated by what reversing it would take. The
    agent asks you about choices that are costly or impossible to undo, and about matters of intent
    or taste. It decides the cheap ones itself and reports them, and you can overrule any of them.
@@ -49,27 +49,33 @@ verifies the result.
 ### The briefing
 
 `bun run dlc board` writes `dlc/board.html`, a single page that needs no server or network. It is
-laid out the way a consultant would brief a room:
+built in layers, so that you can take in the whole of it before the detail of any part.
 
-- **The answer first**: the problem, the proposal, what is needed from you, and where the work
-  stands, on the first screen.
-- **The problem and the proposal**: the story of how things go today, with the painful step in
-  red and its reason written on it; how big the problem is; the story of how things would go under
-  the proposal; the parts of the problem; and the assumptions that are not yet proven.
-- **Needed from you**: each ask on one line with the recommendation and what waits on it, hardest
-  to undo first. Each decision then leads with the recommendation and shows why: how things would
-  go under an option or a sample of what it produces, the options compared on the same criteria,
-  the risks with what would be done about them, and when the choice hardens. A choice that is
-  cheap to undo takes less room than one that is not.
-- **Decided so far**: one line per decision, with the reasons folded away.
-- **Plan**: what happens next and who does it, every pull request charted against the review
-  budget, the pull requests in merge order with what each delivers, and a guide for reviewers.
-- **Reference**: the problems in full and what the work rests on, folded away.
+The page as it opens is the brief, and takes about two minutes to read:
 
-Answer a decision by replying in the chat with its code, for example `D-001 a`.
+- **The problem and the proposal**: how things go today, with the painful step in red and its
+  reason written on it; how big the problem is; how things would go under the proposal, with one
+  line on how it works; and the least proven thing the proposal rests on.
+- **What is needed from you**: one row per ask, hardest to undo first. A row gives the question,
+  the answer recommended, what undoing it would cost, and the reply to type, for example
+  `D-001 a`. Pull requests waiting for your review are asks too.
+- **What happens next**: who does what, and every pull request charted against the review budget.
+
+Everything else opens on request:
+
+- **Behind each ask**: the recommendation with its main risk, how things would go under each
+  option or a sample of what it produces, the options compared on the same criteria, when the
+  choice hardens, and one step further in, every risk and what the decision rests on. A choice
+  that is cheap to undo shows less than one that is not.
+- **Background**: the problem in depth, the decisions already taken with what would reopen each,
+  the pull requests one by one with a guide for reviewers, and the sources.
+
+The command reports how many words the open page asks you to read: a yellow flag above 450, and
+above 700 a red flag that fails it.
 
 The agent checks a briefing before showing it: it has a fresh reader with no context read the
-page and say back what the problem is, what is proposed, what is asked, and where things stand.
+page and say back what the problem is, what is proposed, what is asked, and where things stand,
+and which parts it skipped.
 
 ### Decisions are tentative by default
 

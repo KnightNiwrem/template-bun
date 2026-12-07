@@ -10,8 +10,14 @@ import { painsEndedBy, renderEndedPains, renderStory } from '../storyStrip.ts';
  *
  * @param showsEveryStory false to open only the preferred option's story and fold the others
  *   away, for a choice whose stakes do not justify a screenful
+ * @param drawsToday false when the reader has already been shown today's story elsewhere; the
+ *   options are still compared against it
  */
-export function renderOptionShowcase(decision: Decision, showsEveryStory = true): SafeHtml | false {
+export function renderOptionShowcase(
+  decision: Decision,
+  showsEveryStory = true,
+  drawsToday = true,
+): SafeHtml | false {
   const pictured = decision.options.filter((option) => option.picture !== undefined);
   const sampled = decision.options.filter((option) => option.sample !== undefined);
   if (pictured.length === 0 && sampled.length === 0 && decision.today === undefined) return false;
@@ -19,8 +25,8 @@ export function renderOptionShowcase(decision: Decision, showsEveryStory = true)
   return html`
     <div class="showcase">
       ${
-        (pictured.length > 0 || decision.today !== undefined) &&
-        renderStories(decision, pictured, showsEveryStory)
+        (pictured.length > 0 || (drawsToday && decision.today !== undefined)) &&
+        renderStories(decision, pictured, showsEveryStory, drawsToday)
       }
       ${
         sampled.length > 0 &&
@@ -36,6 +42,7 @@ function renderStories(
   decision: Decision,
   pictured: readonly DecisionOption[],
   showsEveryStory: boolean,
+  drawsToday: boolean,
 ): SafeHtml {
   const endedPainsByOption = pictured.map((option) =>
     option.picture === undefined ? [] : painsEndedBy(option.picture, decision.today),
@@ -66,6 +73,7 @@ function renderStories(
   return html`
     <div class="stories">
       ${
+        drawsToday &&
         decision.today !== undefined &&
         html`<div class="story-frame">${renderStory(decision.today, 'Today')}</div>`
       }

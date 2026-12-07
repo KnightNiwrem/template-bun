@@ -1,0 +1,17 @@
+id: S-062
+title: Reading budget for the briefing
+status: built
+problem: P-003
+outcome: The board tool counts the words on the open page, raises a yellow flag above 450, and fails above 700.
+dependsOn: [S-053]
+reliesOn: [D-015]
+estimatedLines: 260
+risk: low
+reviewFocus:
+  - "src/dlc/board/readingLoad.ts: is a closed fold the right line between what is read and what is not?"
+  - "The thresholds of 450 and 700 words come from two rounds of cold reads; are they yours?"
+skimSafe:
+  - tests/dlc/readingLoad.test.ts
+proof:
+  - bun test tests/dlc/readingLoad.test.ts
+  - bun run dlc board reports 439 words for this work and 450 for the worked example

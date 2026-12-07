@@ -130,49 +130,40 @@ function renderTerms(problem: Problem): SafeHtml {
     </div>`;
 }
 
-/** The parts of the problem, each with its difficulty, what would solve it, and what it leaves out. */
+/**
+ * The parts of the problem, a line each, opening to the part's difficulty, what would solve it,
+ * and what it leaves out.
+ */
 function renderParts(board: Board): SafeHtml {
   const sliceCount = (problemId: string): number =>
     board.plan.filter((step) => step.slice.problem === problemId).length;
   const servingTheWhole = sliceCount(board.problem.id);
-  const hasNonGoals = board.subProblems.some((part) => part.nonGoals.length > 0);
 
   return html`
-    <h3>The problem has ${board.subProblems.length} parts</h3>
-    <div class="scroll">
-      <table class="grid-table">
-        <thead>
-          <tr>
-            <th>Part</th>
-            <th>Who has what difficulty</th>
-            <th>Solved when</th>
-            ${hasNonGoals && html`<th>Not in scope</th>`}
-          </tr>
-        </thead>
-        <tbody>
-          ${board.subProblems.map(
-            (part) => html`
-              <tr>
-                <th scope="row">
-                  ${part.title}
-                  ${sliceCount(part.id) > 0 && html`<small>${describePullRequests(board, part)}</small>`}
-                </th>
-                <td>${part.statement}</td>
-                <td>${renderCellList(part.successSignals)}</td>
-                ${hasNonGoals && html`<td>${renderCellList(part.nonGoals)}</td>`}
-              </tr>`,
-          )}
-        </tbody>
-      </table>
-    </div>
-    ${
-      servingTheWhole > 0 &&
-      html`
-        <p class="quiet">
-          ${servingTheWhole} more pull ${servingTheWhole === 1 ? 'request serves' : 'requests serve'}
-          the problem as a whole.
-        </p>`
-    }`;
+    <div class="parts">
+      <h3>The problem has ${board.subProblems.length} parts</h3>
+      ${board.subProblems.map(
+        (part) => html`
+          <details class="fold">
+            <summary>
+              <span>
+                ${part.title}
+                ${sliceCount(part.id) > 0 && html`<span class="quiet">${describePullRequests(board, part)}</span>`}
+              </span>
+            </summary>
+            <p>${part.statement}</p>
+            ${renderTerms(part)}
+          </details>`,
+      )}
+      ${
+        servingTheWhole > 0 &&
+        html`
+          <p class="quiet">
+            ${servingTheWhole} more pull ${servingTheWhole === 1 ? 'request serves' : 'requests serve'}
+            the problem as a whole.
+          </p>`
+      }
+    </div>`;
 }
 
 function describePullRequests(board: Board, part: Problem): string {
@@ -180,8 +171,4 @@ function describePullRequests(board: Board, part: Problem): string {
   const mergedCount = slices.filter((slice) => slice.status === 'merged').length;
   const count = `${slices.length} pull ${slices.length === 1 ? 'request' : 'requests'}`;
   return mergedCount > 0 ? `${mergedCount} of ${count} merged` : count;
-}
-
-function renderCellList(items: readonly string[]): SafeHtml {
-  return html`<ul>${items.map((item) => html`<li>${item}</li>`)}</ul>`;
 }

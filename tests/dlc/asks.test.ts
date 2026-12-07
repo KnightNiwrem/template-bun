@@ -55,7 +55,7 @@ describe('next steps', () => {
   test('lists what happens next and who does it', async () => {
     expect(listNextSteps(await exampleBoard())).toEqual([
       'You answer the 5 asks above.',
-      'Then the agent starts what was waiting: Enable export for customers; Per-line-item export file.',
+      'The agent then starts the 2 pull requests that were waiting for your answers.',
     ]);
   });
 

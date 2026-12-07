@@ -23,7 +23,7 @@ export function listNextSteps(board: Board): string[] {
   return [
     askCount > 0 ? `You answer the ${askCount === 1 ? 'ask' : `${askCount} asks`} above.` : '',
     startable.length > 0
-      ? `Then the agent starts what was waiting: ${startable.map((step) => step.slice.title).join('; ')}.`
+      ? `The agent then starts the ${plural(startable.length, 'pull request')} that ${startable.length === 1 ? 'was' : 'were'} waiting for your answers.`
       : '',
     ready('built') > 0
       ? ready('built') === 1

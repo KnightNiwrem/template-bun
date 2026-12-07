@@ -12,6 +12,9 @@ working records instead of something prepared for the people in the room.
 
 - **The answer comes first.** A reader who stops after the first screen knows the problem, what
   you propose, what you need from them, and where the work stands.
+- **It is light to read.** A page can show every fact and still fail its reader by being a slab of
+  text. The open page holds only the brief; everything behind it opens on request. See
+  [The reading budget](#the-reading-budget).
 - **There is a proposal.** The page says what will be built and shows how things would then go,
   set against how they go today, and how it works underneath for those who will build and review
   it. A problem followed directly by decisions and tasks is not a briefing; `proposal` and
@@ -33,19 +36,53 @@ working records instead of something prepared for the people in the room.
   them nothing and should not be on the page.
 - **It is candid.** What is not yet proven is stated near the top, not left in a table cell.
 
+## The reading budget
+
+The briefing is built in layers so that a newcomer can take in the whole of it before the detail
+of any part:
+
+| Layer                       | What it holds                                                                                                                                                                            |
+| :-------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The open page               | The problem as a before and after with its size, one line on how the proposal works, the least proven assumption, one row per ask, what happens next, and the size of every pull request |
+| Behind each ask             | The recommendation with its main risk, what the options look like, how they compare, and how to answer; for a pull request to review, where to look                                      |
+| Behind that, and background | Every risk, what a decision rests on, the problem in depth, decisions already taken, the pull requests one by one, and sources                                                           |
+
+`bun run dlc board` counts the words on the open page and reports them the way `budget` reports
+changed lines:
+
+| Words on the open page | Standing                                                    |
+| :--------------------- | :---------------------------------------------------------- |
+| up to 450              | Within budget: about two minutes to read                    |
+| 451 to 700             | Yellow flag: heavy; fold or cut what a newcomer needs least |
+| above 700              | Red flag: a wall of text; the command fails                 |
+
+The page decides what is folded, so the count is driven by the records. To bring it down:
+
+- **Ask less at once.** Each ask is a row. Put the choices that are hardest to undo in this round
+  and leave the rest for the next.
+- **Shorten what is drawn.** A story of six steps with a reason on each is a paragraph in boxes.
+  Keep the steps that change between today and the proposal.
+- **Say it once.** A fact that sits in a title, a step, and a measure is counted three times and
+  read three times.
+
+Do not get under the budget by moving something the reader needs in order to answer into a fold.
+A row must be answerable on its own by someone who agrees with you.
+
 ## Check before you show
 
 Do this every time records the user must act on have changed, and before every first showing.
 
 1. Run `bun run dlc check` and clear its findings. It warns about a problem with no picture of
    today or no proposal, decisions that would be described instead of shown, and text that is too
-   long to scan.
+   long to scan. Run `bun run dlc board` and bring the open page within the reading budget.
 2. Write down, in a line each, what you intend the reader to take away: the problem and who has
    it, the proposal, what is asked of them and what waits, and where the work stands.
 3. Generate the board and **read it cold**. When the session can start a fresh reader that has
    none of your context, give it only the page and ask it, as a product manager or an engineer
    hearing this for the first time, to say those four things back, how long each took to find,
-   whether it would accept this as a consultant's briefing, and what it had to read twice. Use one
+   which blocks it read and which it skipped, whether each ask could be answered from its row
+   alone, whether it would accept this as a consultant's briefing, and what it had to read twice.
+   Give it a screenshot of the page as it opens, and of one or two rows opened. Use one
    reader per audience when both will be in the room. When you cannot start one, look at a
    screenshot of the whole page yourself, top to bottom, before rereading your own records.
 4. Compare what came back with what you wrote down. Every difference is a defect in the records,
@@ -73,6 +110,10 @@ Do this every time records the user must act on have changed, and before every f
 | "You ask me to confirm what you have already built on" | Work started before the problem was confirmed; say so, and what a correction costs  |
 | "The proof comes last"                                 | The step that checks the weakest assumption sits after the work it would change     |
 | "This card tells me nothing"                           | An element drawn because the method has that stage, not because the reader needs it |
+| "It is a wall of text" or "I skipped that block"       | Too many asks in one round, long stories, or the same fact in several records       |
+| "I could not answer from the row"                      | A decision's `question` that is a label, or a question with no `because`            |
+| "It says something changed, but not what"              | The context was not marked `invalidated`, or `recommended` still names the old pick |
+| "What happens if I do not answer?"                     | A question with no `assumedMeanwhile`                                               |
 
 ## Cut the review stack from the finished code
 

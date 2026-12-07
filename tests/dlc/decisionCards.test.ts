@@ -57,7 +57,7 @@ test('a choice that is hard to undo shows the comparison open and folds only the
   expect(markup).not.toContain('class="options"');
 });
 
-test('a choice that is cheap to undo names every option in a line and folds the comparison', () => {
+test('a choice that is cheap to undo names the alternatives in a line each and folds the comparison', () => {
   const decision = buildOpenDecision({
     options: [buildOption('a'), buildOption('b')],
     mustAskBecause: 'It changes what customers see.',
@@ -68,7 +68,7 @@ test('a choice that is cheap to undo names every option in a line and folds the 
 
   expect(visibleText(beforeFold)).toBe(
     'Recommendation a Option a It matches what finance staff already import. ' +
-      'a Option a Recommended Do it the a way. b Option b Do it the b way.',
+      'Instead, you could choose b Option b Do it the b way.',
   );
   expect(visibleText(markup)).toContain('Compare the 2 options side by side');
   expect(visibleText(markup)).toContain(

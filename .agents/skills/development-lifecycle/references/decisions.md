@@ -36,6 +36,9 @@ Keeping a door open is usually worth a little extra code.
 
 ## Prepare the decision
 
+- `question`: the question the user is answering, in words someone new to the work would
+  understand. It is the line they read on the briefing, so "Which identifier should each exported
+  invoice carry?" and not "Identifier strategy". The `title` is the short name used elsewhere.
 - Two to four options that are really different. Include "defer" or "do nothing" when it is a real
   option.
 - `criteria`: the two to five things that matter in this choice, each a short label. Rate every
@@ -101,7 +104,9 @@ Collect decisions into rounds rather than asking one at a time or unloading twen
 most about five items, costliest to undo first.
 
 Show the board, and look at it yourself first: if you would have to read a card to understand it,
-the record needs a better picture, sample, or criterion. In the message that accompanies it, write
+the record needs a better picture, sample, or criterion. Each decision is one row on it: the
+question, your recommendation, what undoing that would cost, and the reply. The comparison opens
+from the row. In the message that accompanies it, write
 one or two sentences on where things stand, then one line per waiting item with your recommendation
 and the reply that answers it. Do not restate in chat what the board shows.
 
@@ -157,7 +162,10 @@ superseded or retired, `bun run dlc check` lists every rule that cites it.
 
 **When the ground moves.** When you learn that an assumption is false, set that context record to
 `invalidated` and note what you observed. `bun run dlc check` and the board then list each decision
-that rested on it for re-confirmation.
+that rested on it for re-confirmation. Before you show it, set that decision's `recommended` and
+`rationale` to what you would advise now, and leave `chosen` as it stands until the user answers.
+The board then says what is no longer true, what was chosen, and what you recommend in its place.
+If you would keep the choice, say why it still holds.
 
 **Before a choice hardens.** Before starting the slice named in a decision's `hardensAtSlice`,
 confirm the decision with the user once more. The board marks this point in the plan as the last

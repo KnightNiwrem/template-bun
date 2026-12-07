@@ -76,8 +76,9 @@ Records are YAML files under `dlc/`, one per file, named `<ID>-<short-slug>.yaml
 - `bun run dlc check` validates the records and reports what needs attention: broken references,
   decisions made without authority, decisions whose ground has moved, slices that are too large or
   blocked, and rules that cite a decision no longer in force.
-- `bun run dlc board` writes `dlc/board.html`, the visual the user reads instead of the record
-  files. Add a problem ID when several problems are in progress.
+- `bun run dlc board` writes `dlc/board.html`, the briefing the user reads instead of the record
+  files, and reports how many words its open page asks them to read. Add a problem ID when several
+  problems are in progress.
 - `bun run dlc budget --base <ref>` measures the authored lines changed since `<ref>`.
 
 Run `check` after editing records. Whenever records the user must act on have changed, regenerate

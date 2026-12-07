@@ -20,7 +20,7 @@ import { reversalMeter } from './scales.ts';
 /**
  * What is needed from the reader: a headline that says how many things and how weighty they are,
  * then one row per ask. A row carries only what is needed to answer: the question, the answer
- * proposed, what undoing it would cost, and the reply to type. The reasoning behind an ask,
+ * proposed and what it is preferred over, what undoing it would cost, and the reply to type. The reasoning behind an ask,
  * including the work it holds up, opens from its row, so a reader takes in the whole list before
  * any one of them.
  */
@@ -34,8 +34,7 @@ export function renderAsksSection(board: Board): SafeHtml {
         asks.length > 0 &&
         html`
           <p class="quiet">
-            Reply to the agent with the code shown, or in your own words. Rows open for the
-            reasoning.
+            Reply with the code shown, or in your own words. Rows open for the reasoning.
           </p>
           <ol class="asks">
             ${asks.map((ask, index) => renderAsk(board, ask, index + 1))}
@@ -87,7 +86,11 @@ function renderAsk(board: Board, ask: Ask, number: number): SafeHtml {
           <strong>Is this the right problem to solve?</strong>
           <span>${describeUnconfirmedWork(board)}</span>`,
         html`<kbd>${proposedReply(ask)}</kbd>`,
-        renderProblemDepth(board),
+        html`
+          ${renderProblemDepth(board)}
+          <p class="reply">
+            To answer, reply to the agent: <kbd>${proposedReply(ask)}</kbd> or say what to change.
+          </p>`,
       );
     case 'decide': {
       const { card } = ask;
@@ -101,7 +104,7 @@ function renderAsk(board: Board, ask: Ask, number: number): SafeHtml {
             ${card.reconfirmationReasons.map(describeMovedGround)}
           </span>`,
         html`${reversalMeter(reversalCostOfProposedAnswer(card))} <kbd>${proposedReply(ask)}</kbd>`,
-        renderDecisionCard(card, workHeldUpBy(board, card)),
+        renderDecisionCard(card, workHeldUpBy(board, card), board.problem.picture),
       );
     }
     case 'answer':
@@ -161,7 +164,12 @@ function describeProposal(card: DecisionCard): string | false {
   const { decision } = card;
   const proposed = proposedOption(decision);
   if (proposed === undefined) return false;
-  if (card.lane !== 'awaiting-reconfirmation') return `Recommended: ${proposed.name}.`;
+  if (card.lane !== 'awaiting-reconfirmation') {
+    const alternatives = decision.options
+      .filter((option) => option !== proposed)
+      .map((option) => option.name);
+    return `Recommended: ${proposed.name}, over ${alternatives.join(' or ')}.`;
+  }
 
   const current = decision.options.find((option) => option.key === decision.chosen);
   return proposed.key === decision.chosen

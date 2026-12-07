@@ -1,0 +1,9 @@
+id: C-018
+kind: fact
+status: active
+statement: >-
+  The user found the briefing a condensed wall of text. Its open page held about 1,700 to 1,850
+  words, and three readers new to it rated the amount of text 4 of 5.
+source: The user, 2026-12-07; word counts by bun run dlc board; cold reads by fresh readers
+asOf: 2026-12-07
+relatesTo: [P-003]

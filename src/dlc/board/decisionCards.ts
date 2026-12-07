@@ -3,7 +3,7 @@ import {
   proposedOption,
   type ReconfirmationReason,
 } from '../decisionStanding.ts';
-import type { Context, Decision, DecisionOption } from '../records.ts';
+import type { Context, Decision, DecisionOption, Story } from '../records.ts';
 import { reversalCostOfProposedAnswer } from './asks.ts';
 import type { DecisionCard } from './boardModel.ts';
 import { renderComparisonMatrix } from './decision/comparisonMatrix.ts';
@@ -23,13 +23,25 @@ const LEVEL_ORDER = ['low', 'medium', 'high'] as const;
  * one step further in.
  *
  * The depth follows the stakes. A choice that is costly or impossible to undo shows every
- * option's story and the comparison. One that is cheap to undo names the options in a line each,
- * shows the proposed option's story, and folds the rest away.
+ * option's story and the comparison. One that is cheap to undo names the alternatives in a line
+ * each, shows the proposed option's story, and folds the rest away.
  *
  * @param workHeldUp titles of the pull requests that cannot start until this is answered
+ * @param problemPicture the story of today already drawn for the problem; a decision whose own
+ *   story of today only repeats steps of it does not draw them again
  */
-export function renderDecisionCard(card: DecisionCard, workHeldUp: readonly string[]): SafeHtml {
+export function renderDecisionCard(
+  card: DecisionCard,
+  workHeldUp: readonly string[],
+  problemPicture?: Story,
+): SafeHtml {
   const { decision } = card;
+  const repeatsProblemPicture =
+    decision.today !== undefined &&
+    problemPicture !== undefined &&
+    decision.today.steps.every((step) =>
+      problemPicture.steps.some((drawn) => drawn.id === step.id),
+    );
   const isHardToUndo = !isCheapToReverse(reversalCostOfProposedAnswer(card));
   const matrix = renderComparisonMatrix(decision);
   const risks = renderRiskTable(decision);
@@ -40,10 +52,20 @@ export function renderDecisionCard(card: DecisionCard, workHeldUp: readonly stri
       ${renderRecommendation(card)}
       ${
         workHeldUp.length > 0 &&
-        html`<p><strong>Until you answer, this cannot start:</strong> ${workHeldUp.join('; ')}</p>`
+        html`
+          <p>
+            <strong>
+              ${
+                card.lane === 'awaiting-reconfirmation'
+                  ? 'Built on the current choice, so changing it means rework there:'
+                  : 'Until you answer, this cannot start:'
+              }
+            </strong>
+            ${workHeldUp.join('; ')}
+          </p>`
       }
-      ${!isHardToUndo && renderOptionList(decision)}
-      ${renderOptionShowcase(decision, isHardToUndo)}
+      ${!isHardToUndo && renderAlternatives(decision)}
+      ${renderOptionShowcase(decision, isHardToUndo, !repeatsProblemPicture)}
       ${
         isHardToUndo
           ? matrix
@@ -138,19 +160,28 @@ function worstRiskOf(option: DecisionOption): DecisionOption['risks'][number] | 
   return [...option.risks].sort((left, right) => rank(right) - rank(left))[0];
 }
 
-/** Every option in a line, so the keys offered in the reply mean something without opening more. */
-function renderOptionList(decision: Decision): SafeHtml {
+/**
+ * The options other than the one proposed, a line each, so the keys offered in the reply mean
+ * something without opening more.
+ */
+function renderAlternatives(decision: Decision): SafeHtml {
+  const proposed = proposedOption(decision);
   return html`
-    <ul class="options">
-      ${decision.options.map(
-        (option) => html`
-          <li data-option="${option.key}">
-            ${optionKey(option.key)} <strong>${option.name}</strong>
-            ${preferenceTag(decision, option)}
-            <span>${option.summary}</span>
-          </li>`,
-      )}
-    </ul>`;
+    <div>
+      <h3>Instead, you could choose</h3>
+      <ul class="options">
+        ${decision.options
+          .filter((option) => option !== proposed)
+          .map(
+            (option) => html`
+              <li data-option="${option.key}">
+                ${optionKey(option.key)} <strong>${option.name}</strong>
+                ${preferenceTag(decision, option)}
+                <span>${option.summary}</span>
+              </li>`,
+          )}
+      </ul>
+    </div>`;
 }
 
 /** A context record the decision rests on; one that is no longer true is struck through. */

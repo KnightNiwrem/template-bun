@@ -55,10 +55,10 @@ test('the problem section says in a line how the proposal works, with the steps 
   const fold = markup.slice(markup.indexOf('<details class="fold">'));
 
   expect(visibleText(fold)).toStartWith(
-    "How it works: The app reads one customer's invoices for the month and streams them as CSV " +
+    "How it works: The app reads one customer's invoices for the month and writes them as one CSV file " +
       "Invoice app Reads one customer's invoices for the month Export writer Turns each invoice into a CSV row",
   );
-  expect(measureReadingLoad(fold.slice(0, fold.indexOf('</details>'))).openWords).toBe(17);
+  expect(measureReadingLoad(fold.slice(0, fold.indexOf('</details>'))).openWords).toBe(19);
 });
 
 test('the problem section falls back to the statement and the outcome wanted when nothing is drawn', () => {
@@ -114,7 +114,7 @@ test('the problem in depth gives the statement and its terms', async () => {
   expect(text).not.toContain('parts');
 });
 
-test('the problem in depth shows each part with what would solve it and how far it has got', () => {
+test('the problem in depth gives each part a line that opens to the part in full', () => {
   const root = buildProblem({ id: 'P-001' });
   const records = buildRecordSet({
     problems: [
@@ -144,14 +144,18 @@ test('the problem in depth shows each part with what would solve it and how far 
     ],
   });
 
-  const text = visibleText(renderProblemDepth(buildBoard(records, root, EXAMPLE_TODAY)));
+  const depth = renderProblemDepth(buildBoard(records, root, EXAMPLE_TODAY));
+  const parts = markupOf(depth).slice(markupOf(depth).indexOf('<div class="parts">'));
 
-  expect(text).toContain(
-    'The problem has 2 parts Part Who has what difficulty Solved when ' +
-      'Totals are retyped by hand 1 of 2 pull requests merged Staff retype every total. Nobody retypes a total ' +
-      'Support exports by hand 1 pull request Support does it. Support runs no exports ' +
+  expect(visibleText(parts)).toBe(
+    'The problem has 2 parts ' +
+      'Totals are retyped by hand 1 of 2 pull requests merged Staff retype every total. ' +
+      'Who is affected Finance staff Solved when Nobody retypes a total ' +
+      'Support exports by hand 1 pull request Support does it. ' +
+      'Who is affected Finance staff Solved when Support runs no exports ' +
       '1 more pull request serves the problem as a whole.',
   );
+  expect(measureReadingLoad(parts).openWords).toBe(33);
 });
 
 test('the asks section says how weighty the asks are and gives one row each', async () => {
@@ -163,17 +167,19 @@ test('the asks section says how weighty the asks are and gives one row each', as
 
   expect(visibleText(section)).toStartWith(
     '5 things need you. 3 choices are hard to undo; take those slowly. ' +
-      'Reply to the agent with the code shown, or in your own words. Rows open for the reasoning.',
+      'Reply with the code shown, or in your own words. Rows open for the reasoning.',
   );
   expect(rows).toEqual([
-    '1 Which identifier should each exported invoice carry? Recommended: Printed invoice number. Cannot be undone D-001 a',
-    '2 What is one row of the export? Recommended: One row per invoice. Costly to undo D-002 a',
+    '1 Which identifier should each exported invoice carry? ' +
+      'Recommended: Printed invoice number, over Internal database ID or New export-only ID. Cannot be undone D-001 a',
+    '2 What is one row of the export? ' +
+      'Recommended: One row per invoice, over One row per line item. Costly to undo D-002 a',
     '3 Re-confirm: Where is the export file produced? ' +
       'Now recommended: Background job, in place of Inside the web request. ' +
       'No longer true: No customer has more than 5,000 invoices in a month. Costly to undo D-004 b',
     "4 Do accountants outside the customer's company need to download exports themselves? " +
       'If they do, exports need a way to share a file with someone who has no account. ' +
-      'Until you answer, the agent assumes: No: only people with an account download exports. C-005: your answer',
+      'Until you answer, the agent assumes: Only people with an account download exports. C-005: your answer',
     '5 Review the open pull request: Export endpoint behind a feature flag, about 380 lines',
   ]);
 });
@@ -184,7 +190,7 @@ test('the reasoning behind each ask is folded into its row, one row open at a ti
   expect(markup.match(/<details name="ask">/g)).toHaveLength(4);
   expect(markup.match(/<article class="decision /g)).toHaveLength(3);
   expect(markup).not.toContain('<details name="ask" open');
-  expect(measureReadingLoad(markup).openWords).toBeLessThan(170);
+  expect(measureReadingLoad(markup).openWords).toBeLessThan(180);
 });
 
 test('a pull request open for review is an ask that opens to where to look', async () => {
@@ -220,7 +226,7 @@ test('the asks section is honest when work is ahead of the confirmation it asks 
     visibleText(renderAsksSection(buildBoard(records, problem, EXAMPLE_TODAY)));
 
   expect(textFor(withWork)).toContain(
-    'One thing needs you. Reply to the agent with the code shown, or in your own words. ' +
+    'One thing needs you. Reply with the code shown, or in your own words. ' +
       'Rows open for the reasoning. ' +
       '1 Is this the right problem to solve? ' +
       'Work ran ahead of this question: 1 of 1 pull requests are already written or under way. ' +
@@ -270,7 +276,10 @@ test('the background folds the problem in depth, the decisions taken, and what t
   const background = renderBackgroundSection(await exampleBoard());
   const text = visibleText(background);
 
-  expect(measureReadingLoad(markupOf(background)).openWords).toBeLessThan(30);
+  expect(measureReadingLoad(markupOf(background)).openWords).toBeLessThan(45);
+  expect(text).toContain(
+    'The 4 pull requests one by one, with a guide for reviewers Order Pull request and what it delivers',
+  );
   expect(text).toContain('Background The problem in depth Finance staff at customer companies');
   expect(text).toContain(
     '2 decisions already taken, 1 by the agent for you to overrule ' +

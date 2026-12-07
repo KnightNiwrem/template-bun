@@ -4,6 +4,6 @@ status: active
 statement: Do accountants outside the customer's company need to download exports themselves?
 askedOf: user
 because: If they do, exports need a way to share a file with someone who has no account.
-assumedMeanwhile: "No: only people with an account download exports."
+assumedMeanwhile: Only people with an account download exports.
 asOf: 2026-11-04
 relatesTo: [P-001]

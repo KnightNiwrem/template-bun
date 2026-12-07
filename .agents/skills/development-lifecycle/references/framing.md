@@ -36,6 +36,10 @@ Record only what the work will rest on. This is not a tour of the codebase.
 | constraint | A requirement imposed from outside the work. | `source`: who imposes it.                              |
 | question   | Something only a person can tell you.        | `askedOf`: who can answer.                             |
 
+Give a question `because`, what the answer changes, and `assumedMeanwhile`, what you will proceed
+on until it is answered. Without them the person asked cannot tell why it matters or whether the
+work is stalled.
+
 Prefer an assumption to a question. "I am assuming customers import CSV, because the three tickets
 that name a tool all name one that does" costs the user a glance to confirm or correct. An open
 question costs them an essay. Ask an open question only when there is no sensible guess or a

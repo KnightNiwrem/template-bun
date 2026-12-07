@@ -8,6 +8,8 @@ import { html, type SafeHtml } from './safeHtml.ts';
  * @param steps the pull requests to cover, which must be part of the board's plan
  */
 export function renderReviewGuide(board: Board, steps: readonly PlanStep[]): SafeHtml {
+  const hasSkimSafe = steps.some((step) => step.slice.skimSafe.length > 0);
+
   return html`
     <div class="scroll">
       <table class="grid-table">
@@ -15,7 +17,7 @@ export function renderReviewGuide(board: Board, steps: readonly PlanStep[]): Saf
           <tr>
             <th>Pull request</th>
             <th>Look closely at</th>
-            <th>Safe to skim</th>
+            ${hasSkimSafe && html`<th>Safe to skim</th>`}
             <th>Proof</th>
           </tr>
         </thead>
@@ -30,7 +32,7 @@ export function renderReviewGuide(board: Board, steps: readonly PlanStep[]): Saf
                   </small>
                 </th>
                 <td>${renderCellList(slice.reviewFocus)}</td>
-                <td>${renderCellList(slice.skimSafe)}</td>
+                ${hasSkimSafe && html`<td>${renderCellList(slice.skimSafe)}</td>`}
                 <td>${renderCellList(slice.proof)}</td>
               </tr>`,
           )}

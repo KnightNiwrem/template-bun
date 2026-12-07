@@ -2,6 +2,8 @@ import type { Context } from '../records.ts';
 import type { Board } from './boardModel.ts';
 import { renderDecisionLog } from './decisionLog.ts';
 import { renderProblemDepth } from './problemSection.ts';
+import { renderPullRequestList } from './pullRequestList.ts';
+import { renderReviewGuide } from './reviewGuide.ts';
 import { html, type SafeHtml } from './safeHtml.ts';
 import { recordId } from './scales.ts';
 
@@ -9,8 +11,9 @@ const KIND_ORDER: readonly Context['kind'][] = ['constraint', 'assumption', 'fac
 
 /**
  * Material a reader may want but does not need in order to answer, each piece folded under a line
- * that says what is inside: the problem in depth, the decisions already taken, and the
- * constraints, assumptions, and facts the work rests on with their sources.
+ * that says what is inside: the problem in depth, the decisions already taken, the pull requests
+ * one by one with a guide for reviewers, and the constraints, assumptions, and facts the work
+ * rests on with their sources.
  *
  * While the problem is waiting to be confirmed, its depth opens from that ask instead, so it is
  * left out here.
@@ -35,6 +38,21 @@ export function renderBackgroundSection(board: Board): SafeHtml {
           </details>`
       }
       ${renderDecisionLog(board)}
+      ${
+        board.plan.length > 0 &&
+        html`
+          <details class="fold">
+            <summary>
+              The ${board.plan.length === 1 ? 'pull request' : `${board.plan.length} pull requests`}
+              one by one, with a guide for reviewers
+            </summary>
+            ${renderPullRequestList(board)}
+            <details class="fold">
+              <summary>For reviewers: where to look in each, and the proof it works</summary>
+              ${renderReviewGuide(board, board.plan)}
+            </details>
+          </details>`
+      }
       ${
         understanding.length > 0 &&
         html`
