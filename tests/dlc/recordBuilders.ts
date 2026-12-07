@@ -54,6 +54,7 @@ export function buildOption(
     gains: [],
     costs: [],
     risks: [],
+    ratings: [],
     effort: 'small',
     reversal: { cost: reversalCost, how: 'Replace it in one pull request.' },
     ...overrides,

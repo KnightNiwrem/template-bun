@@ -17,6 +17,57 @@ const contextId = z.string().regex(/^C-\d{3,}$/, 'expected an ID like C-001');
 const decisionId = z.string().regex(/^D-\d{3,}$/, 'expected an ID like D-001');
 const sliceId = z.string().regex(/^S-\d{3,}$/, 'expected an ID like S-001');
 
+const slug = z.string().regex(/^[a-z][a-z0-9-]*$/, 'expected a lowercase slug like "web-app"');
+
+/** Text that must fit inside a drawing or a table cell. */
+function label(maxLength: number) {
+  return z.string().trim().min(1).max(maxLength);
+}
+
+/**
+ * A boxes-and-arrows picture of how something works. Nodes that keep the same `id` across the
+ * pictures of one decision are drawn in the same place, so the pictures can be compared.
+ */
+export const diagramSchema = z.strictObject({
+  /** The direction the links run in. */
+  flows: z.enum(['right', 'down']).default('right'),
+  nodes: z
+    .array(
+      z.strictObject({
+        id: slug,
+        label: label(32),
+        /** A person or team, a step or component, a place data rests, or something outside. */
+        kind: z.enum(['actor', 'step', 'store', 'external']).default('step'),
+        /** Whether the problem is felt here. */
+        pain: z.boolean().default(false),
+      }),
+    )
+    .min(2)
+    .max(12),
+  links: z
+    .array(
+      z.strictObject({
+        from: slug,
+        to: slug,
+        label: label(28).optional(),
+        pain: z.boolean().default(false),
+      }),
+    )
+    .min(1),
+});
+export type Diagram = z.infer<typeof diagramSchema>;
+
+/** A small table showing concretely what an option produces. */
+export const sampleSchema = z.strictObject({
+  caption: label(60).optional(),
+  columns: z.array(label(24)).min(1).max(6),
+  rows: z
+    .array(z.array(z.string().max(32)))
+    .min(1)
+    .max(5),
+});
+export type Sample = z.infer<typeof sampleSchema>;
+
 /** How expensive it is to change a choice after acting on it, ordered cheapest first. */
 export const REVERSAL_COSTS = ['trivial', 'cheap', 'costly', 'irreversible'] as const;
 export const reversalCostSchema = z.enum(REVERSAL_COSTS);
@@ -37,6 +88,8 @@ export const problemSchema = z.strictObject({
   nonGoals: z.array(text).default([]),
   /** The wider problem this one is a part of. */
   partOf: problemId.optional(),
+  /** How things work today, with the places the problem is felt marked as `pain`. */
+  picture: diagramSchema.optional(),
   raisedBy: text,
   raisedOn: isoDate,
   /** Conditions under which this problem statement stops being valid. */
@@ -79,6 +132,20 @@ export const decisionOptionSchema = z.strictObject({
   gains: z.array(text).default([]),
   costs: z.array(text).default([]),
   risks: z.array(z.strictObject({ risk: text, likelihood: level, impact: level })).default([]),
+  /** How well the option does on each of the decision's criteria. */
+  ratings: z
+    .array(
+      z.strictObject({
+        criterion: slug,
+        rating: z.enum(['strong', 'fair', 'weak']),
+        note: label(60).optional(),
+      }),
+    )
+    .default([]),
+  /** How things would work under this option; compared with the decision's `today`. */
+  picture: diagramSchema.optional(),
+  /** What this option concretely produces. */
+  sample: sampleSchema.optional(),
   effort: z.enum(['small', 'medium', 'large']),
   /** What changing away from this option later would take. */
   reversal: z.strictObject({ cost: reversalCostSchema, how: text }),
@@ -97,6 +164,10 @@ export const decisionSchema = z.strictObject({
   problem: problemId,
   /** What the decision covers, so it is not stretched to cases it never considered. */
   appliesTo: text,
+  /** How things work today, as the starting point the options' pictures are compared with. */
+  today: diagramSchema.optional(),
+  /** What matters in this choice; every option is rated on each. */
+  criteria: z.array(z.strictObject({ id: slug, label: label(40) })).default([]),
   options: z.array(decisionOptionSchema).min(2),
   recommended: optionKey.optional(),
   /** Why the recommended or chosen option is preferred. */
