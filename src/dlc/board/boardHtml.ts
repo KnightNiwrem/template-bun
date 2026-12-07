@@ -1,8 +1,11 @@
 import type { Board } from './boardModel.ts';
 import { BOARD_STYLES } from './boardStyles.ts';
+import { renderDecisionLogSection } from './decisionLogSection.ts';
 import { cardsNeedingTheUser, renderNeedsYouSection } from './needsYouSection.ts';
+import { renderPlanSection } from './planSection.ts';
 import { html, SafeHtml } from './safeHtml.ts';
 import { recordId } from './scales.ts';
+import { renderUnderstandingSection } from './understandingSection.ts';
 
 /**
  * Renders the board as one self-contained HTML document: no scripts and no network requests, so
@@ -34,6 +37,9 @@ export function renderBoardHtml(board: Board): string {
         </ul>
       </header>
       ${renderNeedsYouSection(board)}
+      ${renderPlanSection(board)}
+      ${renderUnderstandingSection(board)}
+      ${renderDecisionLogSection(board)}
     </main>
   </body>
 </html>

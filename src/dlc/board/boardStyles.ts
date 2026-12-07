@@ -174,9 +174,57 @@ kbd {
 .questions { display: grid; gap: 6px; max-width: 75ch; }
 .reply { font-size: 14px; color: var(--ink-muted); }
 
+/* Shared label-and-value rows. */
+.slice__facts, .log__facts, .brief { display: grid; gap: 6px; font-size: 13px; }
+.slice__facts > div, .log__facts > div, .brief > div { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 0 12px; }
+.slice__facts dt, .log__facts dt, .brief dt { color: var(--ink-muted); }
+.status { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--rule); white-space: nowrap; }
+.status--in-progress, .status--in-review { border-color: var(--accent); color: var(--accent); }
+
+/* Plan: a ladder of slices, each drawn against the review budget. */
+.plan { display: grid; gap: 10px; padding: 0; margin: 0; list-style: none; }
+.slice { display: grid; gap: 10px; padding: 16px 20px; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; }
+.slice--merged { opacity: 0.7; }
+.slice__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.slice__head h3 { font-size: 16px; margin-right: auto; }
+.size { display: grid; grid-template-columns: minmax(120px, 360px) auto 1fr; align-items: center; gap: 10px; font-size: 13px; }
+.size__track { position: relative; height: 10px; border-radius: 5px; background: var(--paper); border: 1px solid var(--rule); }
+.size__fill { height: 100%; border-radius: 5px; background: var(--undo-trivial); }
+.size__track i { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink-muted); }
+.size__lines { font-variant-numeric: tabular-nums; font-weight: 600; }
+.size--yellow-flag .size__fill { background: var(--undo-costly); }
+.size--yellow-flag .size__note { color: var(--undo-costly); font-weight: 600; }
+.size--red-flag .size__fill { background: var(--undo-irreversible); }
+.size--red-flag .size__note { color: var(--undo-irreversible); font-weight: 600; }
+.checkpoint { padding: 10px 16px; border: 1.5px dashed var(--undo-costly); border-radius: 10px; font-size: 14px; }
+.checkpoint ul { padding-top: 4px; display: grid; gap: 2px; }
+
+/* Understanding: the problem in full, then context in three columns. */
+.brief { padding: 16px 20px; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; font-size: 14px; }
+.context { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.context__column { display: grid; gap: 8px; align-content: start; padding: 16px; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; }
+.context__column h3 { font-size: 15px; }
+.context__column > .quiet { font-size: 12px; }
+.context__column ul { display: grid; gap: 12px; }
+.context__item { display: grid; gap: 2px; justify-items: start; font-size: 14px; }
+.context__item--invalidated .context__statement { text-decoration: line-through; text-decoration-color: var(--undo-irreversible); }
+.context__source { font-size: 12px; color: var(--ink-muted); }
+
+/* Decision log: dashed means tentative, solid means firm. */
+.log { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+.log__entry { display: grid; gap: 8px; align-content: start; padding: 16px; background: var(--surface); border: 2px dashed var(--rule); border-radius: 10px; font-size: 14px; }
+.log__entry--firm { border: 2px solid var(--ink-muted); }
+.log__entry--history { opacity: 0.65; border-style: dotted; }
+.log__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.log__head h3 { font-size: 16px; }
+.log__facts > div { grid-template-columns: 100px minmax(0, 1fr); }
+
 @media (max-width: 720px) {
   .map { grid-template-columns: 1fr; }
   .map__rule--user, .map__rule--agent { grid-column: 1; }
   .map__rule--user { grid-row: 3; }
+  .slice__facts > div, .brief > div { grid-template-columns: 1fr; }
+  .size { grid-template-columns: 1fr auto; }
+  .size__note { grid-column: 1 / -1; }
 }
 `;
