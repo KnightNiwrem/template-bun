@@ -72,3 +72,16 @@ test('says so when nothing waits on the user', () => {
 
   expect(page).toContain('Nothing is waiting on you.');
 });
+
+test('opens with the situation: how it works today and where it hurts', async () => {
+  const page = await renderExampleBoard();
+  const situation = page.slice(
+    page.indexOf('<section class="situation">'),
+    page.indexOf('id="needs-you"'),
+  );
+
+  expect(situation).toContain('How it works today, and where it hurts');
+  expect(situation).toContain('<g class="link tone--pain">');
+  expect(situation).toContain('>retypes totals</text>');
+  expect(situation).not.toContain('The problem and its parts');
+});

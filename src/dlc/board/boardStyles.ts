@@ -104,6 +104,7 @@ kbd {
 .summary li { padding: 3px 10px; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); }
 
 .section { display: grid; gap: 16px; }
+.situation { display: grid; gap: 16px; }
 
 /* Meters: filled segments carry the value, so it reads without colour. */
 .meter { display: inline-flex; gap: 2px; vertical-align: middle; }
@@ -268,7 +269,8 @@ figcaption { font-size: 13px; font-weight: 600; display: flex; flex-wrap: wrap; 
 .legend__edge:first-child { margin-left: 0; }
 
 /* Diagrams: grey is unchanged, blue with moving dashes is new, dashed grey is removed, red is pain. */
-.diagram { display: block; max-width: 100%; height: auto; }
+/* A diagram keeps its size so its labels stay readable; its container scrolls sideways instead. */
+.diagram { display: block; max-width: none; height: auto; }
 .diagram text { font: 12px var(--font-body); fill: var(--ink); text-anchor: middle; }
 .diagram .shape { fill: var(--surface); stroke: var(--ink-muted); stroke-width: 1.5; }
 .diagram .shape--lid { fill: none; }

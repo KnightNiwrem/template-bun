@@ -7,8 +7,9 @@ import { levelScale, recordId } from './scales.ts';
 const KIND_ORDER: readonly Context['kind'][] = ['constraint', 'assumption', 'fact', 'question'];
 
 /**
- * The shared understanding behind the work: a picture of how things work today for each problem
- * that has one, the problems as a table, and the context as a table ordered by how much it binds.
+ * The shared understanding behind the work: a picture of how things work today for each part of
+ * the problem that has one (the problem's own picture opens the board), the problems as a table,
+ * and the context as a table ordered by how much it binds.
  */
 export function renderUnderstandingSection(board: Board): SafeHtml {
   const problems = [board.problem, ...board.subProblems];
@@ -19,7 +20,7 @@ export function renderUnderstandingSection(board: Board): SafeHtml {
   return html`
     <section class="section" id="understanding">
       <h2>What this rests on</h2>
-      ${problems.map(renderProblemPicture)}
+      ${board.subProblems.map(renderProblemPicture)}
       <div class="scroll">
         <table class="grid-table">
           <thead>

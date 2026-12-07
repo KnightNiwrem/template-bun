@@ -62,14 +62,25 @@ test('a picture drawn against a baseline shows what is added and what goes away'
   expect(markup).not.toContain('retypes totals');
 });
 
-test('pictures of one family share a frame, so a node sits in the same place in each', () => {
+test('pictures of one family share a width, so a node sits in the same place in each', () => {
   const layout = layoutDiagramFamily([today, withExport]);
   const first = renderDiagram(today, layout, 'today').markup;
   const second = renderDiagram(withExport, layout, 'with export', today).markup;
-  const frameOf = (markup: string) => markup.match(/viewBox="[^"]+"/)?.[0];
+  const widthOf = (markup: string) => markup.match(/viewBox="0 \d+ (\d+) \d+"/)?.[1];
   const staffBox = (markup: string) => markup.match(/<rect class="shape"[^>]+rx="16\.5"/)?.[0];
 
-  expect(frameOf(first)).toBe(frameOf(second));
+  expect(widthOf(first)).toBeDefined();
+  expect(widthOf(first)).toBe(widthOf(second));
   expect(staffBox(first)).toBeDefined();
   expect(staffBox(first)).toBe(staffBox(second));
+});
+
+test('a picture keeps only the band of the family frame it draws in', () => {
+  const layout = layoutDiagramFamily([today, withExport]);
+  const heightOf = (markup: string) => Number(markup.match(/ height="(\d+)"/)?.[1]);
+  const alone = renderDiagram(today, layoutDiagramFamily([today]), 'today').markup;
+  const inFamily = renderDiagram(today, layout, 'today').markup;
+
+  expect(heightOf(inFamily)).toBeLessThanOrEqual(layout.height);
+  expect(heightOf(inFamily)).toBeLessThanOrEqual(heightOf(alone) + 24);
 });

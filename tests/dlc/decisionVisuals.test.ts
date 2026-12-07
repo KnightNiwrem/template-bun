@@ -47,10 +47,12 @@ describe('option showcase', () => {
 
   test('stacks today and each option as pictures of one family', async () => {
     const markup = markupOf(renderOptionShowcase((await exampleCard('D-004')).decision));
-    const frames = markup.match(/viewBox="[^"]+" width/g) ?? [];
+    const frameWidths = markup
+      .match(/viewBox="[^"]+" width="\d+"/g)
+      ?.map((frame) => frame.split(' width')[1]);
 
-    expect(frames).toHaveLength(3);
-    expect(new Set(frames).size).toBe(1);
+    expect(frameWidths).toHaveLength(3);
+    expect(new Set(frameWidths).size).toBe(1);
     expect(markup).toContain('<figcaption>Today</figcaption>');
     expect(markup).toContain('<figure class="picture is-preferred" data-option="a">');
     expect(markup).toContain('Current choice');

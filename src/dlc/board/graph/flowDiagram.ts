@@ -12,7 +12,7 @@ import {
 /**
  * Draws the boxes-and-arrows pictures held in records. Pictures that belong together, such as
  * today and each option of one decision, are laid out as one family so that a node keeps its
- * place in every picture and the eye can compare them.
+ * horizontal place in every picture and the eye can compare them down the stack.
  */
 
 type DiagramNode = Diagram['nodes'][number];
@@ -75,9 +75,13 @@ export function renderDiagram(
   const removedNodes = (baseline?.nodes ?? []).filter((node) => !nodeIds.has(node.id));
   const removedLinks = (baseline?.links ?? []).filter((link) => !linkKeys.has(linkKey(link)));
 
+  const drawnNodeIds = [...diagram.nodes, ...removedNodes].map((node) => node.id);
+  const drawnLinkKeys = new Set([...diagram.links, ...removedLinks].map(linkKey));
+  const band = verticalBand(layout, drawnNodeIds, drawnLinkKeys);
+
   return html`
-    <svg class="diagram" viewBox="0 0 ${layout.width} ${layout.height}" width="${layout.width}"
-      height="${layout.height}" role="img" aria-label="${description}">
+    <svg class="diagram" viewBox="0 ${band.top} ${layout.width} ${band.height}" width="${layout.width}"
+      height="${band.height}" role="img" aria-label="${description}">
       ${ARROWHEADS}
       ${removedLinks.map((link) => renderLink(link, 'removed', layout))}
       ${diagram.links.map((link) =>
@@ -88,6 +92,34 @@ export function renderDiagram(
         renderNode(node, toneOf(node.pain, baselineNodeIds.has(node.id)), layout),
       )}
     </svg>`;
+}
+
+const BAND_MARGIN_PIXELS = 12;
+
+/**
+ * The horizontal band of the family frame that this picture actually draws in. Pictures are
+ * stacked one above another, so each keeps the frame's full width, which is what lines nodes up,
+ * and drops the empty rows above and below its own elements.
+ */
+function verticalBand(
+  layout: GraphLayout,
+  drawnNodeIds: readonly string[],
+  drawnLinkKeys: ReadonlySet<string>,
+): { top: number; height: number } {
+  const extents = [
+    ...drawnNodeIds.flatMap((id) => {
+      const node = layout.nodesById.get(id);
+      return node === undefined ? [] : [node.y - node.height / 2, node.y + node.height / 2];
+    }),
+    ...layout.links
+      .filter((link) => drawnLinkKeys.has(linkKey(link)))
+      .flatMap((link) => link.points.map((point) => point.y)),
+  ];
+  if (extents.length === 0) return { top: 0, height: layout.height };
+
+  const top = Math.max(0, Math.floor(Math.min(...extents) - BAND_MARGIN_PIXELS));
+  const bottom = Math.min(layout.height, Math.ceil(Math.max(...extents) + BAND_MARGIN_PIXELS));
+  return { top, height: bottom - top };
 }
 
 const TONES: readonly Tone[] = ['plain', 'added', 'removed', 'pain'];

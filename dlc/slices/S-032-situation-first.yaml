@@ -1,0 +1,14 @@
+id: S-032
+title: Board opens with the situation
+status: in-review
+problem: P-003
+outcome: The board opens with the picture of how things work today, and each picture drops its empty rows.
+dependsOn: [S-024, S-025]
+reliesOn: [D-010]
+estimatedLines: 167
+risk: low
+reviewFocus:
+  - "src/dlc/board/graph/flowDiagram.ts verticalBand: pictures keep the family width and crop only height."
+proof:
+  - bun test tests/dlc/flowDiagram.test.ts tests/dlc/boardHtml.test.ts
+  - Screenshots of both boards

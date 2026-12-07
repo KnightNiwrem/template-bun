@@ -37,7 +37,8 @@ export function renderProblemMap(board: Board): SafeHtml | false {
       ? [{ from: problem.partOf, to: problem.id }]
       : [],
   );
-  const layout = layoutGraph(nodes, links, 'right');
+  // The layout stacks siblings in the reverse of the order their links are given.
+  const layout = layoutGraph(nodes, links.reverse(), 'right');
 
   return html`
     <svg class="diagram problem-map" viewBox="0 0 ${layout.width} ${layout.height}"

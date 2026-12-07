@@ -1,6 +1,7 @@
 import type { Board } from './boardModel.ts';
 import { BOARD_STYLES } from './boardStyles.ts';
 import { renderDecisionLogSection } from './decisionLogSection.ts';
+import { layoutDiagramFamily, renderDiagram } from './graph/flowDiagram.ts';
 import { renderProblemMap } from './graph/problemMap.ts';
 import { cardsNeedingTheUser, draftProblemsOf, renderNeedsYouSection } from './needsYouSection.ts';
 import { renderPlanSection } from './planSection.ts';
@@ -37,7 +38,7 @@ export function renderBoardHtml(board: Board): string {
           ${summaryItems(board).map((item) => html`<li>${item}</li>`)}
         </ul>
       </header>
-      ${renderProblemMap(board) && html`<figure class="panel"><div class="scroll">${renderProblemMap(board)}</div></figure>`}
+      ${renderSituation(board)}
       ${renderNeedsYouSection(board)}
       ${renderPlanSection(board)}
       ${renderUnderstandingSection(board)}
@@ -47,6 +48,38 @@ export function renderBoardHtml(board: Board): string {
 </html>
 `;
   return page.markup;
+}
+
+/**
+ * The situation at a glance, before anything is asked: how things work today and where it hurts,
+ * and the problem with its parts when it has any.
+ */
+function renderSituation(board: Board): SafeHtml | false {
+  const { picture } = board.problem;
+  const problemMap = renderProblemMap(board);
+  if (picture === undefined && problemMap === false) return false;
+
+  return html`
+    <section class="situation">
+      ${
+        picture !== undefined &&
+        html`
+          <figure class="panel">
+            <figcaption>How it works today, and where it hurts</figcaption>
+            <div class="scroll">
+              ${renderDiagram(picture, layoutDiagramFamily([picture]), board.problem.statement)}
+            </div>
+          </figure>`
+      }
+      ${
+        problemMap !== false &&
+        html`
+          <figure class="panel">
+            <figcaption>The problem and its parts</figcaption>
+            <div class="scroll">${problemMap}</div>
+          </figure>`
+      }
+    </section>`;
 }
 
 function summaryItems(board: Board): string[] {
