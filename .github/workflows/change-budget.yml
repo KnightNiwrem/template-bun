@@ -1,0 +1,39 @@
+name: Change budget
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  change-budget:
+    name: Review size
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      # A pull request above the red flag fails until a human applies the
+      # large-change-acknowledged label, which records that they accept reviewing it whole.
+      - name: Measure authored lines against the review budget
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+          ACKNOWLEDGED: ${{ contains(github.event.pull_request.labels.*.name, 'large-change-acknowledged') }}
+        run: |
+          if [ "$ACKNOWLEDGED" = "true" ]; then
+            bun run dlc budget --base "$BASE_REF" --head HEAD --format markdown --red-flag-acknowledged | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            bun run dlc budget --base "$BASE_REF" --head HEAD --format markdown | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
