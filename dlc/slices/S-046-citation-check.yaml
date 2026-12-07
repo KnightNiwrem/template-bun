@@ -1,13 +1,13 @@
 id: S-046
 title: Citation check
-status: in-progress
+status: built
 problem: P-005
 outcome: The check reports rules in tracked files that cite a replaced or invalidated record.
-dependsOn: [S-045]
+dependsOn: [S-041]
 reliesOn: [D-004]
 estimatedLines: 200
 risk: medium
 reviewFocus:
   - "src/dlc/citationRules.ts: is writing dlc: before an ID a citation you would actually use?"
 proof:
-  - bun test for the files in this pull request
+  - Its tests pass on the working branch

@@ -4,6 +4,6 @@ status: active
 statement: Bun is installed wherever the skill's tools will run.
 source: The user provided a Bun workspace for building the skill's scripts.
 confidence: medium
-verifyBy: Ask the user which runtimes exist where they run agents.
+verifyBy: Tell the agent which runtimes exist where you run agents.
 asOf: 2026-12-07
 relatesTo: [P-007]

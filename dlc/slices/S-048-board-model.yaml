@@ -1,13 +1,13 @@
 id: S-048
 title: What the briefing says, before how it looks
-status: in-progress
+status: built
 problem: P-003
 outcome: Records are arranged into asks in priority order, where the work stands, and the plan in merge order.
-dependsOn: [S-047]
+dependsOn: [S-043]
 reliesOn: [D-003]
 estimatedLines: 480
 risk: medium
 reviewFocus:
   - "src/dlc/board/asks.ts and standing.ts: the order of asks and the wording of where things stand."
 proof:
-  - bun test for the files in this pull request
+  - Its tests pass on the working branch

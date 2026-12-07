@@ -1,26 +1,32 @@
-import type { Slice } from '../records.ts';
+import type { Problem, Slice } from '../records.ts';
+import { REVIEW_BUDGET } from '../reviewBudget.ts';
 import type { Board, PlanStep } from './boardModel.ts';
 import { html, type SafeHtml } from './safeHtml.ts';
-import { levelScale, recordId } from './scales.ts';
+import { levelScale } from './scales.ts';
 import { renderSizeChart } from './sizeChart.ts';
 import { listNextSteps } from './standing.ts';
 
 const STATE_WORDS: Record<Slice['status'], string> = {
   planned: 'Planned',
-  'in-progress': 'In progress',
-  'in-review': 'Ready for your review',
+  'in-progress': 'Being written',
+  built: 'Written, not yet opened',
+  'in-review': 'Open, waiting for your review',
   merged: 'Merged',
   dropped: 'Dropped',
 };
 
+/** Plans longer than this are summarised by part, with the full list folded underneath. */
+const LONGEST_PLAN_LISTED_OPEN = 6;
+
 /**
- * The plan: a headline saying where it stands, what happens next and who does it, the size of
- * every pull request against the review budget, the pull requests in the order they merge with
- * what each delivers, and a guide for reviewers folded underneath.
+ * The plan: a headline saying where it stands, what happens next and who does it, the estimated
+ * size of every pull request against the review budget, the work by part of the problem, the
+ * pull requests in the order they merge with what each delivers, and a guide for reviewers.
  */
 export function renderPlanSection(board: Board): SafeHtml | false {
   if (board.plan.length === 0) return false;
   const nextSteps = listNextSteps(board);
+  const isLong = board.plan.length > LONGEST_PLAN_LISTED_OPEN;
 
   return html`
     <section class="section" id="plan">
@@ -35,22 +41,26 @@ export function renderPlanSection(board: Board): SafeHtml | false {
       }
       <div class="panel">${renderSizeChart(board)}</div>
       ${board.plan.map(renderHardeningCheckpoint)}
-      <div class="scroll">
-        <table class="grid-table">
-          <thead>
-            <tr>
-              <th>Order</th>
-              <th>Pull request and what it delivers</th>
-              <th>Lines</th>
-              <th>Risk</th>
-              <th>State</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${board.plan.map(renderPlanRow)}
-          </tbody>
-        </table>
-      </div>
+      ${isLong && board.subProblems.length > 0 && renderWorkByPart(board)}
+      <details class="fold" ${isLong ? '' : 'open'}>
+        <summary>The ${board.plan.length} pull requests in merge order, and what each delivers</summary>
+        <div class="scroll">
+          <table class="grid-table">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Pull request and what it delivers</th>
+                <th>Estimated lines</th>
+                <th>Risk of getting it wrong</th>
+                <th>State</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${board.plan.map(renderPlanRow)}
+            </tbody>
+          </table>
+        </div>
+      </details>
       <details class="fold">
         <summary>For reviewers: where to look in each pull request, and the proof it works</summary>
         <div class="scroll">
@@ -72,22 +82,34 @@ export function renderPlanSection(board: Board): SafeHtml | false {
     </section>`;
 }
 
-function headlineFor(board: Board): string {
-  const count = (matches: (step: PlanStep) => boolean): number => board.plan.filter(matches).length;
-  const isWaiting = (step: PlanStep): boolean => step.blockedByDecisionIds.length > 0;
-  const inState = (state: Slice['status']) => (step: PlanStep) =>
-    step.slice.status === state && !isWaiting(step);
+function isWaiting(step: PlanStep): boolean {
+  return step.blockedByDecisionIds.length > 0;
+}
 
-  const parts = [
-    [count(inState('merged')), 'merged'],
-    [count(inState('in-review')), 'ready for your review'],
-    [count(inState('in-progress')), 'in progress'],
-    [count(inState('planned')), 'planned'],
-    [count(isWaiting), 'waiting for your answer'],
-  ] as const;
-  const described = parts.filter(([n]) => n > 0).map(([n, words]) => `${n} ${words}`);
+function headlineFor(board: Board): string {
+  const countIn = (state: Slice['status']): number =>
+    board.plan.filter((step) => step.slice.status === state && !isWaiting(step)).length;
+  const described = (
+    [
+      [countIn('merged'), 'merged'],
+      [countIn('in-review'), 'open for your review'],
+      [countIn('built'), 'written and not yet opened'],
+      [countIn('in-progress'), 'being written'],
+      [countIn('planned'), 'planned'],
+      [board.plan.filter(isWaiting).length, 'waiting for your answer'],
+    ] as const
+  )
+    .filter(([count]) => count > 0)
+    .map(([count, words]) => `${count} ${words}`);
+
   const total = board.plan.length;
-  return `${total} pull ${total === 1 ? 'request' : 'requests'}: ${described.join(', ')}.`;
+  const overCount = board.plan.filter((step) => step.reviewLoad !== 'within-budget').length;
+  const limit = REVIEW_BUDGET.yellowFlagAboveLines;
+  const sizes =
+    overCount === 0
+      ? `Each is estimated at ${limit} lines or fewer.`
+      : `${overCount} ${overCount === 1 ? 'is' : 'are'} estimated above ${limit} lines.`;
+  return `${total} pull ${total === 1 ? 'request' : 'requests'}: ${described.join(', ')}. ${sizes}`;
 }
 
 function renderHardeningCheckpoint(step: PlanStep, index: number): SafeHtml | false {
@@ -100,12 +122,51 @@ function renderHardeningCheckpoint(step: PlanStep, index: number): SafeHtml | fa
     </p>`;
 }
 
-function renderPlanRow(step: PlanStep, index: number): SafeHtml {
-  const { slice } = step;
-  const isWaiting = step.blockedByDecisionIds.length > 0;
+/** The work grouped by the part of the problem it serves, so a long plan reads as a few lines. */
+function renderWorkByPart(board: Board): SafeHtml {
+  const problems: Problem[] = [...board.subProblems, board.problem];
+  const groups = problems
+    .map((problem) => ({
+      problem,
+      steps: board.plan.filter((step) => step.slice.problem === problem.id),
+    }))
+    .filter((group) => group.steps.length > 0);
 
   return html`
-    <tr class="plan-row plan-row--${slice.status} ${isWaiting ? 'is-waiting' : ''}">
+    <div class="scroll">
+      <table class="grid-table">
+        <thead>
+          <tr>
+            <th>Part of the problem</th>
+            <th>Pull requests</th>
+            <th>Estimated lines</th>
+            <th>What they deliver</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${groups.map(
+            ({ problem, steps }) => html`
+              <tr>
+                <th scope="row">${problem.title}</th>
+                <td class="lines">${steps.length}</td>
+                <td class="lines">
+                  ${steps
+                    .reduce((total, step) => total + step.slice.estimatedLines, 0)
+                    .toLocaleString('en-US')}
+                </td>
+                <td>${steps.map((step) => step.slice.title).join('; ')}</td>
+              </tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function renderPlanRow(step: PlanStep, index: number): SafeHtml {
+  const { slice } = step;
+
+  return html`
+    <tr class="plan-row plan-row--${slice.status} ${isWaiting(step) ? 'is-waiting' : ''}">
       <td><span class="order">${index + 1}</span></td>
       <th scope="row">
         ${slice.title}
@@ -114,7 +175,7 @@ function renderPlanRow(step: PlanStep, index: number): SafeHtml {
       <td class="lines lines--${step.reviewLoad}">${slice.estimatedLines}</td>
       <td>${levelScale('', slice.risk)}</td>
       <td>
-        ${isWaiting ? 'Waits for your answer' : STATE_WORDS[slice.status]}
+        ${isWaiting(step) ? 'Waits for your answer' : STATE_WORDS[slice.status]}
         ${slice.pullRequest !== undefined && html`<small>${slice.pullRequest}</small>`}
       </td>
     </tr>`;
@@ -124,10 +185,7 @@ function renderReviewRow(step: PlanStep, index: number): SafeHtml {
   const { slice } = step;
   return html`
     <tr>
-      <th scope="row">
-        <span class="order">${index + 1}</span> ${slice.title}
-        <small>${recordId(slice.id)}</small>
-      </th>
+      <th scope="row"><span class="order">${index + 1}</span> ${slice.title}</th>
       <td>${renderCellList(slice.reviewFocus)}</td>
       <td>${renderCellList(slice.skimSafe)}</td>
       <td>${renderCellList(slice.proof)}</td>

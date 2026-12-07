@@ -37,6 +37,12 @@ proposal:
     - { id: export, who: Finance staff, kind: person, does: Click Export for the month }
     - { id: produce, who: Invoice app, does: Produces one file of the invoices }
     - { id: receive, who: Accounting tool, kind: outside, does: Imports the file }
+mechanism:
+  says: The app reads one customer's invoices for the month and streams them as CSV
+  steps:
+    - { id: query, who: Invoice app, does: Reads one customer's invoices for the month }
+    - { id: rows, who: Export writer, does: Turns each invoice into a CSV row }
+    - { id: stream, who: Invoice app, does: Streams the rows as a download }
 raisedBy: user
 raisedOn: 2026-11-02
 revisitWhen:

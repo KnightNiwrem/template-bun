@@ -1,9 +1,9 @@
 id: D-011
 title: How the skill's tools travel with it
-question: How do check, board, and budget reach a repository that uses the skill?
+question: The skill's three tools live in this repository. How should they reach other repositories?
 status: open
 problem: P-007
-appliesTo: Packaging the tools in src/dlc. The skill's instructions travel as files either way.
+appliesTo: How the tools are packaged. The skill's instructions travel as files either way.
 today:
   says: The skill's tools cannot be reached from another repository
   steps:
@@ -92,4 +92,4 @@ recommended: a
 rationale: The skill stays one folder that works offline, and nothing is published that others could depend on.
 confidence: medium
 mustAskBecause: It depends on where you keep skills and which runtimes you have.
-restsOn: [C-011, C-012]
+restsOn: [C-011, C-012, C-014]

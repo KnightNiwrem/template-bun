@@ -68,5 +68,14 @@ export function renderComparisonMatrix(decision: Decision): SafeHtml {
           </tr>
         </tbody>
       </table>
+      ${
+        decision.criteria.length > 0 &&
+        html`
+          <p class="legend">
+            <span class="ball ball--strong"></span> does well
+            <span class="ball ball--fair"></span> partly
+            <span class="ball ball--weak"></span> does poorly
+          </p>`
+      }
     </div>`;
 }

@@ -52,8 +52,8 @@ describe('option showcase', () => {
     const showcase = renderOptionShowcase((await exampleCard('D-004')).decision);
 
     expect(markupOf(showcase).match(/Retype each total/g)).toHaveLength(2);
-    expect(visibleText(showcase)).toContain('✓ Every option ends: Retype each total');
-    expect(visibleText(showcase)).not.toContain('No more:');
+    expect(visibleText(showcase)).toContain('✓ No more, under any option: Retype each total');
+    expect(visibleText(showcase)).not.toContain('No more: ');
   });
 
   test('folds away all but the preferred story when asked to', async () => {
@@ -92,10 +92,10 @@ describe('risk table', () => {
     const text = visibleText(renderRiskTable((await exampleCard('D-001')).decision));
 
     expect(text).toBe(
-      'Risk Likelihood Impact What would be done about it ' +
-        "a A later renumbering breaks customers' reconciliation low high " +
+      'Risk If you choose Likelihood Impact What would be done about it ' +
+        "A later renumbering breaks customers' reconciliation a Printed invoice number Recommended low high " +
         "Freeze the numbering scheme and say so in the export's documentation " +
-        'b Competitors estimate our volume from sequential IDs medium medium Nothing planned',
+        'Competitors estimate our volume from sequential IDs b Internal database ID medium medium Nothing planned',
     );
   });
 

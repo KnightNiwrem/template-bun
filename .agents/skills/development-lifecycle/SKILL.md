@@ -53,12 +53,12 @@ different one. Update the record first, then continue from there.
 
 Records are YAML files under `dlc/`, one per file, named `<ID>-<short-slug>.yaml`.
 
-| Type     | Folder       | ID      | Answers                                                                                   | States                                           |
-| :------- | :----------- | :------ | :---------------------------------------------------------------------------------------- | :----------------------------------------------- |
-| Problem  | `problems/`  | `P-001` | Why does this work exist, and how will we know it is solved?                              | draft, accepted, resolved, invalidated           |
-| Context  | `context/`   | `C-001` | What is known (fact), believed (assumption), imposed (constraint), or unknown (question)? | active, invalidated                              |
-| Decision | `decisions/` | `D-001` | What was chosen among which options, and what would undoing it take?                      | open, tentative, firm, superseded, retired       |
-| Slice    | `slices/`    | `S-001` | Which pull request delivers what, and what should its reviewer look at?                   | planned, in-progress, in-review, merged, dropped |
+| Type     | Folder       | ID      | Answers                                                                                   | States                                                  |
+| :------- | :----------- | :------ | :---------------------------------------------------------------------------------------- | :------------------------------------------------------ |
+| Problem  | `problems/`  | `P-001` | Why does this work exist, and how will we know it is solved?                              | draft, accepted, resolved, invalidated                  |
+| Context  | `context/`   | `C-001` | What is known (fact), believed (assumption), imposed (constraint), or unknown (question)? | active, invalidated                                     |
+| Decision | `decisions/` | `D-001` | What was chosen among which options, and what would undoing it take?                      | open, tentative, firm, superseded, retired              |
+| Slice    | `slices/`    | `S-001` | Which pull request delivers what, and what should its reviewer look at?                   | planned, in-progress, built, in-review, merged, dropped |
 
 - The field definitions are in `src/dlc/records.ts`. The [example](example) directory holds one
   complete record of each kind and state; copy from it.

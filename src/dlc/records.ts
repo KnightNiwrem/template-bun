@@ -99,6 +99,8 @@ export const problemSchema = z.strictObject({
   picture: storySchema.optional(),
   /** How things would go once the problem is solved, as currently proposed. */
   proposal: storySchema.optional(),
+  /** How the proposal works underneath, for the people who will build and review it. */
+  mechanism: storySchema.optional(),
   raisedBy: text,
   raisedOn: isoDate,
   /** Conditions under which this problem statement stops being valid. */
@@ -128,7 +130,13 @@ export const contextSchema = z.discriminatedUnion('kind', [
     verifyBy: text,
   }),
   /** Something unknown that investigation cannot settle, with who can answer it. */
-  z.strictObject({ ...contextBase, kind: z.literal('question'), askedOf: text }),
+  z.strictObject({
+    ...contextBase,
+    kind: z.literal('question'),
+    askedOf: text,
+    /** What the answer changes, so the person asked can see why it matters. */
+    because: label(120).optional(),
+  }),
 ]);
 export type Context = z.infer<typeof contextSchema>;
 
@@ -213,7 +221,11 @@ export type Decision = z.infer<typeof decisionSchema>;
 export const sliceSchema = z.strictObject({
   id: sliceId,
   title: text,
-  status: z.enum(['planned', 'in-progress', 'in-review', 'merged', 'dropped']),
+  /**
+   * `built` means the code is written but not yet opened as a pull request; `in-review` means the
+   * pull request is open and waiting for a person.
+   */
+  status: z.enum(['planned', 'in-progress', 'built', 'in-review', 'merged', 'dropped']),
   problem: problemId,
   /** What is observably true once this slice merges. */
   outcome: text,

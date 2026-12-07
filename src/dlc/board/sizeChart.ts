@@ -2,6 +2,14 @@ import { REVIEW_BUDGET } from '../reviewBudget.ts';
 import type { Board } from './boardModel.ts';
 import { html, type SafeHtml } from './safeHtml.ts';
 
+const STATES_IN_LEGEND = [
+  { state: 'merged', words: 'merged' },
+  { state: 'in-review', words: 'open for review' },
+  { state: 'built', words: 'written, not yet opened' },
+  { state: 'in-progress', words: 'being written' },
+  { state: 'planned', words: 'planned' },
+] as const;
+
 /** The plot runs a little past the red flag so that an oversized pull request overshoots it. */
 const PLOT_FULL_LINES = 1200;
 
@@ -16,9 +24,9 @@ export function renderSizeChart(board: Board): SafeHtml {
   return html`
     <figure class="size-chart">
       <figcaption>
-        Size of each pull request, in merge order
+        Estimated size of each pull request, in merge order
         <span class="quiet">
-          ${totalLines.toLocaleString('en-US')} authored lines in ${board.plan.length} pull requests
+          about ${totalLines.toLocaleString('en-US')} authored lines in ${board.plan.length} pull requests
         </span>
       </figcaption>
       <div class="size-chart__plot">
@@ -40,5 +48,13 @@ export function renderSizeChart(board: Board): SafeHtml {
           )}
         </ol>
       </div>
+      <p class="legend">
+        ${STATES_IN_LEGEND.filter(({ state }) =>
+          board.plan.some((step) => step.slice.status === state),
+        ).map(
+          ({ state, words }) =>
+            html`<span><i class="legend__state size-bar--${state}"><i></i></i> ${words}</span>`,
+        )}
+      </p>
     </figure>`;
 }

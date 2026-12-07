@@ -1,5 +1,6 @@
+import type { Slice } from '../records.ts';
 import { cardsInForce, cardsNeedingTheUser } from './asks.ts';
-import type { Board } from './boardModel.ts';
+import type { Board, PlanStep } from './boardModel.ts';
 
 /** Whether a stage of the work is finished, under way, waiting on the user, or not begun. */
 export type StageState = 'done' | 'under-way' | 'needs-you' | 'not-started';
@@ -9,95 +10,94 @@ export type Stage = { name: string; state: StageState; note: string };
 const plural = (count: number, singular: string, pluralForm = `${singular}s`): string =>
   `${count} ${count === 1 ? singular : pluralForm}`;
 
+function countSlicesIn(board: Board, ...states: Slice['status'][]): number {
+  return board.plan.filter((step) => states.includes(step.slice.status)).length;
+}
+
+function isWaiting(step: PlanStep): boolean {
+  return step.blockedByDecisionIds.length > 0;
+}
+
 /**
  * Says where the work stands, as the four stages every piece of work passes through: the problem
- * is understood, the choices are made, the work is built, and a person has reviewed it.
+ * is understood, the choices are made, the work is built, and a person has reviewed it. The
+ * counts of asks in the first two stages add up to the number of asks on the board.
  */
 export function describeStanding(board: Board): Stage[] {
-  const problems = [board.problem, ...board.subProblems];
-  const unconfirmedCount = problems.filter((problem) => problem.status === 'draft').length;
-  const waitingCount = cardsNeedingTheUser(board).length + board.openQuestions.length;
-  const takenCount = cardsInForce(board).length;
-  const slices = board.plan.map((step) => step.slice);
-  const countIn = (...states: string[]): number =>
-    slices.filter((slice) => states.includes(slice.status)).length;
-  const openedCount = countIn('in-review', 'merged');
-  const inProgressCount = countIn('in-progress');
-  const mergedCount = countIn('merged');
-  const inReviewCount = countIn('in-review');
+  const hasUnconfirmedProblem = [board.problem, ...board.subProblems].some(
+    (problem) => problem.status === 'draft',
+  );
+  const openAskCount = cardsNeedingTheUser(board).length + board.openQuestions.length;
+  const decidedCount = cardsInForce(board).length;
+  const sliceCount = board.plan.length;
+  const writtenCount = countSlicesIn(board, 'built', 'in-review', 'merged');
+  const openedCount = countSlicesIn(board, 'in-review', 'merged');
+  const inReviewCount = countSlicesIn(board, 'in-review');
+  const mergedCount = countSlicesIn(board, 'merged');
 
   return [
     {
       name: 'Understand',
-      state: unconfirmedCount > 0 ? 'needs-you' : 'done',
-      note:
-        unconfirmedCount > 0
-          ? `${plural(unconfirmedCount, 'problem statement')} to confirm`
-          : 'Problem confirmed',
+      state: hasUnconfirmedProblem ? 'needs-you' : 'done',
+      note: hasUnconfirmedProblem ? '1 ask: confirm the problem' : 'Problem confirmed',
     },
     {
       name: 'Decide',
-      state: waitingCount > 0 ? 'needs-you' : takenCount > 0 ? 'done' : 'not-started',
+      state: openAskCount > 0 ? 'needs-you' : decidedCount > 0 ? 'done' : 'not-started',
       note:
-        waitingCount > 0
-          ? `${plural(waitingCount, 'answer')} needed, ${takenCount} decided`
-          : `${takenCount} decided`,
+        openAskCount > 0
+          ? `${plural(openAskCount, 'ask')} open, ${decidedCount} decided`
+          : `${decidedCount} decided`,
     },
     {
       name: 'Build',
-      state:
-        slices.length === 0
-          ? 'not-started'
-          : openedCount === slices.length
-            ? 'done'
-            : inProgressCount + openedCount > 0
-              ? 'under-way'
-              : 'not-started',
+      state: sliceCount === 0 ? 'not-started' : writtenCount === sliceCount ? 'done' : 'under-way',
       note:
-        slices.length === 0
+        sliceCount === 0
           ? 'No pull requests planned yet'
-          : `${openedCount} of ${plural(slices.length, 'pull request')} opened, ${inProgressCount} in progress`,
+          : `${writtenCount} of ${plural(sliceCount, 'pull request')} written`,
     },
     {
       name: 'Review',
       state:
-        slices.length > 0 && mergedCount === slices.length
+        sliceCount > 0 && mergedCount === sliceCount
           ? 'done'
           : inReviewCount > 0
             ? 'needs-you'
             : 'not-started',
       note:
-        inReviewCount > 0
-          ? `${inReviewCount} ready for your review, ${mergedCount} merged`
-          : `${mergedCount} merged`,
+        openedCount === 0
+          ? 'None opened for review yet'
+          : `${inReviewCount} waiting for your review, ${mergedCount} merged`,
     },
   ];
 }
 
-/** What happens next and who does it, in order, as short sentences. */
+/** What happens next and who does it, in the order it happens, as short sentences. */
 export function listNextSteps(board: Board): string[] {
   const askCount =
     cardsNeedingTheUser(board).length +
     board.openQuestions.length +
     ([board.problem, ...board.subProblems].some((problem) => problem.status === 'draft') ? 1 : 0);
-  const stepsIn = (state: string) => board.plan.filter((step) => step.slice.status === state);
-  const waiting = board.plan.filter((step) => step.blockedByDecisionIds.length > 0);
-  const startable = (state: string) =>
-    stepsIn(state).filter((step) => step.blockedByDecisionIds.length === 0).length;
+  const waiting = board.plan.filter(isWaiting);
+  const ready = (state: Slice['status']): number =>
+    board.plan.filter((step) => step.slice.status === state && !isWaiting(step)).length;
+  const inReviewCount = countSlicesIn(board, 'in-review');
+  const toBuildCount = ready('planned') + ready('in-progress');
 
   return [
     askCount > 0 ? `You answer the ${plural(askCount, 'ask')} above.` : '',
-    startable('in-progress') > 0
-      ? `The agent opens ${plural(startable('in-progress'), 'pull request')} in the order below.`
-      : '',
-    stepsIn('in-review').length > 0
-      ? `You review ${plural(stepsIn('in-review').length, 'pull request')} in the order below.`
-      : '',
-    startable('planned') > 0
-      ? `The agent builds ${plural(startable('planned'), 'planned pull request')}.`
-      : '',
     waiting.length > 0
-      ? `Once you have answered, the agent starts: ${waiting.map((step) => step.slice.title).join('; ')}.`
+      ? `With your answers, the agent starts what was waiting: ${waiting.map((step) => step.slice.title).join('; ')}.`
+      : '',
+    ready('built') > 0
+      ? `The agent opens the ${plural(ready('built'), 'pull request')} that ${ready('built') === 1 ? 'is' : 'are'} already written, in the order below.`
+      : '',
+    inReviewCount > 0
+      ? `You review the ${plural(inReviewCount, 'pull request')} that ${inReviewCount === 1 ? 'is' : 'are'} open.`
+      : '',
+    toBuildCount > 0
+      ? `The agent builds the remaining ${plural(toBuildCount, 'pull request')}.`
       : '',
   ].filter((step) => step !== '');
 }

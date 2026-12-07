@@ -67,7 +67,7 @@ function renderStories(
         decision.today !== undefined &&
         html`<div class="story-frame">${renderStory(decision.today, 'Today')}</div>`
       }
-      ${allEndTheSame && renderEndedPains(firstEnded, 'Every option ends')}
+      ${allEndTheSame && renderEndedPains(firstEnded, 'No more, under any option')}
       ${opened.map(renderOptionStory)}
       ${
         folded.length > 0 &&

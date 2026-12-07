@@ -1,13 +1,13 @@
 id: S-044
 title: Rules that keep records showable
-status: in-progress
+status: built
 problem: P-003
 outcome: The check warns when a decision would be described instead of shown, or a sentence is too long to scan.
-dependsOn: [S-043]
+dependsOn: [S-041]
 reliesOn: [D-010]
 estimatedLines: 330
 risk: low
 reviewFocus:
   - "src/dlc/textBudgetRules.ts: are the length limits tight enough without forcing cryptic labels?"
 proof:
-  - bun test for the files in this pull request
+  - Its tests pass on the working branch

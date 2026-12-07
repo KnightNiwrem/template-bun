@@ -7,7 +7,7 @@ import { reversalMeter } from './scales.ts';
 
 /**
  * What is needed from the reader: a headline that says how many things and how weighty they are,
- * one numbered row per ask with the recommendation and what waits on it, and then each decision
+ * one numbered row per ask with the recommendation and what it blocks, and then each decision
  * in the depth its stakes deserve.
  */
 export function renderAsksSection(board: Board): SafeHtml {
@@ -35,11 +35,15 @@ function headlineFor(asks: readonly Ask[], decisionAsks: readonly DecisionCard[]
   const count = asks.length === 1 ? 'One thing needs you' : `${asks.length} things need you`;
   if (decisionAsks.length === 0) return `${count}.`;
 
-  const hardToUndo = decisionAsks.filter((card) => !isCheapToReverse(card.reversalCost));
-  if (hardToUndo.length === 0) return `${count}. Every choice among them is cheap to undo.`;
-  return hardToUndo.length === 1
+  const hardToUndo = decisionAsks.filter((card) => !isCheapToReverse(card.reversalCost)).length;
+  if (hardToUndo === 0) {
+    return decisionAsks.length === 1
+      ? `${count}. The one choice among them is cheap to undo.`
+      : `${count}. The ${decisionAsks.length} choices among them are cheap to undo.`;
+  }
+  return hardToUndo === 1
     ? `${count}. One choice is hard to undo; take that one slowly.`
-    : `${count}. ${hardToUndo.length} choices are hard to undo; take those slowly.`;
+    : `${count}. ${hardToUndo} choices are hard to undo; take those slowly.`;
 }
 
 function renderAskRow(board: Board, ask: Ask, number: number): SafeHtml {
@@ -47,12 +51,12 @@ function renderAskRow(board: Board, ask: Ask, number: number): SafeHtml {
     case 'confirm-problems': {
       const [onlyProblem, ...others] = ask.problems;
       const reply =
-        others.length === 0 && onlyProblem !== undefined ? `${onlyProblem.id} yes` : 'problems yes';
+        others.length === 0 && onlyProblem !== undefined ? `${onlyProblem.id} yes` : 'problem yes';
       return html`
         <li class="ask" id="ask-${number}">
           <span class="ask__number">${number}</span>
           <div class="ask__what">
-            <strong>Is the problem understood correctly?</strong>
+            <strong>Confirm the problem is understood</strong>
             <span>${describeUnconfirmedWork(board)}</span>
           </div>
           <a class="ask__jump" href="#problem">See the problem</a>
@@ -62,7 +66,7 @@ function renderAskRow(board: Board, ask: Ask, number: number): SafeHtml {
     case 'decide': {
       const { decision } = ask.card;
       const isReconfirmation = ask.card.lane === 'awaiting-reconfirmation';
-      const heldUp = workHeldUpBy(board, ask.card);
+      const blocked = workHeldUpBy(board, ask.card);
       const preferred = decision.options.find(
         (option) => option.key === (isReconfirmation ? decision.chosen : decision.recommended),
       );
@@ -70,11 +74,11 @@ function renderAskRow(board: Board, ask: Ask, number: number): SafeHtml {
         <li class="ask" id="ask-${number}">
           <span class="ask__number">${number}</span>
           <div class="ask__what">
-            <strong>${decision.question}</strong>
+            <strong>${isReconfirmation ? 'Re-confirm' : 'Decide'}: ${decision.title}</strong>
             <span>
               ${preferred !== undefined && `${isReconfirmation ? 'Chosen earlier' : 'Recommended'}: ${preferred.name}.`}
-              ${isReconfirmation && 'The ground under it has moved; keep it or change it.'}
-              ${heldUp.length > 0 && `Holds up: ${heldUp.join('; ')}.`}
+              ${isReconfirmation && 'What it rested on has changed; keep it or change it.'}
+              ${blocked.length > 0 && `Until you answer, this cannot start: ${blocked.join('; ')}.`}
             </span>
           </div>
           ${reversalMeter(ask.card.reversalCost)}
@@ -88,8 +92,13 @@ function renderAskRow(board: Board, ask: Ask, number: number): SafeHtml {
           <span class="ask__number">${number}</span>
           <div class="ask__what">
             <strong>${ask.question.statement}</strong>
+            ${
+              ask.question.kind === 'question' &&
+              ask.question.because !== undefined &&
+              html`<span>${ask.question.because}</span>`
+            }
           </div>
-          <kbd>${ask.question.id} …</kbd>
+          <kbd>${ask.question.id}: your answer</kbd>
         </li>`;
   }
 }

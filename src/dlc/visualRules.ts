@@ -13,6 +13,9 @@ export function checkVisuals(records: RecordSet): Finding[] {
       ...(problem.proposal === undefined
         ? []
         : checkStory(problem.id, 'proposal', problem.proposal)),
+      ...(problem.mechanism === undefined
+        ? []
+        : checkStory(problem.id, 'mechanism', problem.mechanism)),
       ...problem.measures
         .filter((measure) => measure.outOf !== undefined && measure.value > measure.outOf)
         .map(

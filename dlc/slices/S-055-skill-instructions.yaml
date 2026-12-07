@@ -1,9 +1,9 @@
 id: S-055
 title: Skill instructions
-status: in-progress
+status: built
 problem: P-001
 outcome: An agent has instructions for framing, deciding, slicing, delivering, and checking its briefing.
-dependsOn: [S-054]
+dependsOn: [S-047]
 estimatedLines: 480
 risk: high
 reviewFocus:

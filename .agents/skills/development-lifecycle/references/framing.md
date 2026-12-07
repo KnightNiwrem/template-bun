@@ -51,6 +51,9 @@ wrong guess would be costly.
 - `proposal`: once you have one, the story of how things would go when the problem is solved.
   The briefing sets it under today's story, marks what is new, and lists the pain it ends. A
   problem with work under it and no proposal cannot be briefed, and `bun run dlc check` says so.
+- `mechanism`: when the proposal needs explaining to the people who will build or review it, the
+  story of how it works underneath, with the components as the actors. Define here any word the
+  briefing leans on, such as the name of a tool.
 - `measures`: up to three counted facts that show how big the problem is, such as 14 of 40 recent
   support tickets. Count what you can about the problem itself, not about your own work on it; a number the
   user can check is worth more than an adjective.

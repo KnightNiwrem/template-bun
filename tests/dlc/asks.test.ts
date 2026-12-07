@@ -53,9 +53,9 @@ describe('standing', () => {
   test('says where each stage of the work is', async () => {
     expect(describeStanding(await exampleBoard())).toEqual([
       { name: 'Understand', state: 'done', note: 'Problem confirmed' },
-      { name: 'Decide', state: 'needs-you', note: '4 answers needed, 2 decided' },
-      { name: 'Build', state: 'under-way', note: '2 of 4 pull requests opened, 0 in progress' },
-      { name: 'Review', state: 'needs-you', note: '1 ready for your review, 1 merged' },
+      { name: 'Decide', state: 'needs-you', note: '4 asks open, 2 decided' },
+      { name: 'Build', state: 'under-way', note: '2 of 4 pull requests written' },
+      { name: 'Review', state: 'needs-you', note: '1 waiting for your review, 1 merged' },
     ]);
   });
 
@@ -63,35 +63,35 @@ describe('standing', () => {
     const problem = buildProblem({ status: 'draft' });
     const board = buildBoard(buildRecordSet({ problems: [problem] }), problem, EXAMPLE_TODAY);
 
-    expect(describeStanding(board).map((stage) => stage.state)).toEqual([
-      'needs-you',
-      'not-started',
-      'not-started',
-      'not-started',
+    expect(describeStanding(board).map((stage) => [stage.state, stage.note])).toEqual([
+      ['needs-you', '1 ask: confirm the problem'],
+      ['not-started', '0 decided'],
+      ['not-started', 'No pull requests planned yet'],
+      ['not-started', 'None opened for review yet'],
     ]);
   });
 
   test('lists what happens next and who does it', async () => {
     expect(listNextSteps(await exampleBoard())).toEqual([
       'You answer the 4 asks above.',
-      'You review 1 pull request in the order below.',
-      'Once you have answered, the agent starts: Enable export for customers; Per-line-item export file.',
+      'With your answers, the agent starts what was waiting: Enable export for customers; Per-line-item export file.',
+      'You review the 1 pull request that is open.',
     ]);
   });
 
-  test('has the agent open what is in progress and build what is planned', () => {
+  test('has the agent open what is written and build what is left', () => {
     const records = buildRecordSet({
       contexts: [buildFact()],
       slices: [
-        buildSlice({ id: 'S-001', status: 'in-progress' }),
-        buildSlice({ id: 'S-002' }),
+        buildSlice({ id: 'S-001', status: 'built' }),
+        buildSlice({ id: 'S-002', status: 'in-progress' }),
         buildSlice({ id: 'S-003' }),
       ],
     });
 
     expect(listNextSteps(buildBoard(records, buildProblem(), EXAMPLE_TODAY))).toEqual([
-      'The agent opens 1 pull request in the order below.',
-      'The agent builds 2 planned pull requests.',
+      'The agent opens the 1 pull request that is already written, in the order below.',
+      'The agent builds the remaining 2 pull requests.',
     ]);
   });
 });

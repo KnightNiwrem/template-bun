@@ -1,6 +1,6 @@
 id: S-058
 title: Decisions of this work
-status: in-progress
+status: built
 problem: P-001
 outcome: The choices built into the skill are recorded with the alternatives that were considered.
 dependsOn: [S-057]

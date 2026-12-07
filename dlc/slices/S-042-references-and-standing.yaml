@@ -1,6 +1,6 @@
 id: S-042
 title: Links between records
-status: in-progress
+status: built
 problem: P-004
 outcome: The check reports links to missing records, cycles, and decisions whose ground has moved.
 dependsOn: [S-041]
@@ -10,4 +10,4 @@ risk: low
 reviewFocus:
   - "src/dlc/decisionStanding.ts: when a past decision is put back in front of you."
 proof:
-  - bun test for the files in this pull request
+  - Its tests pass on the working branch

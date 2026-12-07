@@ -1,6 +1,6 @@
 id: S-054
 title: Stylesheet
-status: in-progress
+status: built
 problem: P-003
 outcome: One stylesheet with readable sizes, filled shapes, and colour reserved for meaning, in light and dark.
 dependsOn: [S-053]

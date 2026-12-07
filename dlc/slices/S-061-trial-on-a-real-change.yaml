@@ -1,0 +1,12 @@
+id: S-061
+title: Trial on one real change elsewhere
+status: planned
+problem: P-001
+outcome: The skill is used on one real change in another repository, and what it gets wrong is recorded.
+dependsOn: [S-060]
+estimatedLines: 150
+risk: high
+reviewFocus:
+  - "The findings: where the agent did not behave as the skill describes, and what was changed."
+proof:
+  - The briefing, pull requests, and review notes from that change

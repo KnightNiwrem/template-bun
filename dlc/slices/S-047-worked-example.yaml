@@ -1,9 +1,9 @@
 id: S-047
 title: Worked example for the skill
-status: in-progress
+status: built
 problem: P-004
 outcome: The skill ships an invoice-export example with a record in every state, kept valid by a test.
-dependsOn: [S-046]
+dependsOn: [S-044]
 estimatedLines: 450
 risk: low
 reviewFocus:
@@ -11,4 +11,4 @@ reviewFocus:
 skimSafe:
   - Most of the YAML once one decision has been read
 proof:
-  - bun test for the files in this pull request
+  - Its tests pass on the working branch

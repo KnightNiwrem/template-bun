@@ -1,6 +1,6 @@
 id: S-059
 title: Review plan of this work
-status: in-progress
+status: built
 problem: P-006
 outcome: Each pull request of this work is recorded with what it delivers and where to look.
 dependsOn: [S-058]

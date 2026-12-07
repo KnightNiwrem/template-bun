@@ -4,22 +4,23 @@ import { html, type SafeHtml } from './safeHtml.ts';
 import { describeStanding } from './standing.ts';
 
 /**
- * The top of the briefing, which must stand on its own: the problem as understood, what is
- * proposed, what is needed from the reader, and where the work stands.
+ * The top of the briefing, which must stand on its own: the problem as its title, what is
+ * proposed, what is needed from the reader, the weakest thing the proposal rests on, and where
+ * the work stands.
  */
 export function renderSummary(board: Board): SafeHtml {
   const { problem } = board;
   const asks = listAsks(board);
+  const weakestAssumptions = board.understanding.filter(
+    (context) =>
+      context.kind === 'assumption' && context.status === 'active' && context.confidence === 'low',
+  );
 
   return html`
     <header class="masthead">
       <p class="eyebrow">Briefing, as of ${board.asOf}</p>
       <h1>${problem.title}</h1>
       <div class="brief">
-        <section class="brief__box">
-          <h2>The problem</h2>
-          <p>${problem.picture?.says ?? problem.statement}</p>
-        </section>
         <section class="brief__box">
           <h2>The proposal</h2>
           <p>${problem.proposal?.says ?? problem.desiredOutcome}</p>
@@ -39,6 +40,13 @@ export function renderSummary(board: Board): SafeHtml {
           }
         </section>
       </div>
+      ${weakestAssumptions.map(
+        (assumption) => html`
+          <p class="caveat">
+            <strong>Not yet proven:</strong> ${assumption.statement}
+            <a href="#unproven">How it will be checked</a>
+          </p>`,
+      )}
       <ol class="stages" aria-label="Where the work stands">
         ${describeStanding(board).map(
           (stage) => html`
@@ -51,7 +59,7 @@ export function renderSummary(board: Board): SafeHtml {
     </header>`;
 }
 
-/** One ask as a short imperative line. */
+/** One ask as a short line, worded the same wherever the ask appears. */
 export function summariseAsk(ask: Ask): string {
   switch (ask.kind) {
     case 'confirm-problems':

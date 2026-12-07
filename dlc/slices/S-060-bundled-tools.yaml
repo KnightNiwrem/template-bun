@@ -3,7 +3,7 @@ title: Tools bundled into the skill folder
 status: planned
 problem: P-007
 outcome: check, board, and budget run from one script inside the skill folder.
-dependsOn: [S-059]
+dependsOn: [S-055]
 reliesOn: [D-011]
 estimatedLines: 250
 risk: medium
