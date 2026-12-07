@@ -3,7 +3,7 @@ title: Agent skill and review guide template
 status: in-review
 problem: P-001
 outcome: An agent has instructions for framing, deciding, slicing, and delivering, and pull requests open with a review guide.
-dependsOn: [S-009, S-010]
+dependsOn: [S-008, S-010]
 reliesOn: [D-003, D-004]
 estimatedLines: 423
 risk: high

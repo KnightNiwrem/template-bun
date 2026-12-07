@@ -1,7 +1,7 @@
 id: S-002
 title: Reference checks between records
 status: in-review
-problem: P-001
+problem: P-004
 outcome: bun run dlc check reports references to missing records and cycles between slices.
 dependsOn: [S-001]
 estimatedLines: 299

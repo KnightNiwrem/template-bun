@@ -1,7 +1,7 @@
 id: S-005
 title: Worked example of a record set
 status: in-review
-problem: P-001
+problem: P-004
 outcome: The skill ships an invoice-export example with a record in every state, kept valid by a test.
 dependsOn: [S-003]
 estimatedLines: 375

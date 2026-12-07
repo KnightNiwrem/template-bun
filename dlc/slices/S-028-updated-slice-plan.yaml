@@ -1,0 +1,12 @@
+id: S-028
+title: Slice plan brought up to date
+status: in-review
+problem: P-006
+outcome: Every slice since the first plan is recorded, and slices replaced before review are marked dropped.
+dependsOn: [S-027]
+estimatedLines: 252
+risk: low
+reviewFocus:
+  - "S-007 and S-009 are dropped: their code was replaced by S-021 to S-025 before anyone reviewed it."
+proof:
+  - bun run dlc check reports no errors

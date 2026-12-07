@@ -1,10 +1,10 @@
 id: S-006
 title: Board model
 status: in-review
-problem: P-001
+problem: P-003
 outcome: One problem's records are arranged into decision lanes, open questions, context, and an ordered plan.
 dependsOn: [S-005]
-reliesOn: [D-002]
+reliesOn: [D-010]
 estimatedLines: 335
 risk: medium
 reviewFocus:

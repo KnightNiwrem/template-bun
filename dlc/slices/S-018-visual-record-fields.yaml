@@ -1,0 +1,14 @@
+id: S-018
+title: Pictures, samples, and criteria in records
+status: in-review
+problem: P-003
+outcome: Records can hold diagrams, sample tables, and criteria ratings, and the check rejects ones that cannot be drawn.
+dependsOn: [S-001]
+reliesOn: [D-010]
+estimatedLines: 268
+risk: medium
+reviewFocus:
+  - "src/dlc/records.ts diagramSchema and the ratings on options: is this what an agent should have to write?"
+  - "The label length limits: 32 characters in a box, 28 on an arrow."
+proof:
+  - bun test tests/dlc/visualRules.test.ts

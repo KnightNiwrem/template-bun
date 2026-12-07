@@ -1,0 +1,12 @@
+id: S-016
+title: Board summary fix and tidy-up
+status: in-review
+problem: P-003
+outcome: The board summary names an unconfirmed problem, and an unused type and export are gone.
+dependsOn: [S-008]
+estimatedLines: 24
+risk: low
+reviewFocus:
+  - "src/dlc/board/boardHtml.ts summaryItems: the wording of what waits on you."
+proof:
+  - bun test tests/dlc/boardHtml.test.ts

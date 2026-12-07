@@ -1,7 +1,7 @@
 id: S-003
 title: Rules for decisions and slices
 status: in-review
-problem: P-001
+problem: P-002
 outcome: The check enforces who may decide what, flags decisions whose ground has moved, and flags oversized or blocked slices.
 dependsOn: [S-002]
 reliesOn: [D-003, D-004]

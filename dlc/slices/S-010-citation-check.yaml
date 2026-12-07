@@ -1,7 +1,7 @@
 id: S-010
 title: Citation check
 status: in-review
-problem: P-001
+problem: P-005
 outcome: The check reports rules in tracked files that cite a missing, replaced, or invalidated record.
 dependsOn: [S-003]
 reliesOn: [D-004]

@@ -1,0 +1,13 @@
+id: S-025
+title: Understanding and settled decisions as tables
+status: in-review
+problem: P-003
+outcome: Context and settled decisions are tables, led by each problem picture of how things work today.
+dependsOn: [S-023]
+reliesOn: [D-004]
+estimatedLines: 286
+risk: low
+reviewFocus:
+  - "src/dlc/board/understandingSection.ts: context ordered by how much it binds."
+proof:
+  - bun test tests/dlc/boardSections.test.ts

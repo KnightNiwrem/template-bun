@@ -1,7 +1,7 @@
 id: S-004
 title: Change budget and its CI check
 status: in-review
-problem: P-001
+problem: P-006
 outcome: bun run dlc budget measures authored lines against 500 and 1000, and CI fails a red-flag pull request until a person labels it.
 dependsOn: [S-001]
 reliesOn: [D-005, D-006]

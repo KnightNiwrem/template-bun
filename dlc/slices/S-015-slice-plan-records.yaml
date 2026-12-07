@@ -1,7 +1,7 @@
 id: S-015
 title: This work's slice plan
 status: in-review
-problem: P-001
+problem: P-006
 outcome: Each slice of this work is recorded with what its reviewer should look at.
 dependsOn: [S-014]
 estimatedLines: 208

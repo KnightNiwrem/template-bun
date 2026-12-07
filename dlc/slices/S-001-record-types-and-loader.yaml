@@ -1,7 +1,7 @@
 id: S-001
 title: Record types and loader
 status: in-review
-problem: P-001
+problem: P-004
 outcome: Problems, context, decisions, and slices load from YAML files, and invalid fields are reported per field.
 reliesOn: [D-001, D-007]
 estimatedLines: 384

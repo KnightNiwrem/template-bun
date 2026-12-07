@@ -1,10 +1,10 @@
 id: S-008
 title: Board page and reversal map
 status: in-review
-problem: P-001
+problem: P-003
 outcome: bun run dlc board writes a self-contained page that opens with what needs the user, placed by reversal cost.
-dependsOn: [S-007]
-reliesOn: [D-002]
+dependsOn: [S-006]
+reliesOn: [D-010]
 estimatedLines: 467
 risk: low
 reviewFocus:

@@ -1,0 +1,13 @@
+id: S-029
+title: Decisions must be visual, and text has a budget
+status: planned
+problem: P-003
+outcome: The check warns when a decision put to the user has no picture or sample, or when a field is too long to scan.
+dependsOn: [S-022]
+reliesOn: [D-010]
+estimatedLines: 300
+risk: medium
+reviewFocus:
+  - "The text limits: are they tight enough to prevent walls of text without forcing cryptic labels?"
+proof:
+  - bun test covering each rule

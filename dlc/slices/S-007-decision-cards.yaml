@@ -1,10 +1,10 @@
 id: S-007
 title: Decision cards
-status: in-review
-problem: P-001
+status: dropped
+problem: P-003
 outcome: A decision renders as a card with options side by side, meters, the recommendation, and the reply that answers it.
 dependsOn: [S-006]
-reliesOn: [D-002]
+reliesOn: [D-010]
 estimatedLines: 323
 risk: low
 reviewFocus:

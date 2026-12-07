@@ -1,10 +1,10 @@
 id: S-009
 title: Plan, understanding, and decision log on the board
-status: in-review
-problem: P-001
+status: dropped
+problem: P-003
 outcome: The board shows slices against the budget with hardening checkpoints, the context behind the work, and settled decisions.
 dependsOn: [S-008]
-reliesOn: [D-002, D-004]
+reliesOn: [D-010, D-004]
 estimatedLines: 385
 risk: low
 reviewFocus:
