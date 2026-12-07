@@ -6,7 +6,13 @@ import {
   sampleSchema,
 } from '../../src/dlc/records.ts';
 import { checkVisuals } from '../../src/dlc/visualRules.ts';
-import { buildOpenDecision, buildOption, buildProblem, buildRecordSet } from './recordBuilders.ts';
+import {
+  buildOpenDecision,
+  buildOption,
+  buildProblem,
+  buildRecordSet,
+  buildTentativeDecision,
+} from './recordBuilders.ts';
 
 function messagesFor(overrides: Partial<RecordSet>): string[] {
   return checkVisuals(buildRecordSet(overrides)).map(
@@ -66,7 +72,7 @@ test('a picture cannot repeat a node or link to one that is missing', () => {
 });
 
 test('every option rates every declared criterion, once, and no others', () => {
-  const decision = buildOpenDecision({
+  const decision = buildTentativeDecision({
     criteria: [...CRITERIA, { id: 'familiar', label: 'Familiar again' }],
     options: [
       buildOption('a', 'costly', { ratings: [rate('familiar'), rate('familiar'), rate('cheap')] }),
@@ -87,7 +93,7 @@ test('a sample row has one cell per column', () => {
     columns: ['Invoice', 'Total'],
     rows: [['INV-1'], ['a', 'b']],
   });
-  const decision = buildOpenDecision({
+  const decision = buildTentativeDecision({
     options: [buildOption('a', 'costly', { sample }), buildOption('b', 'costly')],
   });
 
@@ -100,4 +106,24 @@ test('labels that would not fit a drawing are rejected when the record is read',
   const tooLong = { id: 'app', label: 'A label that goes on for far longer than a box can hold' };
 
   expect(diagramSchema.safeParse({ nodes: [tooLong, tooLong], links: [] }).success).toBe(false);
+});
+
+test('a decision put to the user must show its options, not only describe them', () => {
+  const sample = sampleSchema.parse({ columns: ['Invoice'], rows: [['INV-1']] });
+  const ratings = CRITERIA.map((criterion) => rate(criterion.id));
+  const described = buildOpenDecision();
+  const shown = buildOpenDecision({
+    criteria: CRITERIA,
+    options: [
+      buildOption('a', 'costly', { ratings, sample }),
+      buildOption('b', 'costly', { ratings, picture: buildDiagram() }),
+    ],
+  });
+
+  expect(messagesFor({ decisions: [described] })).toEqual([
+    'warning D-001 is put to the user without criteria to compare the options on',
+    'warning D-001 only describes option a, b; add a picture or a sample to show it',
+  ]);
+  expect(messagesFor({ decisions: [shown] })).toEqual([]);
+  expect(messagesFor({ decisions: [{ ...described, status: 'retired' }] })).toEqual([]);
 });

@@ -3,7 +3,8 @@ import type { Decision, Diagram, RecordSet, Sample } from './records.ts';
 
 /**
  * Reports pictures, samples, and criteria ratings that cannot be drawn as written: links to nodes
- * that are not there, ragged sample rows, and options that leave a criterion unrated.
+ * that are not there, ragged sample rows, and options that leave a criterion unrated. Also warns
+ * when a decision put to the user would be described instead of shown.
  */
 export function checkVisuals(records: RecordSet): Finding[] {
   return [
@@ -14,11 +15,29 @@ export function checkVisuals(records: RecordSet): Finding[] {
   ];
 }
 
+/** A decision cannot be compared by eye with fewer criteria than this. */
+const FEWEST_CRITERIA_TO_COMPARE = 2;
+
 function checkDecisionVisuals(decision: Decision): Finding[] {
   const findings: Finding[] = [];
-  const report = (message: string): void => {
-    findings.push({ severity: 'error', subject: decision.id, message });
+  const report = (message: string, severity: Finding['severity'] = 'error'): void => {
+    findings.push({ severity, subject: decision.id, message });
   };
+
+  if (decision.status === 'open') {
+    if (decision.criteria.length < FEWEST_CRITERIA_TO_COMPARE) {
+      report('is put to the user without criteria to compare the options on', 'warning');
+    }
+    const unshownKeys = decision.options
+      .filter((option) => option.picture === undefined && option.sample === undefined)
+      .map((option) => option.key);
+    if (unshownKeys.length > 0) {
+      report(
+        `only describes option ${unshownKeys.join(', ')}; add a picture or a sample to show it`,
+        'warning',
+      );
+    }
+  }
 
   if (decision.today !== undefined) {
     findings.push(...checkDiagram(decision.id, 'today', decision.today));

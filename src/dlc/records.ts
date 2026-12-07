@@ -129,8 +129,6 @@ export const decisionOptionSchema = z.strictObject({
   key: optionKey,
   name: text,
   summary: text,
-  gains: z.array(text).default([]),
-  costs: z.array(text).default([]),
   risks: z.array(z.strictObject({ risk: text, likelihood: level, impact: level })).default([]),
   /** How well the option does on each of the decision's criteria. */
   ratings: z

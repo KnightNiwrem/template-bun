@@ -7,6 +7,7 @@ import { type Finding, formatFinding, hasErrors } from './finding.ts';
 import { checkLifecycleRules } from './lifecycleRules.ts';
 import { DEFAULT_RECORDS_DIRECTORY, loadRecords } from './recordStore.ts';
 import { checkReferences } from './referenceRules.ts';
+import { checkTextBudgets } from './textBudgetRules.ts';
 import { checkVisuals } from './visualRules.ts';
 
 const DEFAULT_BOARD_FILE = 'dlc/board.html';
@@ -44,6 +45,7 @@ async function runCheck(commandArguments: string[]): Promise<number> {
     ...checkReferences(records),
     ...checkLifecycleRules(records, todayAsIsoDate()),
     ...checkVisuals(records),
+    ...checkTextBudgets(records),
   ];
   if (!values['skip-citations']) {
     findings.push(...checkCitations(await collectTrackedCitations(process.cwd()), records));

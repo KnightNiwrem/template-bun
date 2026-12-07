@@ -51,8 +51,6 @@ export function buildOption(
     key,
     name: `Option ${key}`,
     summary: `Do it the ${key} way.`,
-    gains: [],
-    costs: [],
     risks: [],
     ratings: [],
     effort: 'small',
