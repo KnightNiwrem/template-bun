@@ -17,6 +17,9 @@ successSignals:
 nonGoals:
   - A general reporting or analytics feature
   - Direct integrations with specific accounting products
+measures:
+  - { value: 14, outOf: 40, label: recent support tickets ask for an invoice export }
+  - { value: 2, label: customers named missing export as their reason for not renewing }
 picture:
   says: Every month, finance staff retype invoice totals by hand
   steps:

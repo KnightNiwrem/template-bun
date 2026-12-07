@@ -136,6 +136,18 @@ kbd { font: 600 13px var(--mono); padding: 3px 8px; border-radius: 6px; backgrou
 .story__gone { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13.5px; font-weight: 600; }
 .story__gone li { display: flex; align-items: center; gap: 6px; }
 
+/* Measures: how big the problem is, as a number and one mark per unit. */
+.measures { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.measure { display: grid; align-content: start; gap: 8px; padding: 14px 16px; border-radius: 12px; background: var(--wash); }
+.measure__value { font-size: 36px; font-weight: 700; line-height: 1; }
+.measure__value span { font-size: 17px; font-weight: 600; color: var(--ink-muted); }
+.measure__label { font-size: 14px; color: var(--ink-muted); }
+.units { display: flex; flex-wrap: wrap; gap: 3px; max-width: 250px; }
+.units i { width: 9px; height: 9px; border-radius: 50%; background: var(--connector); }
+.units i.is-counted { background: var(--bad); }
+.share { height: 8px; max-width: 250px; border-radius: 4px; background: var(--connector); overflow: hidden; }
+.share b { display: block; height: 100%; background: var(--bad); }
+
 /* Parts of the problem. */
 .parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
 .part { display: grid; align-content: start; gap: 6px; padding: 12px 14px; border-radius: 11px; background: var(--wash); }

@@ -18,6 +18,9 @@ successSignals:
 nonGoals:
   - Replacing automated review or CI; this adds a human layer beside them
   - The deploy, monitor, and incident stages of the lifecycle
+measures:
+  - { value: 4879, label: "authored lines in this work's first delivery; the red flag is 1,000" }
+  - { value: 2, label: boards the user sent back as too text-heavy or hard to read }
 picture:
   says: The agent builds everything at once and asks through walls of text
   steps:

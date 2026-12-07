@@ -8,9 +8,18 @@ import type { Decision, RecordSet, Sample, Story } from './records.ts';
  */
 export function checkVisuals(records: RecordSet): Finding[] {
   return [
-    ...records.problems.flatMap((problem) =>
-      problem.picture === undefined ? [] : checkStory(problem.id, 'picture', problem.picture),
-    ),
+    ...records.problems.flatMap((problem) => [
+      ...(problem.picture === undefined ? [] : checkStory(problem.id, 'picture', problem.picture)),
+      ...problem.measures
+        .filter((measure) => measure.outOf !== undefined && measure.value > measure.outOf)
+        .map(
+          (measure): Finding => ({
+            severity: 'error',
+            subject: problem.id,
+            message: `measures ${measure.value} out of ${measure.outOf}; a part cannot exceed its whole`,
+          }),
+        ),
+    ]),
     ...records.decisions.flatMap(checkDecisionVisuals),
   ];
 }

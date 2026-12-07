@@ -1,6 +1,7 @@
 import type { Board } from './boardModel.ts';
 import { BOARD_STYLES } from './boardStyles.ts';
 import { renderDecisionLogSection } from './decisionLogSection.ts';
+import { renderMeasureTiles } from './measureTiles.ts';
 import { cardsNeedingTheUser, draftProblemsOf, renderNeedsYouSection } from './needsYouSection.ts';
 import { renderPlanSection } from './planSection.ts';
 import { renderProblemParts } from './problemParts.ts';
@@ -67,6 +68,7 @@ function renderSituation(board: Board): SafeHtml | false {
           <div class="panel">
             <p class="eyebrow">The situation</p>
             ${renderStory(picture, 'Today')}
+            ${renderMeasureTiles(board.problem.measures)}
           </div>`
       }
       ${problemParts}

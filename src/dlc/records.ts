@@ -82,6 +82,19 @@ export const problemSchema = z.strictObject({
   nonGoals: z.array(text).default([]),
   /** The wider problem this one is a part of. */
   partOf: problemId.optional(),
+  /** How big the problem is, as up to three counted facts drawn beside the picture. */
+  measures: z
+    .array(
+      z.strictObject({
+        value: z.number().nonnegative(),
+        /** The whole that `value` is a part of, when it is one. */
+        outOf: z.number().positive().optional(),
+        /** What was counted, read after the number: "recent support tickets ask for an export". */
+        label: label(80),
+      }),
+    )
+    .max(3)
+    .default([]),
   /** How things work today, with `hurts` on the steps where the problem is felt. */
   picture: storySchema.optional(),
   raisedBy: text,
