@@ -1,0 +1,37 @@
+id: P-001
+title: The agent executes requests instead of working the problem
+status: draft
+statement: >-
+  Given a problem, an AI agent tends to build what was literally asked, all at once, which leaves
+  the person directing it unable to steer the work or verify it.
+affected:
+  - The person who directs the agent, decides, and reviews
+evidence:
+  - The user's account of working with agents, 2026-12-07
+  - Anthropic's lifecycle write-ups keep humans accountable but leave these gaps open (C-001, C-002, C-003)
+desiredOutcome: >-
+  The agent works like an independent consultant: it refines the problem with the user, owns it,
+  recommends, and delivers work the user can verify.
+successSignals:
+  - Each of its parts, P-002 to P-007, is resolved
+  - The user reports that a session felt like working with a consultant
+nonGoals:
+  - Replacing automated review or CI; this adds a human layer beside them
+  - The deploy, monitor, and incident stages of the lifecycle
+picture:
+  nodes:
+    - { id: you, label: You, kind: actor }
+    - { id: agent, label: Agent }
+    - { id: change, label: One large pull request, pain: true }
+    - { id: checks, label: Automated review }
+    - { id: main, label: Main branch, kind: store }
+  links:
+    - { from: you, to: agent, label: states a problem }
+    - { from: agent, to: you, label: walls of text, pain: true }
+    - { from: agent, to: change, label: builds everything }
+    - { from: change, to: checks }
+    - { from: checks, to: main, label: merges }
+raisedBy: user
+raisedOn: 2026-12-07
+revisitWhen:
+  - On a real project, keeping the records costs more attention than it saves

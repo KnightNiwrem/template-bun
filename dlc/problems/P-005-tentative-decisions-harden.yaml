@@ -1,0 +1,15 @@
+id: P-005
+title: Tentative decisions harden into rules
+status: draft
+statement: >-
+  A decision made provisionally is later read as a fixed invariant, because nothing records that
+  it was tentative, what it rested on, or when to look at it again.
+affected:
+  - Later contributors and agents who inherit the decisions
+desiredOutcome: A past decision is treated as a default with reasons, unless the user made it firm.
+successSignals:
+  - A reader can tell a default from a commitment
+  - When a decision is replaced, every rule derived from it is reported
+partOf: P-001
+raisedBy: user
+raisedOn: 2026-12-07

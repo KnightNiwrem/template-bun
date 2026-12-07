@@ -1,0 +1,9 @@
+id: C-011
+kind: fact
+status: active
+statement: >-
+  This repository is only a workspace for building the skill. The skill is the deliverable, and
+  no projects are created from the template.
+source: The user, 2026-12-07
+asOf: 2026-12-07
+relatesTo: [P-007]

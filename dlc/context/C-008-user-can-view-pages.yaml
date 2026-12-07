@@ -1,9 +1,7 @@
 id: C-008
-kind: assumption
+kind: fact
 status: active
-statement: The user follows agent sessions somewhere that can show an HTML page or a screenshot of one.
-source: This session runs in an app that displays pages and images.
-confidence: medium
-verifyBy: Ask the user where they usually work with the agent, for example terminal, web app, or IDE.
+statement: The user can view HTML pages the agent produces.
+source: The user, 2026-12-07
 asOf: 2026-12-07
-relatesTo: [P-001]
+relatesTo: [P-003]

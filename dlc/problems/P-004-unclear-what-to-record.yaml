@@ -1,0 +1,16 @@
+id: P-004
+title: It is unclear what the lifecycle should record
+status: draft
+statement: >-
+  Problem statements, context, decisions, and tasks are either not written down or mixed together
+  in documents, so later work cannot be traced to the problem that justified it.
+affected:
+  - The person who directs the agent
+  - Later contributors and agents
+desiredOutcome: Each kind of knowledge has one place and form, and work is justified by a recorded problem.
+successSignals:
+  - Every decision and slice names the problem that justifies it
+  - A reader can tell a fact from an assumption from a constraint
+partOf: P-001
+raisedBy: user
+raisedOn: 2026-12-07

@@ -1,0 +1,17 @@
+id: P-003
+title: Decisions and context reach the user as walls of text
+status: draft
+statement: >-
+  Context, choices, implications, risks, and reversibility are presented as long prose, so the
+  user cannot see the situation at a glance or compare options, and answers are less informed.
+affected:
+  - The person who directs the agent
+evidence:
+  - The user found the first decision board too text-heavy (C-010)
+desiredOutcome: The user understands the situation and the options from pictures, tables, and charts.
+successSignals:
+  - The user can answer a round of decisions reading little beyond labels and one line of recommendation
+  - The user reports that the board shows the situation instead of describing it
+partOf: P-001
+raisedBy: user
+raisedOn: 2026-12-07

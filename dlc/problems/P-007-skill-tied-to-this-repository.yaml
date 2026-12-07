@@ -1,0 +1,24 @@
+id: P-007
+title: The skill only works inside this repository
+status: draft
+statement: >-
+  The skill is the deliverable, but its tools run from this repository's source tree, so an agent
+  working in any other repository cannot check records, draw the board, or measure a change.
+affected:
+  - The user, in every repository where the skill should be used
+evidence:
+  - The user clarified that this repository is only a workspace for building the skill (C-011)
+desiredOutcome: The skill folder alone is enough to follow the lifecycle anywhere.
+successSignals:
+  - An agent in another repository runs check, board, and budget using only the skill's own folder
+partOf: P-001
+picture:
+  nodes:
+    - { id: agent, label: Agent in another repository, kind: actor }
+    - { id: skill, label: Skill folder }
+    - { id: tools, label: Tools in this repository, pain: true }
+  links:
+    - { from: agent, to: skill, label: follows }
+    - { from: skill, to: tools, label: cannot reach, pain: true }
+raisedBy: user
+raisedOn: 2026-12-07

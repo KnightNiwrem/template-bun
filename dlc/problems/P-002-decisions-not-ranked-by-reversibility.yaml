@@ -1,0 +1,15 @@
+id: P-002
+title: Decisions are not ranked by how hard they are to undo
+status: draft
+statement: >-
+  The user is asked about small and momentous choices alike, with nothing to show which are hard
+  to undo, so attention is spread evenly instead of going where a mistake would be costly.
+affected:
+  - The person who directs the agent
+desiredOutcome: The user's attention goes first to the choices that cannot be cheaply fixed later.
+successSignals:
+  - Every decision put to the user shows what undoing it would take
+  - Choices that are cheap to undo no longer wait for the user
+partOf: P-001
+raisedBy: user
+raisedOn: 2026-12-07
