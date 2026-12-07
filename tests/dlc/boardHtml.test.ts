@@ -60,7 +60,7 @@ test('asks the user to confirm a draft problem and escapes its text', () => {
     buildBoard(buildRecordSet({ problems: [problem] }), problem, EXAMPLE_TODAY),
   );
 
-  expect(page).toContain('<li>Problem statement to confirm</li>');
+  expect(page).toContain('<li>1 problem statement to confirm</li>');
   expect(page).toContain('Is this the right problem?');
   expect(page).toContain('Exports &lt;b&gt;fail&lt;/b&gt; &amp; nobody knows.');
   expect(page).toContain('<kbd>P-001 yes</kbd>');

@@ -1,4 +1,4 @@
-import { REVERSAL_COSTS, type ReversalCost } from '../records.ts';
+import { type Problem, REVERSAL_COSTS, type ReversalCost } from '../records.ts';
 import type { Board, DecisionCard, DecisionLane } from './boardModel.ts';
 import { renderDecisionCard } from './decisionCards.ts';
 import { html, type SafeHtml } from './safeHtml.ts';
@@ -14,22 +14,27 @@ export function cardsNeedingTheUser(board: Board): DecisionCard[] {
   return board.decisionCards.filter((card) => LANES_NEEDING_THE_USER.includes(card.lane));
 }
 
+/** The problems on the board whose statements the user has not yet confirmed. */
+export function draftProblemsOf(board: Board): Problem[] {
+  return [board.problem, ...board.subProblems].filter((problem) => problem.status === 'draft');
+}
+
 /**
  * The top of the board: everything waiting on the user. A map places every live decision by how
  * hard it is to undo, then each item needing an answer follows in priority order.
  */
 export function renderNeedsYouSection(board: Board): SafeHtml {
   const cards = cardsNeedingTheUser(board);
-  const isProblemUnconfirmed = board.problem.status === 'draft';
+  const draftProblems = draftProblemsOf(board);
   const nothingWaits =
-    cards.length === 0 && board.openQuestions.length === 0 && !isProblemUnconfirmed;
+    cards.length === 0 && board.openQuestions.length === 0 && draftProblems.length === 0;
 
   return html`
     <section class="section" id="needs-you">
       <h2>Needs you</h2>
       ${nothingWaits && html`<p class="quiet">Nothing is waiting on you.</p>`}
       ${renderReversalMap(board)}
-      ${isProblemUnconfirmed && renderProblemConfirmation(board)}
+      ${draftProblems.length > 0 && renderProblemConfirmation(draftProblems)}
       ${board.openQuestions.length > 0 && renderOpenQuestions(board)}
       ${cards.map(renderDecisionCard)}
     </section>`;
@@ -83,16 +88,36 @@ function renderMapChip(card: DecisionCard): SafeHtml {
     </li>`;
 }
 
-function renderProblemConfirmation(board: Board): SafeHtml {
+/** Asks the user to confirm each problem statement that is still a draft, as one table. */
+function renderProblemConfirmation(draftProblems: readonly Problem[]): SafeHtml {
+  const heading =
+    draftProblems.length === 1 ? 'Is this the right problem?' : 'Are these the right problems?';
+
   return html`
     <article class="decision decision--awaiting-answer">
-      <header class="decision__head">
-        <h3>${recordId(board.problem.id)} Is this the right problem?</h3>
-      </header>
-      <p class="decision__question">${board.problem.statement}</p>
-      <p class="reply">
-        To answer, reply <kbd>${board.problem.id} yes</kbd>, or correct the statement.
-      </p>
+      <header class="decision__head"><h3>${heading}</h3></header>
+      <div class="scroll">
+        <table class="grid-table">
+          <thead>
+            <tr>
+              <th>Problem</th>
+              <th>Who has what difficulty</th>
+              <th>Reply</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${draftProblems.map(
+              (problem) => html`
+                <tr>
+                  <th scope="row">${recordId(problem.id)} ${problem.title}</th>
+                  <td>${problem.statement}</td>
+                  <td><kbd>${problem.id} yes</kbd></td>
+                </tr>`,
+            )}
+          </tbody>
+        </table>
+      </div>
+      <p class="reply">Or correct a statement in your own words.</p>
     </article>`;
 }
 

@@ -1,7 +1,8 @@
 import type { Board } from './boardModel.ts';
 import { BOARD_STYLES } from './boardStyles.ts';
 import { renderDecisionLogSection } from './decisionLogSection.ts';
-import { cardsNeedingTheUser, renderNeedsYouSection } from './needsYouSection.ts';
+import { renderProblemMap } from './graph/problemMap.ts';
+import { cardsNeedingTheUser, draftProblemsOf, renderNeedsYouSection } from './needsYouSection.ts';
 import { renderPlanSection } from './planSection.ts';
 import { html, SafeHtml } from './safeHtml.ts';
 import { recordId } from './scales.ts';
@@ -36,6 +37,7 @@ export function renderBoardHtml(board: Board): string {
           ${summaryItems(board).map((item) => html`<li>${item}</li>`)}
         </ul>
       </header>
+      ${renderProblemMap(board) && html`<figure class="panel"><div class="scroll">${renderProblemMap(board)}</div></figure>`}
       ${renderNeedsYouSection(board)}
       ${renderPlanSection(board)}
       ${renderUnderstandingSection(board)}
@@ -54,7 +56,11 @@ function summaryItems(board: Board): string[] {
   const yellowOrRedCount = board.plan.filter((step) => step.reviewLoad !== 'within-budget').length;
 
   return [
-    board.problem.status === 'draft' ? 'Problem statement to confirm' : undefined,
+    countOf(
+      draftProblemsOf(board).length,
+      'problem statement to confirm',
+      'problem statements to confirm',
+    ),
     countOf(answerCount, 'decision needs your answer', 'decisions need your answer'),
     countOf(reconfirmationCount, 'decision to re-confirm', 'decisions to re-confirm'),
     countOf(board.openQuestions.length, 'question for you', 'questions for you'),
