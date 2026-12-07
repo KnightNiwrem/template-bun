@@ -4,14 +4,16 @@ question: How is CSV text produced?
 status: tentative
 problem: P-001
 appliesTo: Serialising export rows. Not a choice of CSV tooling for the rest of the codebase.
+criteria:
+  - { id: no-dependency, label: No new dependency }
+  - { id: edge-cases, label: Quoting edge cases handled }
 options:
   - key: a
     name: Small in-house writer
     summary: Thirty lines that quote and escape fields per RFC 4180.
-    gains:
-      - No new dependency
-    costs:
-      - Escaping rules are ours to get right
+    ratings:
+      - { criterion: no-dependency, rating: strong }
+      - { criterion: edge-cases, rating: fair, note: Covered by property tests }
     effort: small
     reversal:
       cost: trivial
@@ -19,10 +21,9 @@ options:
   - key: b
     name: CSV library
     summary: Add a maintained CSV package.
-    gains:
-      - Edge cases handled upstream
-    costs:
-      - One more dependency to keep current
+    ratings:
+      - { criterion: no-dependency, rating: weak }
+      - { criterion: edge-cases, rating: strong }
     effort: small
     reversal:
       cost: trivial

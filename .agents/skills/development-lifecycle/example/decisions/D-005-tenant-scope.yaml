@@ -4,21 +4,26 @@ question: May an export ever contain more than one customer's invoices?
 status: firm
 problem: P-001
 appliesTo: Every export path, including internal and support tooling.
+criteria:
+  - { id: isolation, label: Tenant isolation holds }
+  - { id: support-speed, label: Fast support investigations }
 options:
   - key: a
     name: One customer per export
     summary: The export query is always filtered by the requesting customer.
-    gains:
-      - Tenant isolation holds by construction
+    ratings:
+      - { criterion: isolation, rating: strong, note: By construction }
+      - { criterion: support-speed, rating: fair }
     effort: small
     reversal:
       cost: cheap
       how: Add a separate, explicitly authorised cross-customer path.
   - key: b
-    name: Allow cross-customer exports for staff
+    name: Cross-customer exports for staff
     summary: Support staff can export across customers.
-    gains:
-      - Faster support investigations
+    ratings:
+      - { criterion: isolation, rating: weak }
+      - { criterion: support-speed, rating: strong }
     risks:
       - risk: One customer's invoices reach another
         likelihood: low

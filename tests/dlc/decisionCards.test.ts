@@ -31,13 +31,13 @@ test('an unanswered decision shows its stakes, options, recommendation, and how 
   expect(text).toContain('D-001 Identifier in exported invoices Cannot be undone');
   expect(text).toContain('Holds up S-003');
   expect(text).toContain(
-    'Gets harder to change when The first customer imports an export into their accounting software. That happens when S-003 merges.',
+    'Gets harder to change when The first customer imports an export. That happens when S-003 merges.',
   );
   expect(text).toContain('a Printed invoice number Recommended');
   expect(text).not.toContain('Internal database ID Recommended');
   expect(text).toContain('Likelihood low Impact high');
   expect(text).toContain('Effort small');
-  expect(text).toContain('Recommendation: a. Every option becomes permanent');
+  expect(text).toContain('Recommendation: a. Every option is permanent');
   expect(text).toContain('Confidence high');
   expect(text).toContain('C-003 assumption The accounting tools our customers use can import CSV');
   expect(text).toContain('To answer, reply D-001 a (or b, c), or say what is missing.');

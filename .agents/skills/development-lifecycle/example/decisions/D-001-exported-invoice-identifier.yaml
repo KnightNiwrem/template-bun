@@ -4,17 +4,25 @@ question: Which identifier should each exported invoice carry?
 status: open
 problem: P-001
 appliesTo: The identifier column of invoice exports. Internal database keys are unaffected.
+criteria:
+  - { id: familiar, label: Customers already know it }
+  - { id: private, label: Hides how many invoices we issue }
+  - { id: simple, label: Nothing new to explain }
 options:
   - key: a
     name: Printed invoice number
-    summary: Export the number already printed on invoice PDFs, such as INV-2026-0042.
-    gains:
-      - Matches what customers already see and quote
-      - Nothing new to explain
-    costs:
-      - Numbering gaps from voided invoices become visible in bulk
+    summary: The number already printed on invoice PDFs.
+    ratings:
+      - { criterion: familiar, rating: strong, note: On every PDF }
+      - { criterion: private, rating: fair, note: Gaps reveal voided invoices }
+      - { criterion: simple, rating: strong }
+    sample:
+      columns: [Invoice, Customer, Total]
+      rows:
+        - [INV-2026-0042, Acme Ltd, "1,250.00"]
+        - [INV-2026-0043, Birch & Co, "90.00"]
     risks:
-      - risk: A later renumbering would break customers' reconciliation
+      - risk: A later renumbering breaks customers' reconciliation
         likelihood: low
         impact: high
     effort: small
@@ -23,12 +31,16 @@ options:
       how: Customers key their accounting records on it; imported files cannot be recalled.
   - key: b
     name: Internal database ID
-    summary: Export the numeric primary key.
-    gains:
-      - Always unique, never reused
-    costs:
-      - Reveals how many invoices exist across all customers
-      - Means nothing to finance staff
+    summary: The numeric primary key.
+    ratings:
+      - { criterion: familiar, rating: weak, note: Never shown to customers }
+      - { criterion: private, rating: weak, note: Sequential across all customers }
+      - { criterion: simple, rating: fair }
+    sample:
+      columns: [Invoice, Customer, Total]
+      rows:
+        - ["84213", Acme Ltd, "1,250.00"]
+        - ["84214", Birch & Co, "90.00"]
     risks:
       - risk: Competitors estimate our volume from sequential IDs
         likelihood: medium
@@ -39,21 +51,23 @@ options:
       how: Same as the printed number, and the leaked volume cannot be taken back.
   - key: c
     name: New export-only ID
-    summary: Mint a random ID per invoice used only in exports.
-    gains:
-      - Decoupled from both existing schemes
-    costs:
-      - A third identifier for support to explain
-      - Needs a new column and backfill
+    summary: A random ID minted per invoice, used only in exports.
+    ratings:
+      - { criterion: familiar, rating: weak, note: A third identifier }
+      - { criterion: private, rating: strong }
+      - { criterion: simple, rating: weak, note: Support must explain it }
+    sample:
+      columns: [Invoice, Customer, Total]
+      rows:
+        - [x7Kq-93Tb, Acme Ltd, "1,250.00"]
+        - [m2Wd-81Lp, Birch & Co, "90.00"]
     effort: medium
     reversal:
       cost: irreversible
       how: Becomes the customers' key in the same way.
 recommended: a
-rationale: >-
-  Every option becomes permanent once customers import a file, so prefer the identifier they
-  already rely on.
+rationale: Every option is permanent once a customer imports a file, so use the identifier they already rely on.
 confidence: high
 restsOn: [C-003]
-hardensWhen: The first customer imports an export into their accounting software.
+hardensWhen: The first customer imports an export.
 hardensAtSlice: S-003
