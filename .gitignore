@@ -3,3 +3,4 @@ node_modules/
 dist/
 coverage/
 .fallow/
+dlc/board.html

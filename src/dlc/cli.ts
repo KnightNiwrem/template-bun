@@ -1,15 +1,26 @@
 import { parseArgs } from 'node:util';
+import { renderBoardHtml } from './board/boardHtml.ts';
+import { buildBoard, selectBoardProblem } from './board/boardModel.ts';
 import { formatChangeMeasurement, measureChange } from './changeBudget.ts';
 import { type Finding, formatFinding, hasErrors } from './finding.ts';
 import { checkLifecycleRules } from './lifecycleRules.ts';
 import { DEFAULT_RECORDS_DIRECTORY, loadRecords } from './recordStore.ts';
 import { checkReferences } from './referenceRules.ts';
 
+const DEFAULT_BOARD_FILE = 'dlc/board.html';
+
+function todayAsIsoDate(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
 const USAGE = `Usage: bun run dlc <command>
 
 Commands:
   check [--dir <path>]
       Validate lifecycle records and report findings.
+  board [<problem-id>] [--dir <path>] [--out <file>]
+      Write the decision board for a problem as a self-contained HTML file. The problem may be
+      left out when exactly one is draft or accepted.
   budget --base <ref> [--head <ref>] [--format text|markdown] [--red-flag-acknowledged]
       Measure authored lines changed since the work diverged from <ref>. Without --head, the
       working tree is measured, untracked files included. Exits 1 on a red flag unless a
@@ -22,11 +33,10 @@ async function runCheck(commandArguments: string[]): Promise<number> {
     options: { dir: { type: 'string', default: DEFAULT_RECORDS_DIRECTORY } },
   });
   const { records, findings: loadFindings } = await loadRecords(values.dir);
-  const today = new Date().toISOString().slice(0, 10);
   const findings: Finding[] = [
     ...loadFindings,
     ...checkReferences(records),
-    ...checkLifecycleRules(records, today),
+    ...checkLifecycleRules(records, todayAsIsoDate()),
   ];
 
   for (const finding of findings) console.log(formatFinding(finding));
@@ -39,6 +49,24 @@ async function runCheck(commandArguments: string[]): Promise<number> {
   console.log(
     `${recordCount} records checked: ${errorCount} errors, ${findings.length - errorCount} warnings`,
   );
+  return hasErrors(findings) ? 1 : 0;
+}
+
+async function runBoard(commandArguments: string[]): Promise<number> {
+  const { values, positionals } = parseArgs({
+    args: commandArguments,
+    allowPositionals: true,
+    options: {
+      dir: { type: 'string', default: DEFAULT_RECORDS_DIRECTORY },
+      out: { type: 'string', default: DEFAULT_BOARD_FILE },
+    },
+  });
+  const { records, findings } = await loadRecords(values.dir);
+  for (const finding of findings) console.error(formatFinding(finding));
+
+  const problem = selectBoardProblem(records, positionals[0]);
+  await Bun.write(values.out, renderBoardHtml(buildBoard(records, problem, todayAsIsoDate())));
+  console.log(`Wrote the board for ${problem.id} to ${values.out}`);
   return hasErrors(findings) ? 1 : 0;
 }
 
@@ -81,6 +109,8 @@ async function main(): Promise<number> {
   switch (command) {
     case 'check':
       return runCheck(commandArguments);
+    case 'board':
+      return runBoard(commandArguments);
     case 'budget':
       return runBudget(commandArguments);
     default:
@@ -89,4 +119,9 @@ async function main(): Promise<number> {
   }
 }
 
-process.exitCode = await main();
+try {
+  process.exitCode = await main();
+} catch (error) {
+  console.error(error instanceof Error ? error.message : error);
+  process.exitCode = 1;
+}
