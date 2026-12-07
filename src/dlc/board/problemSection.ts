@@ -4,13 +4,14 @@ import type { Board } from './boardModel.ts';
 import { renderFlowDiagram } from './flowDiagram.ts';
 import { renderMeasureTiles } from './measureTiles.ts';
 import { html, type SafeHtml } from './safeHtml.ts';
+import { describeWorkAhead } from './standing.ts';
 import { renderStory } from './storyStrip.ts';
 
 const CONFIDENCE_ORDER = ['low', 'medium', 'high'] as const;
 
 /**
  * The top of the briefing, which must stand on its own: the problem as the title, how much is
- * needed from the reader, how things go today and where it hurts, how big that is, how things
+ * needed from the reader and how far the work has run, how things go today and where it hurts, how big that is, how things
  * would go under the proposal with one line on how it works, and the least proven thing the
  * proposal rests on. Everything else about the problem is in `renderProblemDepth`, which a reader
  * opens only if they want it.
@@ -19,12 +20,16 @@ export function renderProblemSection(board: Board): SafeHtml {
   const { problem } = board;
   const hasStories = problem.picture !== undefined || problem.proposal !== undefined;
   const asks = listAsks(board);
+  const workAhead = describeWorkAhead(board);
 
   return html`
     <header class="section" id="problem">
       <p class="eyebrow">Briefing, as of ${board.asOf}</p>
       <h1>${problem.title}</h1>
-      ${asks.length > 0 && html`<p class="needs"><a href="#asks">${describeAskCount(asks)}</a></p>`}
+      <p class="needs">
+        ${asks.length > 0 && html`<a href="#asks">${describeAskCount(asks)}</a>`}
+        ${workAhead !== undefined && html`<span>${workAhead}</span>`}
+      </p>
       ${
         hasStories
           ? html`

@@ -72,3 +72,36 @@ export function tellNextSteps(board: Board): Story | undefined {
   ];
   return steps.length === 0 ? undefined : { says: 'What happens next', steps };
 }
+
+/**
+ * How many lines an hour a reviewer can read before finding far fewer defects, from SmartBear's
+ * study of code review at Cisco. Used to turn the size of the work into the review time it asks
+ * of the reader.
+ */
+export const CAREFUL_REVIEW_LINES_PER_HOUR = 400;
+
+/**
+ * How far the work has got and what it will ask of the reader, in a line: how many pull requests
+ * are written or merged, and the hours of careful review still ahead. Undefined with no plan.
+ */
+export function describeWorkAhead(board: Board): string | undefined {
+  const count = board.plan.length;
+  if (count === 0) return undefined;
+  const countIn = (...states: Slice['status'][]): number =>
+    board.plan.filter((step) => states.includes(step.slice.status)).length;
+  const mergedCount = countIn('merged');
+  const linesToReview = board.plan
+    .filter((step) => step.slice.status !== 'merged')
+    .reduce((total, step) => total + step.slice.estimatedLines, 0);
+  const hours = Math.ceil(linesToReview / CAREFUL_REVIEW_LINES_PER_HOUR);
+  const progress = [
+    mergedCount > 0 ? `${mergedCount} merged` : '',
+    countIn('in-review') > 0 ? `${countIn('in-review')} open for your review` : '',
+    countIn('built') > 0 ? `${countIn('built')} written and not yet opened` : '',
+    mergedCount === 0 ? 'none merged' : '',
+  ]
+    .filter((part) => part !== '')
+    .join(', ');
+
+  return `${plural(count, 'pull request')}: ${progress}. About ${plural(hours, 'hour')} of your review ahead.`;
+}

@@ -114,6 +114,12 @@ describe('trade-off profile', () => {
     expect(Math.abs((undo ?? 0) - (optionB[4] ?? 0))).toBeLessThan(40);
   });
 
+  test('draws options tied on a row inside one capsule, so neither reads as ahead', async () => {
+    const markup = markupOf(renderTradeoffProfile((await exampleCard('D-002')).decision));
+
+    expect(markup.match(/class="profile__tie"/g)).toHaveLength(1);
+  });
+
   test('keeps options that share a place side by side', async () => {
     const markup = markupOf(renderTradeoffProfile((await exampleCard('D-002')).decision));
     const undoA = markerPositions(markup, 'a').at(-1) ?? 0;
@@ -126,7 +132,9 @@ describe('trade-off profile', () => {
   test('says in words what each option does on each row', async () => {
     const text = visibleText(renderTradeoffProfile((await exampleCard('D-002')).decision));
 
-    expect(text).toContain('Supports per-line bookkeeping Those customers still retype Does well');
+    expect(text).toContain(
+      'Supports per-line bookkeeping Those customers still retype Totals cannot',
+    );
     expect(text).toContain('Small effort Medium effort');
     expect(text).toContain('Costly to undo: Customers save import mappings per column');
   });
@@ -208,8 +216,9 @@ describe('decision map', () => {
     expect(visibleText(markup)).toStartWith(
       'Every decision so far, by what undoing it would cost Trivial to undo minutes',
     );
+    expect(visibleText(markup)).toContain('Waiting for you Ask 2 Ask 3 Ask 1 Decided by the agent');
     expect(visibleText(markup)).toEndWith(
-      'n ask number n, in the list below a decision already taken; point at it for its name firm: only you can lift it',
+      'a decision already taken; point at it for its name firm: only you can lift it',
     );
     expect(rows.map(cellsOf)).toEqual([
       [0, 0, 2, 1],
@@ -217,7 +226,7 @@ describe('decision map', () => {
       [0, 1, 0, 0],
     ]);
     expect(markup).toContain(
-      '<a class="map__ask" href="#ask-1" title="Identifier in exported invoices">1</a>',
+      '<a class="map__ask" href="#ask-1" title="Identifier in exported invoices">Ask 1</a>',
     );
     expect(markup).toContain(
       'title="Exports are scoped to one customer: One customer per export (firm)"',

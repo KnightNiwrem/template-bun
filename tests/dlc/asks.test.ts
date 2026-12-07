@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { cardsInForce, listAsks, workHeldUpBy } from '../../src/dlc/board/asks.ts';
 import { type Board, buildBoard, selectBoardProblem } from '../../src/dlc/board/boardModel.ts';
-import { tellNextSteps } from '../../src/dlc/board/standing.ts';
+import { describeWorkAhead, tellNextSteps } from '../../src/dlc/board/standing.ts';
 import { EXAMPLE_TODAY, loadExampleRecords } from './exampleRecords.ts';
 import { buildFact, buildProblem, buildRecordSet, buildSlice } from './recordBuilders.ts';
 
@@ -85,5 +85,27 @@ describe('next steps', () => {
     const records = buildRecordSet({ slices: [buildSlice({ status: 'merged' })] });
 
     expect(tellNextSteps(buildBoard(records, buildProblem(), EXAMPLE_TODAY))).toBeUndefined();
+  });
+});
+
+describe('work ahead', () => {
+  test('says how far the work has run and the review it will ask for', async () => {
+    const written = buildRecordSet({
+      slices: [
+        buildSlice({ id: 'S-001', status: 'built', estimatedLines: 400 }),
+        buildSlice({ id: 'S-002', status: 'built', estimatedLines: 401 }),
+        buildSlice({ id: 'S-003', estimatedLines: 10 }),
+      ],
+    });
+
+    expect(describeWorkAhead(await exampleBoard())).toBe(
+      '4 pull requests: 1 merged, 1 open for your review. About 3 hours of your review ahead.',
+    );
+    expect(describeWorkAhead(buildBoard(written, buildProblem(), EXAMPLE_TODAY))).toBe(
+      '3 pull requests: 2 written and not yet opened, none merged. About 3 hours of your review ahead.',
+    );
+    expect(
+      describeWorkAhead(buildBoard(buildRecordSet(), buildProblem(), EXAMPLE_TODAY)),
+    ).toBeUndefined();
   });
 });

@@ -21,7 +21,7 @@ type Standing = 'waiting' | 'by-agent' | 'by-user';
  * took on itself, and that it took nothing that is costly or impossible to undo, which is the
  * area drawn as closed to it.
  *
- * Decisions waiting for the reader are numbered as in the list of asks. Decisions already taken
+ * Decisions waiting for the reader are named by their number in the list of asks. Decisions already taken
  * are dots, named when pointed at and listed in the background.
  */
 export function renderDecisionMap(board: Board): SafeHtml | false {
@@ -92,7 +92,6 @@ export function renderDecisionMap(board: Board): SafeHtml | false {
         </table>
       </div>
       <p class="legend">
-        ${hasRow('waiting') && html`<span><i class="map__ask map__ask--key">n</i> ask number n, in the list below</span>`}
         <span><i class="map__dot"></i> a decision already taken; point at it for its name</span>
         ${placed.some(({ card }) => card.lane === 'firm') && html`<span><i class="map__dot map__dot--firm"></i> firm: only you can lift it</span>`}
       </p>
@@ -119,7 +118,7 @@ function renderMarker(card: DecisionCard, asks: readonly Ask[]): SafeHtml {
   const askNumber =
     asks.findIndex((ask) => ask.kind === 'decide' && ask.card.decision.id === decision.id) + 1;
   if (askNumber > 0) {
-    return html`<a class="map__ask" href="#ask-${askNumber}" title="${decision.title}">${askNumber}</a>`;
+    return html`<a class="map__ask" href="#ask-${askNumber}" title="${decision.title}">Ask ${askNumber}</a>`;
   }
   const chosen = findOption(decision, decision.chosen);
   const isFirm = card.lane === 'firm';

@@ -43,6 +43,7 @@ proposal:
     - { id: brief, who: Agent, does: Briefs you on the problem and a proposal }
     - { id: decide, who: You, kind: person, does: Decide the few things that are hard to undo }
     - { id: slice, who: Agent, does: Builds in small pull requests }
+    - { id: checks, who: Automated review, does: Checks each one as before }
     - { id: verify, who: You, kind: person, does: Review each one with a guide to where to look }
 mechanism:
   says: A skill is a folder of instructions an agent follows; this one adds three small tools

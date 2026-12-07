@@ -3,7 +3,7 @@ import { REVIEW_BUDGET } from '../reviewBudget.ts';
 import { listAsks } from './asks.ts';
 import type { Board, PlanStep } from './boardModel.ts';
 import { html, type SafeHtml } from './safeHtml.ts';
-import { isWaitingForAnAnswer } from './standing.ts';
+import { CAREFUL_REVIEW_LINES_PER_HOUR, isWaitingForAnAnswer } from './standing.ts';
 import { charactersThatFit, svgTextLines, wrapText } from './svgText.ts';
 
 const STATES_IN_LEGEND = [
@@ -16,12 +16,6 @@ const STATES_IN_LEGEND = [
 ] as const;
 
 type ChartState = (typeof STATES_IN_LEGEND)[number]['state'];
-
-/**
- * How many lines an hour a reviewer can read before finding far fewer defects, from SmartBear's
- * study of code review at Cisco. Used to turn a plan's size into the review time it asks for.
- */
-const CAREFUL_REVIEW_LINES_PER_HOUR = 400;
 
 const WIDTH = 1040;
 const ROOT_WIDTH = 178;

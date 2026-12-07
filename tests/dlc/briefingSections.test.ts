@@ -40,6 +40,7 @@ test('the problem section shows today, how big it is, and the proposal, under th
   expect(text).toStartWith(
     'Briefing, as of 2026-12-07 Customers cannot get invoice data out of the app ' +
       '5 things need you ' +
+      '4 pull requests: 1 merged, 1 open for your review. About 3 hours of your review ahead. ' +
       'Today Every month, finance staff retype invoice totals by hand',
   );
   expect(text).toContain('14 of 40 recent support tickets ask for an invoice export');

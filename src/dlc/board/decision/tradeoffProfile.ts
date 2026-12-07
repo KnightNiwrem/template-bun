@@ -23,7 +23,7 @@ type Row = {
   /** Where each level of this row's scale sits from worse (0) to better (1). */
   stops: number[];
   /** For each option: where it sits from worse (0) to better (1), and what to say about it. */
-  marks: { option: DecisionOption; position: number; note: string }[];
+  marks: { option: DecisionOption; position: number; note: string; tooltip?: string }[];
 };
 
 /**
@@ -31,7 +31,9 @@ type Row = {
  * undoing, each a track running from worse on the left to better on the right. Every option is
  * a lettered marker on each track, so an option that is better throughout sits down the
  * right-hand side and one that gives something up sits to the left on that row. Beside the tracks
- * is what the option picked in the explorer does on each row, in words.
+ * is what the option picked in the explorer does on each row, in words, where the record says
+ * more than the marker's place already does. Options tied on a row share one capsule, so that
+ * sitting side by side is not read as one being ahead.
  */
 export function renderTradeoffProfile(decision: Decision): SafeHtml {
   const rows = rowsOf(decision);
@@ -40,7 +42,7 @@ export function renderTradeoffProfile(decision: Decision): SafeHtml {
   const xOf = (position: number): number => TRACK_LEFT + position * (TRACK_RIGHT - TRACK_LEFT);
 
   /** Options that share a place on a track sit side by side instead of on top of each other. */
-  const markerX = (row: Row, option: DecisionOption): number => {
+  const markerX = (row: Row, option: DecisionOption | undefined): number => {
     const mark = row.marks.find((candidate) => candidate.option === option);
     if (mark === undefined) return xOf(0);
     const sharing = row.marks.filter((candidate) => candidate.position === mark.position);
@@ -74,6 +76,16 @@ export function renderTradeoffProfile(decision: Decision): SafeHtml {
                 (stop) =>
                   html`<circle class="profile__stop" cx="${xOf(stop)}" cy="${middle}" r="2.5" />`,
               )}
+              ${[...new Set(row.marks.map((mark) => mark.position))]
+                .map((position) => row.marks.filter((mark) => mark.position === position))
+                .filter((tied) => tied.length > 1)
+                .map((tied) => {
+                  const first = markerX(row, tied[0]?.option ?? row.marks[0]?.option);
+                  const last = markerX(row, tied.at(-1)?.option ?? row.marks[0]?.option);
+                  return html`<rect class="profile__tie" x="${first - MARKER_RADIUS - 4}"
+                    y="${middle - MARKER_RADIUS - 4}" width="${last - first + 2 * MARKER_RADIUS + 8}"
+                    height="${2 * MARKER_RADIUS + 8}" rx="${MARKER_RADIUS + 4}" />`;
+                })}
               ${row.marks.map(({ option, note }) => {
                 const noteLines = wrapText(
                   note,
@@ -92,7 +104,7 @@ export function renderTradeoffProfile(decision: Decision): SafeHtml {
               const x = markerX(row, option);
               return html`
                 <g class="profile__marker" data-option="${option.key}">
-                  <title>${option.name}: ${mark.note}</title>
+                  <title>${option.name}: ${mark.tooltip ?? mark.note}</title>
                   <circle cx="${x}" cy="${rowMiddle(index)}" r="${MARKER_RADIUS}" />
                   <text x="${x}" y="${rowMiddle(index) + 4.5}" text-anchor="middle">${option.key}</text>
                 </g>`;
@@ -115,7 +127,8 @@ function rowsOf(decision: Decision): Row[] {
             {
               option,
               position: RATING_POSITION[rating.rating],
-              note: rating.note ?? RATING_WORDS[rating.rating],
+              note: rating.note ?? '',
+              tooltip: rating.note ?? RATING_WORDS[rating.rating],
             },
           ];
     }),

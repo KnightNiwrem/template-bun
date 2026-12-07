@@ -112,7 +112,8 @@ h2 { font-size: 25px; line-height: 1.25; letter-spacing: -0.005em; text-wrap: ba
 h3 { font-size: 17px; line-height: 1.3; }
 .eyebrow { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted); }
 .lead { font-size: 18px; max-width: 62ch; }
-.needs { font-size: 18px; font-weight: 600; }
+.needs { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 18px; font-weight: 600; }
+.needs span { font-weight: 400; }
 .needs a::after { content: ' \\2193'; }
 small { display: block; margin-top: 2px; font-size: 14px; font-weight: 400; color: var(--ink-muted); }
 .quiet { font-weight: 400; color: var(--ink-muted); }
@@ -277,6 +278,7 @@ figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font
 .profile__label { font-size: 14px; font-weight: 600; fill: var(--ink); }
 .profile__track { stroke: var(--connector); stroke-width: 1.5; }
 .profile__stop { fill: var(--connector); }
+.profile__tie { fill: var(--surface); stroke: var(--connector); stroke-width: 1.5; }
 .profile__marker circle { fill: var(--surface); stroke: var(--ink-muted); stroke-width: 1.5; }
 .profile__marker text { font: 700 13px var(--mono); fill: var(--ink-muted); }
 .profile__note-text { font-size: 13.5px; fill: var(--ink); }
@@ -398,12 +400,11 @@ i.plan-map__pr--waiting { background: var(--accent-wash); box-shadow: inset 0 0 
 .map__cell, .map__closed { height: 52px; padding: 8px 12px; border-radius: 10px; background: var(--wash); }
 .map__row--waiting .map__cell { background: var(--accent-wash); }
 .map__closed { text-align: center; font-size: 14px; color: var(--ink-muted); background: repeating-linear-gradient(135deg, var(--wash) 0 8px, transparent 8px 16px); border: 1px dashed var(--connector); }
-.map__ask { display: inline-grid; place-items: center; width: 30px; height: 30px; margin-right: 6px; border-radius: 50%; background: var(--accent); color: var(--surface); font-weight: 700; text-decoration: none; }
+.map__ask { display: inline-block; padding: 3px 12px; margin-right: 6px; border-radius: 999px; background: var(--accent); color: var(--surface); font-size: 14.5px; font-weight: 700; text-decoration: none; white-space: nowrap; }
 .map__dot { display: inline-block; width: 16px; height: 16px; margin: 3px 5px 3px 0; border-radius: 50%; background: var(--ink-muted); vertical-align: middle; }
 .map__dot--firm { border-radius: 4px; background: var(--ink); }
 .map .legend { font-size: 14px; color: var(--ink-muted); }
 .map .legend i { font-style: normal; margin: 0; }
-.map__ask--key { width: 22px; height: 22px; font-size: 12.5px; }
 .plan-map__gate-key { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: var(--surface); font-size: 12.5px; font-weight: 700; font-style: normal; }
 .checkpoint { padding: 14px 18px; border-left: 4px solid var(--warn); border-radius: 0 12px 12px 0; background: var(--warn-wash); }
 .plan-row.is-waiting th, .plan-row--planned th { font-weight: 500; }
