@@ -45,10 +45,6 @@ export function levelScale(name: string, level: Level): SafeHtml {
 
 const EFFORT_LEVEL = { small: 'low', medium: 'medium', large: 'high' } as const;
 
-export function effortScale(effort: DecisionOption['effort']): SafeHtml {
-  return threeStepScale('Effort', EFFORT_LEVEL[effort], effort);
-}
-
 /** Effort as a three-step scale followed by its word; the caller supplies the row or label. */
 export function effortMeter(effort: DecisionOption['effort']): SafeHtml {
   return threeStepScale('', EFFORT_LEVEL[effort], effort);

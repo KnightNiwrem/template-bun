@@ -23,27 +23,27 @@ function visibleText(markup: string): string {
     .trim();
 }
 
-test('an unanswered decision shows its stakes, options, recommendation, and how to answer', async () => {
+test('an unanswered decision shows before it tells, and ends with how to answer', async () => {
   const markup = renderDecisionCard(await exampleCard('D-001')).markup;
   const text = visibleText(markup);
+  const positionOf = (fragment: string): number => markup.indexOf(fragment);
 
   expect(markup).toContain('id="D-001"');
-  expect(text).toContain('D-001 Identifier in exported invoices Cannot be undone');
-  expect(text).toContain('Holds up S-003');
-  expect(text).toContain(
-    'Gets harder to change when The first customer imports an export. That happens when S-003 merges.',
+  expect(text).toStartWith(
+    'D-001 Identifier in exported invoices Cannot be undone Which identifier',
   );
-  expect(text).toContain('a Printed invoice number Recommended');
-  expect(text).not.toContain('Internal database ID Recommended');
-  expect(text).toContain('Likelihood low Impact high');
-  expect(text).toContain('Effort small');
+  expect(positionOf('class="showcase"')).toBeGreaterThan(0);
+  expect(positionOf('class="showcase"')).toBeLessThan(positionOf('class="matrix"'));
+  expect(positionOf('class="matrix"')).toBeLessThan(positionOf('class="risks"'));
+  expect(positionOf('class="risks"')).toBeLessThan(positionOf('class="hardening"'));
+  expect(positionOf('class="hardening"')).toBeLessThan(positionOf('class="recommendation"'));
   expect(text).toContain('Recommendation: a. Every option is permanent');
   expect(text).toContain('Confidence high');
-  expect(text).toContain('C-003 assumption The accounting tools our customers use can import CSV');
-  expect(text).toContain('To answer, reply D-001 a (or b, c), or say what is missing.');
+  expect(text).toContain('Holds up S-003 Rests on C-003 assumption');
+  expect(text).toEndWith('Reply D-001 a (or b, c)');
 });
 
-test('a decision to re-confirm shows why, the current choice, and offers to keep it', async () => {
+test('a decision to re-confirm says what moved, shows the current choice, and offers to keep it', async () => {
   const text = visibleText(renderDecisionCard(await exampleCard('D-004')).markup);
 
   expect(text).toContain('The ground under this decision has moved:');
@@ -51,6 +51,8 @@ test('a decision to re-confirm shows why, the current choice, and offers to keep
   expect(text).toContain('a Inside the web request Current choice');
   expect(text).not.toContain('Recommended');
   expect(text).toContain('Chosen a on 2026-11-05 by you.');
-  expect(text).toContain('No customer has more than 5,000 invoices in a month. No longer true');
-  expect(text).toContain('To answer, reply D-004 keep (or b), or say what is missing.');
+  expect(text).toContain(
+    'Rests on C-006 assumption No customer has more than 5,000 invoices in a month. No longer true',
+  );
+  expect(text).toEndWith('Reply D-004 keep (or b)');
 });

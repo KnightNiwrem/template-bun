@@ -16,7 +16,8 @@ test('renders one self-contained document with no scripts or network requests', 
   expect(page).toContain('<title>P-001 Customers cannot get invoice data out of the app</title>');
   expect(page).not.toContain('<script');
   expect(page).not.toMatch(/(src|href)="https?:/);
-  expect(page).not.toContain('url(');
+  // Only references to markers inside the page itself are allowed.
+  expect(page).not.toMatch(/url\((?!#)/);
 });
 
 test('summarises what waits on the user and shows it costliest first', async () => {
