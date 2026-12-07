@@ -3,7 +3,7 @@ import { html, type SafeHtml } from './safeHtml.ts';
 
 /** Small visual scales shared by the board's sections. */
 
-export const REVERSAL_COST_LABEL: Record<ReversalCost, string> = {
+const REVERSAL_COST_LABEL: Record<ReversalCost, string> = {
   irreversible: 'Cannot be undone',
   costly: 'Costly to undo',
   cheap: 'Cheap to undo',

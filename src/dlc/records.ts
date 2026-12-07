@@ -148,5 +148,3 @@ export type RecordSet = {
   decisions: Decision[];
   slices: Slice[];
 };
-
-export type LifecycleRecord = Problem | Context | Decision | Slice;
