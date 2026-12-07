@@ -13,7 +13,12 @@ test('counts the words a reader sees, ignoring markup, the head, and styles', ()
     page('<h1>Totals are retyped</h1><p>By hand, every <b>month</b>.</p>'),
   );
 
-  expect(measurement).toEqual({ openWords: 7, foldedWords: 0, readingLoad: 'within-budget' });
+  expect(measurement).toEqual({
+    openWords: 7,
+    pictureWords: 0,
+    foldedWords: 0,
+    readingLoad: 'within-budget',
+  });
 });
 
 test('counts a closed fold as folded, apart from its summary', () => {
@@ -48,8 +53,8 @@ test('reports the load with how long it takes to read', () => {
 
   expect(formatReadingMeasurement(measureReadingLoad(page(`<p>${words}</p>`)))).toBe(
     [
-      'Reading budget: 800 words on the open page, about 4 minutes to read: RED FLAG: a wall of text; cut it down before showing it',
-      '  (yellow flag above 450, red flag above 700; 0 more words are folded away)',
+      'Reading budget: 800 words of text on the open page, about 4 minutes to read: RED FLAG: a wall of text; cut it down before showing it',
+      '  (yellow flag above 450, red flag above 700; 0 more words label its pictures, and 0 are folded away)',
     ].join('\n'),
   );
 });
@@ -80,4 +85,17 @@ test('leaves out text that is not read as prose', () => {
 
   expect(measurement.openWords).toBe(2);
   expect(measurement.foldedWords).toBe(0);
+});
+
+test('counts the labels of a picture on the page apart from running text', () => {
+  const measurement = measureReadingLoad(
+    page(
+      '<p>One two.</p><figure><figcaption>Three four</figcaption><svg><text>Five</text></svg></figure>' +
+        '<details><summary>Six</summary><figure><svg><text>Seven eight</text></svg></figure></details>',
+    ),
+  );
+
+  expect([measurement.openWords, measurement.pictureWords, measurement.foldedWords]).toEqual([
+    3, 3, 2,
+  ]);
 });

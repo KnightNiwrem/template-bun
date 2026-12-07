@@ -15,7 +15,7 @@ import {
 function cardMarkup(board: Board, decisionId: string): string {
   const card = board.decisionCards.find((candidate) => candidate.decision.id === decisionId);
   if (card === undefined) throw new Error(`The board has no decision ${decisionId}`);
-  return markupOf(renderDecisionCard(card, workHeldUpBy(board, card)));
+  return markupOf(renderDecisionCard(card, workHeldUpBy(board, card), board.problem.picture));
 }
 
 async function exampleCardMarkup(decisionId: string): Promise<string> {
@@ -23,84 +23,89 @@ async function exampleCardMarkup(decisionId: string): Promise<string> {
   return cardMarkup(buildBoard(records, selectBoardProblem(records), EXAMPLE_TODAY), decisionId);
 }
 
-test('a decision leads with the recommendation and its main risk, shows why, then says how to answer', async () => {
+test('a decision is shown as pictures in order: the options, their trade-offs, the risks, when it hardens', async () => {
   const markup = await exampleCardMarkup('D-001');
-  const text = visibleText(markup);
   const positionOf = (fragment: string): number => markup.indexOf(fragment);
 
   expect(markup).toContain('id="D-001"');
-  expect(text).toStartWith(
-    'Recommendation a Printed invoice number ' +
-      'Every option is permanent once a customer imports a file, so use the identifier they already rely on. ' +
-      'Confidence: high. ' +
-      "Main risk: A later renumbering breaks customers' reconciliation. " +
-      "What would be done about it: Freeze the numbering scheme and say so in the export's documentation. " +
-      'Until you answer, this cannot start: Enable export for customers; Per-line-item export file',
+  expect(positionOf('class="explorer"')).toBeLessThan(positionOf('class="profile"'));
+  expect(positionOf('class="profile"')).toBeLessThan(positionOf('class="risks"'));
+  expect(positionOf('class="risks"')).toBeLessThan(positionOf('class="hardening"'));
+  expect(visibleText(markup)).toContain(
+    'Until you answer, this cannot start: Enable export for customers; Per-line-item export file',
   );
-  expect(text).not.toContain('Which identifier should each exported invoice carry?');
-  expect(positionOf('class="recommendation"')).toBeLessThan(positionOf('class="showcase"'));
-  expect(positionOf('class="showcase"')).toBeLessThan(positionOf('class="matrix"'));
-  expect(positionOf('class="matrix"')).toBeLessThan(positionOf('class="hardening"'));
-  expect(text).toEndWith('To answer, reply to the agent: D-001 a (or b, c)');
+  expect(visibleText(markup)).not.toContain('Which identifier should each exported invoice carry?');
 });
 
-test('a choice that is hard to undo shows the comparison open and folds only the risks and basis', async () => {
+test('a choice that is hard to undo shows its risks open and folds the table and what it stands on', async () => {
   const markup = await exampleCardMarkup('D-001');
   const fold = markup.slice(markup.indexOf('<details class="fold">'));
 
   expect(markup.match(/<details/g)).toHaveLength(1);
-  expect(markup.indexOf('class="matrix"')).toBeLessThan(markup.indexOf('<details'));
-  expect(visibleText(fold)).toStartWith('Every risk, and what this rests on Risk If you choose');
-  expect(visibleText(fold)).toContain(
-    'Rests on this assumption: The accounting tools our customers use can import CSV files.',
+  expect(markup.indexOf('class="risks"')).toBeLessThan(markup.indexOf('<details'));
+  expect(visibleText(fold)).toStartWith(
+    'What this stands on, and the comparison as a table ' +
+      'The recommendation: Printed invoice number ' +
+      'assumption The accounting tools our customers use can import CSV files. Not yet proven. Confidence: medium.',
   );
-  expect(markup).not.toContain('class="options"');
+  expect(fold).toContain('class="matrix"');
 });
 
-test('a choice that is cheap to undo names the alternatives in a line each and folds the comparison', () => {
+test('a choice that is cheap to undo leaves the risks one step further in', () => {
   const decision = buildOpenDecision({
-    options: [buildOption('a'), buildOption('b')],
+    options: [
+      buildOption('a', 'cheap', {
+        risks: [{ risk: 'Customers miss the button', likelihood: 'low', impact: 'low' }],
+      }),
+      buildOption('b'),
+    ],
     mustAskBecause: 'It changes what customers see.',
   });
   const records = buildRecordSet({ decisions: [decision] });
   const markup = cardMarkup(buildBoard(records, buildProblem(), EXAMPLE_TODAY), 'D-001');
   const beforeFold = markup.slice(0, markup.indexOf('<details class="fold">'));
 
-  expect(visibleText(beforeFold)).toBe(
-    'Recommendation a Option a It matches what finance staff already import. ' +
-      'Instead, you could choose b Option b Do it the b way.',
-  );
-  expect(visibleText(markup)).toContain('Compare the 2 options side by side');
+  expect(beforeFold).toContain('class="profile"');
+  expect(beforeFold).not.toContain('class="risks"');
   expect(visibleText(markup)).toContain(
-    'What this rests on Asked of you although it is cheap to undo: It changes what customers see.',
+    'The risks, what this stands on, and the comparison as a table What could go wrong',
+  );
+  expect(visibleText(markup)).toContain(
+    'Asked of you although it is cheap to undo: It changes what customers see.',
   );
 });
 
-test('a decision whose ground has moved says what moved and what is advised now', async () => {
-  const text = visibleText(await exampleCardMarkup('D-004'));
+test('a decision whose ground has moved leads with what it stood on and what gave way', async () => {
+  const markup = await exampleCardMarkup('D-004');
+  const text = visibleText(markup);
 
   expect(text).toStartWith(
-    'This was decided earlier, and the ground under it has moved: ' +
-      'It assumed this, which is no longer true: No customer has more than 5,000 invoices in a month. ' +
-      'Now recommended instead b Background job ' +
-      'The largest customer has 61,000 invoices a month, more than a web request can stream before it times out.',
+    'This was decided earlier, and the ground under it has moved. ' +
+      'The choice made on 2026-11-05: Inside the web request ' +
+      'constraint Invoice data, including exported files, must be stored and processed in the EU region. ' +
+      'assumption No customer has more than 5,000 invoices in a month. No longer true',
   );
-  expect(text).toContain('a Inside the web request Current choice');
+  expect(markup.match(/class="foundation"/g)).toHaveLength(1);
   expect(text).toContain(
-    'Rests on this assumption: No customer has more than 5,000 invoices in a month. No longer true',
+    'Why this one: The largest customer has 61,000 invoices a month, more than a web request can stream before it times out.',
   );
-  expect(text).toEndWith('To answer, reply to the agent: D-004 b (or keep)');
+  expect(text).toContain(
+    'Built on the current choice, so changing it means rework there: Export endpoint behind a feature flag',
+  );
 });
 
-test('a decision due another look is shown as chosen, and offers to keep it', () => {
+test('a decision does not redraw the story of today that the problem already shows', async () => {
+  expect(visibleText(await exampleCardMarkup('D-004'))).not.toContain('Today Totals are retyped');
+});
+
+test('a decision due another look says so, and offers to keep the choice', () => {
   const decision = buildTentativeDecision({ reviewBy: '2026-11-30' });
   const records = buildRecordSet({ decisions: [decision] });
   const text = visibleText(cardMarkup(buildBoard(records, buildProblem(), EXAMPLE_TODAY), 'D-001'));
 
   expect(text).toStartWith(
-    'This was decided earlier, and the ground under it has moved: ' +
-      'It was due to be looked at again by 2026-11-30. ' +
-      'Chosen by you on 2026-11-03 a Option a',
+    'This was decided earlier, and the ground under it has moved. ' +
+      'It was due to be looked at again by 2026-11-30.',
   );
-  expect(text).toEndWith('To answer, reply to the agent: D-001 keep (or b)');
+  expect(text).toContain('To choose it, reply D-001 keep');
 });

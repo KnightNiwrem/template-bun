@@ -12,6 +12,7 @@ import {
 } from './asks.ts';
 import type { Board, DecisionCard, PlanStep } from './boardModel.ts';
 import { renderDecisionCard } from './decisionCards.ts';
+import { renderDecisionMap } from './decisionMap.ts';
 import { renderProblemDepth } from './problemSection.ts';
 import { renderReviewGuide } from './reviewGuide.ts';
 import { html, type SafeHtml } from './safeHtml.ts';
@@ -36,6 +37,7 @@ export function renderAsksSection(board: Board): SafeHtml {
           <p class="quiet">
             Reply with the code shown, or in your own words. Rows open for the reasoning.
           </p>
+          ${renderDecisionMap(board)}
           <ol class="asks">
             ${asks.map((ask, index) => renderAsk(board, ask, index + 1))}
           </ol>

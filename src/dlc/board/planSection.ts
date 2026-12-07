@@ -1,12 +1,12 @@
 import type { Board, PlanStep } from './boardModel.ts';
 import { html, type SafeHtml } from './safeHtml.ts';
-import { renderSizeChart } from './sizeChart.ts';
+import { renderPlanMap } from './planMap.ts';
 import { listNextSteps } from './standing.ts';
 
 /**
- * The plan as the reader needs it first: what happens next and who does it, every pull request
- * drawn against the review budget with the state it is in, and the last cheap moment to change a
- * decision. The pull requests one by one are background, in `pullRequestList.ts`.
+ * The plan as the reader needs it first: what happens next and who does it, then a map of the
+ * problem's parts and their pull requests against the review budget, and the last cheap moment
+ * to change a decision. The pull requests one by one are background, in `pullRequestList.ts`.
  */
 export function renderPlanSection(board: Board): SafeHtml | false {
   if (board.plan.length === 0) return false;
@@ -22,7 +22,7 @@ export function renderPlanSection(board: Board): SafeHtml | false {
             ${nextSteps.map((step) => html`<li>${step}</li>`)}
           </ol>`
       }
-      <div class="panel">${renderSizeChart(board)}</div>
+      <div class="panel">${renderPlanMap(board)}</div>
       ${board.plan.map(renderHardeningCheckpoint)}
     </section>`;
 }

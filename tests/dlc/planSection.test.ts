@@ -3,7 +3,7 @@ import { type Board, buildBoard, selectBoardProblem } from '../../src/dlc/board/
 import { renderPlanSection } from '../../src/dlc/board/planSection.ts';
 import { renderPullRequestList } from '../../src/dlc/board/pullRequestList.ts';
 import { renderReviewGuide } from '../../src/dlc/board/reviewGuide.ts';
-import { renderSizeChart } from '../../src/dlc/board/sizeChart.ts';
+import { renderPlanMap } from '../../src/dlc/board/planMap.ts';
 import { markupOf, visibleText } from './briefingText.ts';
 import { EXAMPLE_TODAY, loadExampleRecords } from './exampleRecords.ts';
 import { buildProblem, buildRecordSet, buildSlice } from './recordBuilders.ts';
@@ -19,7 +19,7 @@ test('the plan opens with what happens next, then the chart', async () => {
   expect(text).toStartWith(
     'What happens next You answer the 5 asks above. ' +
       'The agent then starts the 2 pull requests that were waiting for your answers. ' +
-      '4 pull requests in merge order about 1,280 lines, roughly 4 hours of careful review',
+      '4 pull requests in merge order, against the 500-line review budget about 1,280 lines, roughly 4 hours of careful review',
   );
   expect(renderPlanSection(buildBoard(buildRecordSet(), buildProblem(), EXAMPLE_TODAY))).toBe(
     false,
@@ -66,38 +66,64 @@ test('the guide for reviewers says where to look and leaves out a column nobody 
   expect(openOnly).toStartWith('Pull request Look closely at Proof 2. Export endpoint');
 });
 
-test('the size chart draws every pull request against the review budget and totals them', () => {
+test('the plan map draws every pull request against the review budget and totals them', () => {
   const records = buildRecordSet({
     slices: [
-      buildSlice({ id: 'S-001', estimatedLines: 300, status: 'merged' }),
-      buildSlice({ id: 'S-002', estimatedLines: 600 }),
+      buildSlice({ id: 'S-001', estimatedLines: 250, status: 'merged' }),
+      buildSlice({ id: 'S-002', estimatedLines: 500 }),
       buildSlice({ id: 'S-003', estimatedLines: 5000 }),
     ],
   });
-  const chart = renderSizeChart(buildBoard(records, buildProblem(), EXAMPLE_TODAY));
-  const heights = [...markupOf(chart).matchAll(/<i style="height: ([\d.]+)%">/g)].map((m) => m[1]);
-
-  expect(heights).toEqual(['25', '50', '100']);
-  expect(markupOf(chart)).toContain('<li class="size-bar size-bar--merged load--within-budget"');
-  expect(markupOf(chart)).toContain('<li class="size-bar size-bar--planned load--red-flag"');
-  expect(visibleText(chart)).toContain(
-    '3 pull requests in merge order about 5,900 lines, roughly 15 hours of careful review',
+  const map = markupOf(renderPlanMap(buildBoard(records, buildProblem(), EXAMPLE_TODAY)));
+  const barHeights = [...map.matchAll(/<path d="M[\d.]+ ([\d.]+)V([\d.]+)Q/g)].map(
+    (match) => Number(match[1]) - Number(match[2]),
   );
-  expect(visibleText(chart)).toContain('1,000 lines: too large to review');
-  expect(visibleText(chart)).toContain('500 lines: hard to review well');
+  const [small = 0, atBudget = 0, huge = 0] = barHeights;
+
+  expect(atBudget / small).toBeCloseTo(2, 0);
+  expect(huge / atBudget).toBeCloseTo(2.4, 0);
+  expect(map).toContain('class="plan-map__pr plan-map__pr--merged load--within-budget"');
+  expect(map).toContain('class="plan-map__pr plan-map__pr--planned load--red-flag"');
+  expect(visibleText(map)).toStartWith(
+    '3 pull requests in merge order, against the 500-line review budget ' +
+      'about 5,750 lines, roughly 15 hours of careful review',
+  );
+  expect(visibleText(map)).toContain('1,000 lines');
+  expect(visibleText(map)).toEndWith('1 merged 2 planned');
 });
 
-test('the size chart counts each pull request once, by its state', () => {
+test('the plan map names the pull requests of a short plan, and shows what each waits for', async () => {
+  const map = renderPlanMap(await exampleBoard());
+
+  expect(visibleText(map)).toContain('2 choices harden when 3 merges');
+  expect(visibleText(map)).toContain('Export endpoint behind a feature flag');
+  expect(markupOf(map).match(/class="plan-map__gate"/g)).toHaveLength(2);
+  expect(markupOf(map)).not.toContain('plan-map__tree');
+});
+
+test('the plan map branches the problem into its parts, one lane each', () => {
+  const root = buildProblem({ id: 'P-001' });
   const records = buildRecordSet({
+    problems: [
+      root,
+      buildProblem({ id: 'P-002', title: 'Totals are retyped', partOf: 'P-001' }),
+      buildProblem({ id: 'P-003', title: 'Support exports by hand', partOf: 'P-001' }),
+      buildProblem({ id: 'P-004', title: 'A part with no work yet', partOf: 'P-001' }),
+    ],
     slices: [
-      buildSlice({ id: 'S-001', estimatedLines: 300, status: 'merged' }),
-      buildSlice({ id: 'S-002', estimatedLines: 600 }),
-      buildSlice({ id: 'S-003', estimatedLines: 5000 }),
+      buildSlice({ id: 'S-001', problem: 'P-002' }),
+      buildSlice({ id: 'S-002', problem: 'P-003', dependsOn: ['S-001'] }),
+      buildSlice({ id: 'S-003', problem: 'P-001' }),
     ],
   });
-  const chart = visibleText(renderSizeChart(buildBoard(records, buildProblem(), EXAMPLE_TODAY)));
+  const map = markupOf(renderPlanMap(buildBoard(records, root, EXAMPLE_TODAY)));
 
-  expect(chart).toEndWith('1 merged 2 planned');
+  expect(map.match(/class="plan-map__branch"/g)).toHaveLength(3);
+  expect(visibleText(map)).toContain(
+    'Totals are retyped Support exports by hand The problem as a whole',
+  );
+  expect(visibleText(map)).not.toContain('A part with no work yet');
+  expect(map.match(/class="plan-map__link"/g)).toHaveLength(1);
 });
 
 test('a long plan is first summed up by part of the problem', () => {

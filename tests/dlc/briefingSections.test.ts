@@ -44,7 +44,7 @@ test('the problem section shows today, how big it is, and the proposal, under th
   );
   expect(text).toContain('14 of 40 recent support tickets ask for an invoice export');
   expect(text).toContain("Proposed One click exports the month's invoices as a file");
-  expect(text).toContain('Finance staff New Click Export for the month');
+  expect(text).toContain('NEW Click Export for the month');
   expect(text).toContain('✓ No more: Retype each total');
   expect(text.indexOf('Today')).toBeLessThan(text.indexOf('Proposed'));
   expect(text).not.toContain('Who is affected');
@@ -56,7 +56,7 @@ test('the problem section says in a line how the proposal works, with the steps 
 
   expect(visibleText(fold)).toStartWith(
     "How it works: The app reads one customer's invoices for the month and writes them as one CSV file " +
-      "Invoice app Reads one customer's invoices for the month Export writer Turns each invoice into a CSV row",
+      "Invoice app Export writer Reads one customer's invoices for the month Turns each invoice into a CSV row",
   );
   expect(measureReadingLoad(fold.slice(0, fold.indexOf('</details>'))).openWords).toBe(19);
 });
@@ -213,7 +213,7 @@ test('a decision kept under review offers to keep it when nothing else is advise
     '1 Re-confirm: Which format should the export produce? Chosen earlier: Option a. ' +
       'It was due another look by 2026-11-30. Costly to undo D-001 keep',
   );
-  expect(text).toEndWith('To answer, reply to the agent: D-001 keep (or b)');
+  expect(text).toContain('To choose it, reply D-001 keep');
 });
 
 test('the asks section is honest when work is ahead of the confirmation it asks for', () => {
@@ -258,9 +258,6 @@ test('one reply accepts what is proposed, leaving out choices that are hard to u
       buildOpenDecision({ id: 'D-002', options: cheap, recommended: 'b' }),
     ]),
   ).toEndWith('Agree with all of it? Reply P-001 yes, D-001 a, D-002 b');
-  expect(textFor([buildOpenDecision({ id: 'D-001', options: cheap, recommended: 'a' })])).toContain(
-    'Compare the 2 options side by side',
-  );
   expect(
     textFor([
       buildOpenDecision({ id: 'D-001', options: costly, recommended: 'a' }),

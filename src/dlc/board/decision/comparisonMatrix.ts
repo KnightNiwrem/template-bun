@@ -1,7 +1,7 @@
 import type { Decision } from '../../records.ts';
 import { html, type SafeHtml } from '../safeHtml.ts';
 import { optionKey, reversalMeter } from '../scales.ts';
-import { preferenceClass, preferenceTag } from './optionShowcase.ts';
+import { preferenceTag } from './optionExplorer.ts';
 
 const RATING_MEANING = { strong: 'does well', fair: 'partly', weak: 'does poorly' } as const;
 
@@ -22,7 +22,7 @@ export function renderComparisonMatrix(decision: Decision): SafeHtml {
             <td></td>
             ${options.map(
               (option) => html`
-                <th scope="col" class="${preferenceClass(decision, option)}" data-option="${option.key}">
+                <th scope="col" data-option="${option.key}">
                   ${optionKey(option.key)} ${option.name} ${preferenceTag(decision, option)}
                   <small>${option.summary}</small>
                 </th>`,
@@ -37,7 +37,7 @@ export function renderComparisonMatrix(decision: Decision): SafeHtml {
                 ${options.map((option) => {
                   const rating = option.ratings.find((entry) => entry.criterion === criterion.id);
                   return html`
-                    <td class="${preferenceClass(decision, option)}" data-option="${option.key}">
+                    <td data-option="${option.key}">
                       ${
                         rating !== undefined &&
                         html`
@@ -53,7 +53,7 @@ export function renderComparisonMatrix(decision: Decision): SafeHtml {
             <th scope="row">Effort</th>
             ${options.map(
               (option) => html`
-                <td class="${preferenceClass(decision, option)}" data-option="${option.key}">
+                <td data-option="${option.key}">
                   ${option.effort}
                 </td>`,
             )}
@@ -62,7 +62,7 @@ export function renderComparisonMatrix(decision: Decision): SafeHtml {
             <th scope="row">To undo later</th>
             ${options.map(
               (option) => html`
-                <td class="${preferenceClass(decision, option)}" data-option="${option.key}">
+                <td data-option="${option.key}">
                   ${
                     undoCostsDiffer
                       ? html`${reversalMeter(option.reversal.cost)} <small>${option.reversal.how}</small>`

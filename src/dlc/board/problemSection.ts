@@ -1,9 +1,10 @@
 import type { Context, Problem } from '../records.ts';
 import { describeAskCount, listAsks } from './asks.ts';
 import type { Board } from './boardModel.ts';
+import { renderFlowDiagram } from './flowDiagram.ts';
 import { renderMeasureTiles } from './measureTiles.ts';
 import { html, type SafeHtml } from './safeHtml.ts';
-import { renderSteps, renderStory } from './storyStrip.ts';
+import { renderStory } from './storyStrip.ts';
 
 const CONFIDENCE_ORDER = ['low', 'medium', 'high'] as const;
 
@@ -40,7 +41,7 @@ export function renderProblemSection(board: Board): SafeHtml {
                 html`
                   <details class="fold">
                     <summary><span><strong>How it works:</strong> ${problem.mechanism.says}</span></summary>
-                    ${renderSteps(problem.mechanism)}
+                    ${renderFlowDiagram(problem.mechanism)}
                   </details>`
               }`
           : html`

@@ -17,7 +17,7 @@ test('renders one self-contained document with no scripts or network requests', 
   expect(page).toContain('<title>Customers cannot get invoice data out of the app</title>');
   expect(page).not.toContain('<script');
   expect(page).not.toMatch(/(src|href)="https?:/);
-  expect(page).not.toMatch(/url\(/);
+  expect(page).not.toMatch(/url\((?!#)/);
 });
 
 test('is ordered as a briefing: the problem and proposal, the asks, the plan, then background', async () => {
