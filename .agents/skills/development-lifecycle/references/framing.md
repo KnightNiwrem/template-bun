@@ -1,0 +1,70 @@
+# Framing the problem
+
+Framing ends when the user recognises the problem statement as theirs and nothing unknown still
+blocks the design of a solution. Its output is an accepted problem record and the context records
+it rests on.
+
+## 1. Turn the request into a problem
+
+A request usually names a solution ("add CSV export"). Ask what it is a solution to: who is
+struggling, in which situation, and how anyone knows. Keep the requested solution as one option
+for later; do not let it stand in for the problem.
+
+## 2. Gather context yourself
+
+Before asking anything, read what can be read:
+
+- The code, tests, documentation, and history around the affected area.
+- Existing `dlc/` records. Has this problem, or one next to it, been framed before? Which
+  decisions in force touch this area, and are they tentative or firm? Which constraints apply?
+- Whatever the user pointed at: tickets, logs, documents, conversations.
+
+If the work continues an existing problem, extend that record instead of opening a new one.
+
+## 3. Sort what you learned
+
+Record only what the work will rest on. This is not a tour of the codebase.
+
+| Kind       | Use it for                                   | Must include                                           |
+| :--------- | :------------------------------------------- | :----------------------------------------------------- |
+| fact       | Something you observed.                      | `source`: where anyone can observe it again.           |
+| assumption | Something you believe but did not verify.    | `confidence`, and `verifyBy`: how it could be checked. |
+| constraint | A requirement imposed from outside the work. | `source`: who imposes it.                              |
+| question   | Something only a person can tell you.        | `askedOf`: who can answer.                             |
+
+Prefer an assumption to a question. "I am assuming customers import CSV, because the three tickets
+that name a tool all name one that does" costs the user a glance to confirm or correct. An open
+question costs them an essay. Ask an open question only when there is no sensible guess or a
+wrong guess would be costly.
+
+## 4. Draft the problem
+
+- `statement`: who has which difficulty in which situation. No solution in it.
+- `evidence`: what shows the problem is real. If this is empty, say so; it is a finding.
+- `desiredOutcome`: a state of the world, not a feature.
+- `successSignals`: what someone could observe once it is solved. "The feature exists" is not one.
+- `nonGoals`: what a reasonable person might expect this to cover and it will not.
+- `revisitWhen`: what would make this the wrong problem to be solving.
+
+Leave `status` as `draft`. Only the user accepts a problem.
+
+## 5. Confirm with the user
+
+Show the board. A draft problem appears there as "Is this the right problem?", followed by the
+questions only the user can answer and the assumptions they should correct.
+
+Keep a round to what the user can answer in a few minutes: at most about five items, the most
+consequential first. Do further rounds as answers raise new questions, and stop when another round
+would not change the design.
+
+## 6. Record the answers
+
+- An answered question becomes a fact or a constraint, with the user and the date as its source.
+- A corrected assumption is rewritten, or set to `invalidated` if decisions already rest on it.
+- When the user confirms the statement, set the problem to `accepted`.
+
+## Problems are tentative too
+
+A problem statement is the best current reading of a situation. When evidence later contradicts
+it, set it to `invalidated`, tell the user what changed, and frame the problem that is actually
+there. `bun run dlc check` then lists the decisions and slices that were justified by it.
