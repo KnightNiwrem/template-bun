@@ -1,5 +1,6 @@
 import { parseArgs } from 'node:util';
 import { type Finding, formatFinding, hasErrors } from './finding.ts';
+import { checkLifecycleRules } from './lifecycleRules.ts';
 import { DEFAULT_RECORDS_DIRECTORY, loadRecords } from './recordStore.ts';
 import { checkReferences } from './referenceRules.ts';
 
@@ -15,7 +16,12 @@ async function runCheck(commandArguments: string[]): Promise<number> {
     options: { dir: { type: 'string', default: DEFAULT_RECORDS_DIRECTORY } },
   });
   const { records, findings: loadFindings } = await loadRecords(values.dir);
-  const findings: Finding[] = [...loadFindings, ...checkReferences(records)];
+  const today = new Date().toISOString().slice(0, 10);
+  const findings: Finding[] = [
+    ...loadFindings,
+    ...checkReferences(records),
+    ...checkLifecycleRules(records, today),
+  ];
 
   for (const finding of findings) console.log(formatFinding(finding));
   const recordCount =
