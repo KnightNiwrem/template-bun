@@ -15,6 +15,15 @@
   and type checking. Run checks appropriate to the change and report failures or checks not run.
 - For code-quality reviews and refactoring, use the
   [code-quality skill](.agents/skills/code-quality/SKILL.md).
+- For any change beyond a trivial fix, follow the
+  [development-lifecycle skill](.agents/skills/development-lifecycle/SKILL.md): frame the problem
+  with the user, put decisions to them in order of how hard each is to undo, and deliver in slices a
+  person can review.
+- Treat decisions recorded under `dlc/decisions` as tentative defaults unless their status is
+  `firm`. When one no longer fits the work, raise it as a new decision; do not follow it or override
+  it silently. Only the user decides choices that are costly or impossible to undo.
+- Keep every pull request within the review budget: a yellow flag above 500 authored lines changed
+  and a red flag above 1000, generated files excluded. Measure with `bun run dlc budget`.
 
 ## Completion
 

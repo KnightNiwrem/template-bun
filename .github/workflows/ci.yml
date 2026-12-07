@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        task: ["fmt:check", lint, check, test]
+        task: ["fmt:check", lint, check, test, "dlc check"]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
