@@ -37,6 +37,42 @@ describe('selectBoardProblem', () => {
   });
 });
 
+describe('problems that are parts of another', () => {
+  const family = buildRecordSet({
+    problems: [
+      buildProblem({ id: 'P-001', status: 'draft' }),
+      buildProblem({ id: 'P-002', partOf: 'P-001' }),
+      buildProblem({ id: 'P-003', partOf: 'P-002', status: 'resolved' }),
+      buildProblem({ id: 'P-004', status: 'resolved' }),
+      buildProblem({ id: 'P-005', partOf: 'P-004' }),
+    ],
+    decisions: [
+      buildOpenDecision({ id: 'D-001', problem: 'P-003' }),
+      buildOpenDecision({ id: 'D-002', problem: 'P-005' }),
+    ],
+    slices: [buildSlice({ id: 'S-001', problem: 'P-002' })],
+  });
+
+  test('the board defaults to a problem whose parent is not in progress', () => {
+    const withoutSecondFamily = { ...family, problems: family.problems.slice(0, 4) };
+
+    expect(selectBoardProblem(withoutSecondFamily).id).toBe('P-001');
+    expect(() => selectBoardProblem(family)).toThrow('name one of: P-001');
+    expect(() => selectBoardProblem(family)).toThrow('P-005');
+  });
+
+  test('a board gathers the records of every part, at any depth', () => {
+    const [root] = family.problems;
+    if (root === undefined) throw new Error('the family has no root');
+
+    const board = buildBoard(family, root, EXAMPLE_TODAY);
+
+    expect(board.subProblems.map((problem) => problem.id)).toEqual(['P-002', 'P-003']);
+    expect(board.decisionCards.map((card) => card.decision.id)).toEqual(['D-001']);
+    expect(board.plan.map((step) => step.slice.id)).toEqual(['S-001']);
+  });
+});
+
 describe('buildBoard on the worked example', () => {
   const boardOfExample = async () => {
     const records = await loadExampleRecords();

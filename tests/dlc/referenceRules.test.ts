@@ -3,6 +3,7 @@ import { checkReferences } from '../../src/dlc/referenceRules.ts';
 import {
   buildFact,
   buildOpenDecision,
+  buildProblem,
   buildRecordSet,
   buildSlice,
   buildTentativeDecision,
@@ -73,4 +74,23 @@ test('reports each slice in a dependency cycle but not slices that merely lead i
 
   expect(cycleFindings.map((finding) => finding.subject)).toEqual(['S-001', 'S-002', 'S-003']);
   expect(cycleFindings[0]?.message).toContain('cycle');
+});
+
+test('reports a problem whose parent is missing or that is a part of itself', () => {
+  const records = buildRecordSet({
+    problems: [
+      buildProblem({ id: 'P-001', partOf: 'P-002' }),
+      buildProblem({ id: 'P-002', partOf: 'P-001' }),
+      buildProblem({ id: 'P-003', partOf: 'P-001' }),
+      buildProblem({ id: 'P-004', partOf: 'P-009' }),
+    ],
+  });
+
+  expect(
+    checkReferences(records).map((finding) => `${finding.subject} ${finding.message}`),
+  ).toEqual([
+    'P-004 partOf refers to unknown P-009',
+    'P-001 partOf forms a cycle, so the problem is a part of itself',
+    'P-002 partOf forms a cycle, so the problem is a part of itself',
+  ]);
 });

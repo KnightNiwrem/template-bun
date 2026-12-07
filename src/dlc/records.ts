@@ -35,6 +35,8 @@ export const problemSchema = z.strictObject({
   /** Observable signs that the problem is solved. */
   successSignals: z.array(text).min(1),
   nonGoals: z.array(text).default([]),
+  /** The wider problem this one is a part of. */
+  partOf: problemId.optional(),
   raisedBy: text,
   raisedOn: isoDate,
   /** Conditions under which this problem statement stops being valid. */

@@ -7,8 +7,8 @@ import type { Context, Decision, Problem, RecordSet, ReversalCost, Slice } from 
 import { classifyReviewLoad, type ReviewLoad } from '../reviewBudget.ts';
 
 /**
- * What the board shows for one problem: its decisions sorted into lanes by who must act, the
- * context they rest on, and the slice plan. Rendering lives in `boardHtml.ts`.
+ * What the board shows for one problem and the problems that are parts of it: their decisions
+ * sorted into lanes by who must act, the context they rest on, and the slice plan. Rendering lives in `boardHtml.ts`.
  */
 
 /** Who has to act on a decision, from most to least demanding of the user's attention. */
@@ -43,7 +43,10 @@ export type PlanStep = {
 };
 
 export type Board = {
+  /** The problem the board is about. */
   problem: Problem;
+  /** The problems that are parts of it, at any depth, in ID order. */
+  subProblems: Problem[];
   asOf: string;
   /** Every decision for the problem, most demanding lane and costliest reversal first. */
   decisionCards: DecisionCard[];
@@ -65,25 +68,53 @@ export function selectBoardProblem(records: RecordSet, requestedProblemId?: stri
     if (requested === undefined) throw new Error(`There is no problem ${requestedProblemId}.`);
     return requested;
   }
-  const inProgress = records.problems.filter(
-    (problem) => problem.status === 'draft' || problem.status === 'accepted',
+  const inProgressIds = new Set(records.problems.filter(isInProgress).map((problem) => problem.id));
+  const topLevel = records.problems.filter(
+    (problem) =>
+      inProgressIds.has(problem.id) &&
+      (problem.partOf === undefined || !inProgressIds.has(problem.partOf)),
   );
-  const [onlyProblem, ...otherProblems] = inProgress;
+  const [onlyProblem, ...otherProblems] = topLevel;
   if (onlyProblem === undefined) throw new Error('There is no draft or accepted problem to show.');
   if (otherProblems.length > 0) {
-    const choices = inProgress.map((problem) => `${problem.id} (${problem.title})`).join(', ');
+    const choices = topLevel.map((problem) => `${problem.id} (${problem.title})`).join(', ');
     throw new Error(`Several problems are in progress; name one of: ${choices}.`);
   }
   return onlyProblem;
 }
 
+function isInProgress(problem: Problem): boolean {
+  return problem.status === 'draft' || problem.status === 'accepted';
+}
+
+/** Returns the problems that are parts of `problem`, directly or through other parts. */
+function collectSubProblems(records: RecordSet, problem: Problem): Problem[] {
+  const familyIds = new Set([problem.id]);
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const candidate of records.problems) {
+      if (candidate.partOf !== undefined && familyIds.has(candidate.partOf)) {
+        if (!familyIds.has(candidate.id)) grew = true;
+        familyIds.add(candidate.id);
+      }
+    }
+  }
+  return records.problems
+    .filter((candidate) => candidate.id !== problem.id && familyIds.has(candidate.id))
+    .sort((left, right) => left.id.localeCompare(right.id));
+}
+
 /** @param today the current date as YYYY-MM-DD */
 export function buildBoard(records: RecordSet, problem: Problem, today: string): Board {
+  const subProblems = collectSubProblems(records, problem);
+  const familyIds = new Set([problem.id, ...subProblems.map((subProblem) => subProblem.id)]);
   const slices = records.slices.filter(
-    (slice) => slice.problem === problem.id && slice.status !== 'dropped',
+    (slice) => familyIds.has(slice.problem) && slice.status !== 'dropped',
   );
-  const decisions = records.decisions.filter((decision) => decision.problem === problem.id);
-  const contexts = records.contexts.filter((context) => context.relatesTo.includes(problem.id));
+  const decisions = records.decisions.filter((decision) => familyIds.has(decision.problem));
+  const contexts = records.contexts.filter((context) =>
+    context.relatesTo.some((id) => familyIds.has(id)),
+  );
   const isOpenQuestion = (context: Context): boolean =>
     context.kind === 'question' && context.status === 'active';
 
@@ -105,6 +136,7 @@ export function buildBoard(records: RecordSet, problem: Problem, today: string):
 
   return {
     problem,
+    subProblems,
     asOf: today,
     decisionCards,
     openQuestions: contexts.filter(isOpenQuestion),
