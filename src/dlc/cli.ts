@@ -2,6 +2,7 @@ import { parseArgs } from 'node:util';
 import { renderBoardHtml } from './board/boardHtml.ts';
 import { buildBoard, selectBoardProblem } from './board/boardModel.ts';
 import { formatChangeMeasurement, measureChange } from './changeBudget.ts';
+import { checkCitations, collectTrackedCitations } from './citationRules.ts';
 import { type Finding, formatFinding, hasErrors } from './finding.ts';
 import { checkLifecycleRules } from './lifecycleRules.ts';
 import { DEFAULT_RECORDS_DIRECTORY, loadRecords } from './recordStore.ts';
@@ -16,8 +17,9 @@ function todayAsIsoDate(): string {
 const USAGE = `Usage: bun run dlc <command>
 
 Commands:
-  check [--dir <path>]
-      Validate lifecycle records and report findings.
+  check [--dir <path>] [--skip-citations]
+      Validate lifecycle records and report findings. Citations of records in tracked files
+      (dlc: followed by a record ID) are checked against the records unless skipped.
   board [<problem-id>] [--dir <path>] [--out <file>]
       Write the decision board for a problem as a self-contained HTML file. The problem may be
       left out when exactly one is draft or accepted.
@@ -30,7 +32,10 @@ Commands:
 async function runCheck(commandArguments: string[]): Promise<number> {
   const { values } = parseArgs({
     args: commandArguments,
-    options: { dir: { type: 'string', default: DEFAULT_RECORDS_DIRECTORY } },
+    options: {
+      dir: { type: 'string', default: DEFAULT_RECORDS_DIRECTORY },
+      'skip-citations': { type: 'boolean', default: false },
+    },
   });
   const { records, findings: loadFindings } = await loadRecords(values.dir);
   const findings: Finding[] = [
@@ -38,6 +43,9 @@ async function runCheck(commandArguments: string[]): Promise<number> {
     ...checkReferences(records),
     ...checkLifecycleRules(records, todayAsIsoDate()),
   ];
+  if (!values['skip-citations']) {
+    findings.push(...checkCitations(await collectTrackedCitations(process.cwd()), records));
+  }
 
   for (const finding of findings) console.log(formatFinding(finding));
   const recordCount =

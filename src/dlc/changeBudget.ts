@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import { runGit, splitNulTerminated } from './git.ts';
 import { classifyReviewLoad, REVIEW_BUDGET, type ReviewLoad } from './reviewBudget.ts';
 
 /**
@@ -160,36 +161,10 @@ export function formatChangeMeasurement(
   ].join('\n');
 }
 
-function splitNulTerminated(output: string): string[] {
-  return output.split('\0').slice(0, -1);
-}
-
 async function countLines(filePath: string): Promise<number> {
   const bytes = await Bun.file(filePath).bytes();
   if (bytes.includes(0)) return 0; // binary content has no reviewable lines
   if (bytes.length === 0) return 0;
   const newlineCount = bytes.reduce((count, byte) => (byte === 0x0a ? count + 1 : count), 0);
   return bytes.at(-1) === 0x0a ? newlineCount : newlineCount + 1;
-}
-
-async function runGit(
-  repositoryDirectory: string,
-  gitArguments: string[],
-  standardInput?: string,
-): Promise<string> {
-  const subprocess = Bun.spawn(['git', ...gitArguments], {
-    cwd: repositoryDirectory,
-    stdin: standardInput === undefined ? 'ignore' : new TextEncoder().encode(standardInput),
-    stdout: 'pipe',
-    stderr: 'pipe',
-  });
-  const [output, errorOutput, exitCode] = await Promise.all([
-    new Response(subprocess.stdout).text(),
-    new Response(subprocess.stderr).text(),
-    subprocess.exited,
-  ]);
-  if (exitCode !== 0) {
-    throw new Error(`git ${gitArguments.join(' ')} failed: ${errorOutput.trim()}`);
-  }
-  return output;
 }
