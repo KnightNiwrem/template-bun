@@ -1,0 +1,36 @@
+id: D-003
+title: CSV writer
+question: How is CSV text produced?
+status: tentative
+problem: P-001
+appliesTo: Serialising export rows. Not a choice of CSV tooling for the rest of the codebase.
+options:
+  - key: a
+    name: Small in-house writer
+    summary: Thirty lines that quote and escape fields per RFC 4180.
+    gains:
+      - No new dependency
+    costs:
+      - Escaping rules are ours to get right
+    effort: small
+    reversal:
+      cost: trivial
+      how: Swap the writer behind one function.
+  - key: b
+    name: CSV library
+    summary: Add a maintained CSV package.
+    gains:
+      - Edge cases handled upstream
+    costs:
+      - One more dependency to keep current
+    effort: small
+    reversal:
+      cost: trivial
+      how: Swap the writer behind one function.
+recommended: a
+rationale: The export writes a fixed set of columns; property tests cover quoting and escaping.
+chosen: a
+decidedBy: agent
+decidedOn: 2026-11-05
+revisitWhen:
+  - Exports need to be parsed back in, or a second CSV producer appears

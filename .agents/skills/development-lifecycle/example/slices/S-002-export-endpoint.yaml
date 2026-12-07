@@ -1,0 +1,16 @@
+id: S-002
+title: Export endpoint behind a feature flag
+status: in-review
+problem: P-001
+outcome: Staff with the flag on can download a month of one customer's invoices.
+dependsOn: [S-001]
+reliesOn: [D-004, D-005]
+estimatedLines: 380
+risk: medium
+reviewFocus:
+  - The customer filter in src/invoices/exportQuery.ts, which is what keeps D-005 true
+  - Streaming and timeout handling in src/routes/export.ts
+proof:
+  - End-to-end test downloading an export as two different customers
+  - Screenshot of the download in the staff view
+pullRequest: "#44"

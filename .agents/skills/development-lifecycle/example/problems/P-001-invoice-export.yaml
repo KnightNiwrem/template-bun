@@ -1,0 +1,23 @@
+id: P-001
+title: Customers cannot get invoice data out of the app
+status: accepted
+statement: >-
+  Finance staff at customer companies retype invoice totals into their accounting software every
+  month because the app shows invoices only on screen and as single PDFs.
+affected:
+  - Finance staff at customer companies
+  - Our support team, who answer export requests by hand
+evidence:
+  - 14 of the last 40 support tickets ask for an invoice export (C-002)
+  - Two customers named missing export as their reason for not renewing
+desiredOutcome: A customer can move a month of invoices into their accounting software without retyping.
+successSignals:
+  - Export-related support tickets fall below 2 a month
+  - At least 5 customers run an export in the first month
+nonGoals:
+  - A general reporting or analytics feature
+  - Direct integrations with specific accounting products
+raisedBy: user
+raisedOn: 2026-11-02
+revisitWhen:
+  - Customers ask for live integration instead of files

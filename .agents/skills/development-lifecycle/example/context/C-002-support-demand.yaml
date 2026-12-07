@@ -1,0 +1,7 @@
+id: C-002
+kind: fact
+status: active
+statement: 14 of the last 40 support tickets ask for an invoice export.
+source: Support inbox, tickets tagged "billing", October 2026
+asOf: 2026-11-02
+relatesTo: [P-001]

@@ -1,0 +1,7 @@
+id: C-004
+kind: constraint
+status: active
+statement: Invoice data, including exported files, must be stored and processed in the EU region.
+source: Customer contracts, stated by the user on 2026-11-03
+asOf: 2026-11-03
+relatesTo: [P-001]

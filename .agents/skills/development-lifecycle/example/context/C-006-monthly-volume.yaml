@@ -1,0 +1,9 @@
+id: C-006
+kind: assumption
+status: invalidated
+statement: No customer has more than 5,000 invoices in a month.
+source: Estimate from the median customer; measured on 2026-11-20 at 61,000 for the largest.
+confidence: medium
+verifyBy: Count invoices per customer per month in the production database.
+asOf: 2026-11-20
+relatesTo: [P-001]

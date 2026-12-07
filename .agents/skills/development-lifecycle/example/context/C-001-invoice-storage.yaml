@@ -1,0 +1,7 @@
+id: C-001
+kind: fact
+status: active
+statement: Invoices live in one table; line items are a JSON column on each invoice row.
+source: src/invoices/schema.ts
+asOf: 2026-11-02
+relatesTo: [P-001]

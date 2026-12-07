@@ -1,0 +1,13 @@
+id: S-004
+title: Per-line-item export file
+status: planned
+problem: P-001
+outcome: Customers can choose a second file with one row per line item.
+dependsOn: [S-003]
+reliesOn: [D-002]
+estimatedLines: 620
+risk: medium
+reviewFocus:
+  - Flattening of the line-item JSON column
+proof:
+  - Property test showing line-item rows sum to the invoice total

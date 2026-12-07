@@ -1,0 +1,35 @@
+id: D-005
+title: Exports are scoped to one customer
+question: May an export ever contain more than one customer's invoices?
+status: firm
+problem: P-001
+appliesTo: Every export path, including internal and support tooling.
+options:
+  - key: a
+    name: One customer per export
+    summary: The export query is always filtered by the requesting customer.
+    gains:
+      - Tenant isolation holds by construction
+    effort: small
+    reversal:
+      cost: cheap
+      how: Add a separate, explicitly authorised cross-customer path.
+  - key: b
+    name: Allow cross-customer exports for staff
+    summary: Support staff can export across customers.
+    gains:
+      - Faster support investigations
+    risks:
+      - risk: One customer's invoices reach another
+        likelihood: low
+        impact: high
+    effort: medium
+    reversal:
+      cost: irreversible
+      how: A leaked export cannot be recalled.
+recommended: a
+rationale: Customer contracts promise tenant isolation.
+chosen: a
+decidedBy: user
+decidedOn: 2026-11-03
+firmBecause: Tenant isolation is a contractual promise; breaking it is a reportable incident.

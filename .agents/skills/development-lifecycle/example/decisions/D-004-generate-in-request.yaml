@@ -1,0 +1,42 @@
+id: D-004
+title: Generate the export inside the web request
+question: Where is the export file produced?
+status: tentative
+problem: P-001
+appliesTo: Exports of one customer's invoices for one month.
+options:
+  - key: a
+    name: Inside the web request
+    summary: Stream the CSV straight into the download response.
+    gains:
+      - No storage, queue, or cleanup to operate
+    costs:
+      - Bounded by the request timeout
+    risks:
+      - risk: Large customers hit the 30-second timeout
+        likelihood: high
+        impact: high
+    effort: small
+    reversal:
+      cost: cheap
+      how: Move generation behind a job without changing the file.
+  - key: b
+    name: Background job
+    summary: Produce the file in a job, store it in the EU bucket, notify when ready.
+    gains:
+      - No size limit
+    costs:
+      - Stored files need retention and cleanup rules
+    effort: large
+    reversal:
+      cost: costly
+      how: Stored files and their retention policy outlive the code.
+recommended: a
+rationale: With at most 5,000 invoices a month the stream finishes in under two seconds.
+chosen: a
+decidedBy: user
+decidedOn: 2026-11-05
+restsOn: [C-004, C-006]
+revisitWhen:
+  - Any customer exceeds 20,000 invoices in a month
+reviewBy: 2027-02-01

@@ -1,0 +1,9 @@
+id: C-003
+kind: assumption
+status: active
+statement: The accounting tools our customers use can import CSV files.
+source: The three export requests that name a tool all name one with CSV import.
+confidence: medium
+verifyBy: Ask the five customers who filed the most export tickets which tool they import into.
+asOf: 2026-11-03
+relatesTo: [P-001]

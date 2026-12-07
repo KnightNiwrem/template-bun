@@ -1,0 +1,41 @@
+id: D-002
+title: CSV row layout
+question: What is one row of the export?
+status: open
+problem: P-001
+appliesTo: The first export format. Further formats would be separate decisions.
+options:
+  - key: a
+    name: One row per invoice
+    summary: Totals only; line items are left out.
+    gains:
+      - Simplest file to import
+      - Covers the retyping described in the tickets
+    costs:
+      - Customers who book per line item still retype
+    effort: small
+    reversal:
+      cost: costly
+      how: Customers save import mappings per column; a new layout means a second file type and a migration notice.
+  - key: b
+    name: One row per line item
+    summary: Invoice fields repeat on every line-item row.
+    gains:
+      - Serves both per-invoice and per-line bookkeeping
+    costs:
+      - Totals must be summed by the customer
+      - Larger files
+    risks:
+      - risk: Customers double-count totals repeated on each row
+        likelihood: medium
+        impact: medium
+    effort: medium
+    reversal:
+      cost: costly
+      how: Same saved-mapping problem as the per-invoice layout.
+recommended: a
+rationale: The tickets describe retyping totals; per-line export can be added as a second file later.
+confidence: medium
+restsOn: [C-002, C-003]
+hardensWhen: Customers save import mappings for the column layout.
+hardensAtSlice: S-003

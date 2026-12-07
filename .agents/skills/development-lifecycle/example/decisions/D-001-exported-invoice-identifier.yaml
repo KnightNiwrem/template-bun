@@ -1,0 +1,59 @@
+id: D-001
+title: Identifier in exported invoices
+question: Which identifier should each exported invoice carry?
+status: open
+problem: P-001
+appliesTo: The identifier column of invoice exports. Internal database keys are unaffected.
+options:
+  - key: a
+    name: Printed invoice number
+    summary: Export the number already printed on invoice PDFs, such as INV-2026-0042.
+    gains:
+      - Matches what customers already see and quote
+      - Nothing new to explain
+    costs:
+      - Numbering gaps from voided invoices become visible in bulk
+    risks:
+      - risk: A later renumbering would break customers' reconciliation
+        likelihood: low
+        impact: high
+    effort: small
+    reversal:
+      cost: irreversible
+      how: Customers key their accounting records on it; imported files cannot be recalled.
+  - key: b
+    name: Internal database ID
+    summary: Export the numeric primary key.
+    gains:
+      - Always unique, never reused
+    costs:
+      - Reveals how many invoices exist across all customers
+      - Means nothing to finance staff
+    risks:
+      - risk: Competitors estimate our volume from sequential IDs
+        likelihood: medium
+        impact: medium
+    effort: small
+    reversal:
+      cost: irreversible
+      how: Same as the printed number, and the leaked volume cannot be taken back.
+  - key: c
+    name: New export-only ID
+    summary: Mint a random ID per invoice used only in exports.
+    gains:
+      - Decoupled from both existing schemes
+    costs:
+      - A third identifier for support to explain
+      - Needs a new column and backfill
+    effort: medium
+    reversal:
+      cost: irreversible
+      how: Becomes the customers' key in the same way.
+recommended: a
+rationale: >-
+  Every option becomes permanent once customers import a file, so prefer the identifier they
+  already rely on.
+confidence: high
+restsOn: [C-003]
+hardensWhen: The first customer imports an export into their accounting software.
+hardensAtSlice: S-003

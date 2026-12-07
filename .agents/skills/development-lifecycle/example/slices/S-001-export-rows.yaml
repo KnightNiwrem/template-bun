@@ -1,0 +1,15 @@
+id: S-001
+title: Turn invoices into export rows
+status: merged
+problem: P-001
+outcome: A function turns stored invoices into CSV text, covered by property tests.
+reliesOn: [D-003]
+estimatedLines: 220
+risk: low
+reviewFocus:
+  - Rounding and currency formatting in src/invoices/exportRows.ts
+skimSafe:
+  - Generated test data in tests/invoices/fixtures
+proof:
+  - Property test showing parse(write(rows)) equals rows for arbitrary field text
+pullRequest: "#41"

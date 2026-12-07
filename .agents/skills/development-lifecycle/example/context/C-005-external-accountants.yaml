@@ -1,0 +1,7 @@
+id: C-005
+kind: question
+status: active
+statement: Do accountants outside the customer's company need to download exports themselves?
+askedOf: user
+asOf: 2026-11-04
+relatesTo: [P-001]

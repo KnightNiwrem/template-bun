@@ -1,0 +1,15 @@
+id: S-003
+title: Enable export for customers
+status: planned
+problem: P-001
+outcome: Every customer sees the export button and can download their invoices.
+dependsOn: [S-002]
+reliesOn: [D-001, D-002]
+estimatedLines: 60
+risk: high
+reviewFocus:
+  - The flag default and rollout order
+  - The identifier and columns in the file, which become permanent on first import
+proof:
+  - Export downloaded on staging by a test customer account
+  - Rollback rehearsed by turning the flag off
