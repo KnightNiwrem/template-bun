@@ -1,0 +1,13 @@
+id: S-052
+title: Asks and decision cards
+status: in-progress
+problem: P-002
+outcome: Asks are listed costliest first, and each decision leads with the recommendation and its reason.
+dependsOn: [S-051]
+reliesOn: [D-003]
+estimatedLines: 430
+risk: medium
+reviewFocus:
+  - "src/dlc/board/asksSection.ts headlineFor: what is said about how weighty the asks are."
+proof:
+  - bun test for the files in this pull request

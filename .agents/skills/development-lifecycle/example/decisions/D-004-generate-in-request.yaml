@@ -41,6 +41,7 @@ options:
       - risk: Large customers hit the 30-second timeout
         likelihood: high
         impact: high
+        mitigation: Measure the largest customer's export on staging before release
     effort: small
     reversal:
       cost: cheap

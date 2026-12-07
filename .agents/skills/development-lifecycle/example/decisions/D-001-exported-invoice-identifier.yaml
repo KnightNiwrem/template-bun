@@ -25,6 +25,7 @@ options:
       - risk: A later renumbering breaks customers' reconciliation
         likelihood: low
         impact: high
+        mitigation: Freeze the numbering scheme and say so in the export's documentation
     effort: small
     reversal:
       cost: irreversible

@@ -1,0 +1,14 @@
+id: S-041
+title: Record types and loader
+status: in-progress
+problem: P-004
+outcome: Problems, context, decisions, and slices load from YAML, with each invalid field reported.
+reliesOn: [D-001, D-007]
+estimatedLines: 480
+risk: medium
+reviewFocus:
+  - "src/dlc/records.ts: the fields every later pull request builds on."
+skimSafe:
+  - bun.lock, which is generated
+proof:
+  - bun test for the files in this pull request

@@ -1,0 +1,14 @@
+id: S-050
+title: Briefing summary and the problem section
+status: in-progress
+problem: P-003
+outcome: The page opens with the problem, the proposal, and the asks, then shows today against the proposal.
+dependsOn: [S-049]
+reliesOn: [D-012]
+estimatedLines: 360
+risk: medium
+reviewFocus:
+  - "src/dlc/board/summarySection.ts: is this the right first screen?"
+proof:
+  - bun test for the files in this pull request
+  - Cold read by two fresh reviewers

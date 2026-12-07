@@ -1,0 +1,13 @@
+id: S-055
+title: Skill instructions
+status: in-progress
+problem: P-001
+outcome: An agent has instructions for framing, deciding, slicing, delivering, and checking its briefing.
+dependsOn: [S-054]
+estimatedLines: 480
+risk: high
+reviewFocus:
+  - "references/decisions.md: who decides what, and how past decisions are treated."
+  - "references/briefing.md: the bar a briefing is held to before it is shown."
+proof:
+  - Not yet exercised by an agent on a real change (C-016)

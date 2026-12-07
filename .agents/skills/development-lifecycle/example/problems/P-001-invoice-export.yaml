@@ -31,6 +31,12 @@ picture:
       does: Retype each total
       hurts: By hand, every month, for every invoice
     - { id: receive, who: Accounting tool, kind: outside, does: Receives the typed totals }
+proposal:
+  says: One click exports the month's invoices as a file the accounting tool imports
+  steps:
+    - { id: export, who: Finance staff, kind: person, does: Click Export for the month }
+    - { id: produce, who: Invoice app, does: Produces one file of the invoices }
+    - { id: receive, who: Accounting tool, kind: outside, does: Imports the file }
 raisedBy: user
 raisedOn: 2026-11-02
 revisitWhen:

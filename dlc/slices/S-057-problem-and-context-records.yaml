@@ -1,0 +1,12 @@
+id: S-057
+title: Problems and context of this work
+status: in-progress
+problem: P-001
+outcome: The problems this work answers and what it rests on are recorded.
+dependsOn: [S-056]
+estimatedLines: 330
+risk: low
+reviewFocus:
+  - "dlc/problems: is each statement one problem, in your terms?"
+proof:
+  - bun run dlc check reports no errors

@@ -1,0 +1,9 @@
+id: C-016
+kind: assumption
+status: active
+statement: An agent that follows the skill on a real change behaves the way the skill describes.
+source: Nothing yet. So far the skill has only been used by the agent that wrote it, on this work.
+confidence: low
+verifyBy: Run the skill on one real change in another repository and compare what happens with the briefing.
+asOf: 2026-12-07
+relatesTo: [P-001]

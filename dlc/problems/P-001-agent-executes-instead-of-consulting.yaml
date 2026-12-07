@@ -14,20 +14,18 @@ desiredOutcome: >-
   recommends, and delivers work the user can verify.
 successSignals:
   - Each of its parts, P-002 to P-007, is resolved
-  - The user reports that a session felt like working with a consultant
+  - On one real change in another repository, every pull request stays under 500 authored lines
+  - On that change, the user answers each round of asks from the briefing alone
 nonGoals:
   - Replacing automated review or CI; this adds a human layer beside them
   - The deploy, monitor, and incident stages of the lifecycle
-measures:
-  - { value: 4879, label: "authored lines in this work's first delivery; the red flag is 1,000" }
-  - { value: 2, label: boards the user sent back as too text-heavy or hard to read }
 picture:
   says: The agent builds everything at once and asks through walls of text
   steps:
     - { id: state, who: You, kind: person, does: State a problem }
     - id: ask
       who: Agent
-      does: Asks for decisions in long prose
+      does: Asks through walls of text
       hurts: Hard to see what matters or what is hard to undo
     - id: build
       who: Agent
@@ -35,8 +33,16 @@ picture:
       hurts: Too large for a person to review
     - id: review
       who: Automated review
-      does: Is the only review the change gets
+      does: Reviews the change alone
       hurts: No person verified the work
+proposal:
+  says: A skill has the agent brief you, ask only what is hard to undo, and deliver in small steps
+  steps:
+    - { id: state, who: You, kind: person, does: State a problem }
+    - { id: brief, who: Agent, does: Briefs you on the problem and a proposal }
+    - { id: decide, who: You, kind: person, does: Decide the few things that are hard to undo }
+    - { id: slice, who: Agent, does: Builds in small pull requests }
+    - { id: verify, who: You, kind: person, does: Review each one with a guide to where to look }
 raisedBy: user
 raisedOn: 2026-12-07
 revisitWhen:

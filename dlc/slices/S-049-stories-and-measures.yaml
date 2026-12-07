@@ -1,0 +1,13 @@
+id: S-049
+title: Stories and measures
+status: in-progress
+problem: P-003
+outcome: A story renders as a strip of who does what with its point as the headline, and counted facts as numbers.
+dependsOn: [S-048]
+reliesOn: [D-012]
+estimatedLines: 380
+risk: medium
+reviewFocus:
+  - "src/dlc/board/storyStrip.ts: what counts as new, and which pains are listed as ended."
+proof:
+  - bun test for the files in this pull request

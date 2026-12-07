@@ -1,0 +1,13 @@
+id: S-045
+title: Change budget and its CI check
+status: in-progress
+problem: P-006
+outcome: A change is measured against 500 and 1,000 authored lines, and CI fails a red flag until a person labels it.
+dependsOn: [S-044]
+reliesOn: [D-005, D-006]
+estimatedLines: 420
+risk: medium
+reviewFocus:
+  - ".github/workflows/change-budget.yml: the label override. It has not run on GitHub yet."
+proof:
+  - bun test for the files in this pull request, which measures a real temporary git repository

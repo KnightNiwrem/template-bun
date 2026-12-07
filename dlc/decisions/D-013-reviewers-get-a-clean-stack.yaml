@@ -1,0 +1,42 @@
+id: D-013
+title: What reviewers are given
+question: Do reviewers get the working history as it happened, or pull requests cut from the finished code?
+status: tentative
+problem: P-006
+appliesTo: Delivering this work for review. It does not change how later work is built.
+criteria:
+  - { id: no-dead-code, label: Reviewers read only code that survives }
+  - { id: early, label: Pull requests exist early }
+options:
+  - key: a
+    name: Pull requests cut from the finished code
+    summary: Once the briefing format is agreed, the code is cut into pull requests in a sensible order.
+    ratings:
+      - { criterion: no-dead-code, rating: strong }
+      - { criterion: early, rating: weak, note: Opened after the format settles }
+    effort: medium
+    reversal:
+      cost: trivial
+      how: Open pull requests from the working branch instead.
+  - key: b
+    name: The working history as it happened
+    summary: One pull request per commit on the working branch, including work that was later replaced.
+    ratings:
+      - { criterion: no-dead-code, rating: weak, note: Three rewrites of the board are in it }
+      - { criterion: early, rating: strong }
+    risks:
+      - risk: Review time is spent on code that a later pull request deletes
+        likelihood: high
+        impact: medium
+    effort: small
+    reversal:
+      cost: trivial
+      how: Close them and cut a clean stack.
+recommended: a
+rationale: Review time is the scarce resource this work exists to protect; none of it should go to deleted code.
+chosen: a
+decidedBy: agent
+decidedOn: 2026-12-07
+restsOn: [C-005]
+revisitWhen:
+  - The user wants to follow the work as it happens instead of at the end

@@ -1,0 +1,14 @@
+id: S-054
+title: Stylesheet
+status: in-progress
+problem: P-003
+outcome: One stylesheet with readable sizes, filled shapes, and colour reserved for meaning, in light and dark.
+dependsOn: [S-053]
+estimatedLines: 310
+risk: low
+reviewFocus:
+  - "Open the briefing in light and dark themes and on a phone: is anything hard to read?"
+skimSafe:
+  - src/dlc/board/boardStyles.ts line by line
+proof:
+  - Screenshots at desktop and phone widths in both themes

@@ -1,0 +1,13 @@
+id: S-043
+title: Rules on who decides what
+status: in-progress
+problem: P-002
+outcome: The check rejects a costly choice the agent took alone and a slice built on an unanswered decision.
+dependsOn: [S-042]
+reliesOn: [D-003]
+estimatedLines: 450
+risk: high
+reviewFocus:
+  - "src/dlc/lifecycleRules.ts checkAgentAuthority: is cheap-or-trivial the right limit on the agent?"
+proof:
+  - bun test for the files in this pull request

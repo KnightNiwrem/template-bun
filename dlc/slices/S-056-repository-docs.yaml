@@ -1,0 +1,12 @@
+id: S-056
+title: Review guide template and repository docs
+status: in-progress
+problem: P-006
+outcome: Pull requests open with a review guide, and the README says what to expect from the skill.
+dependsOn: [S-055]
+estimatedLines: 200
+risk: low
+reviewFocus:
+  - ".github/pull_request_template.md: is this the guide you want on every pull request?"
+proof:
+  - bun run fmt:check passes

@@ -1,0 +1,14 @@
+id: S-058
+title: Decisions of this work
+status: in-progress
+problem: P-001
+outcome: The choices built into the skill are recorded with the alternatives that were considered.
+dependsOn: [S-057]
+estimatedLines: 480
+risk: medium
+reviewFocus:
+  - "dlc/decisions D-003: the split of authority between you and the agent."
+skimSafe:
+  - The remaining decision files once two have been read; they share one shape
+proof:
+  - bun run dlc check reports no errors

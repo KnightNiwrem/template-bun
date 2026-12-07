@@ -1,0 +1,13 @@
+id: S-059
+title: Review plan of this work
+status: in-progress
+problem: P-006
+outcome: Each pull request of this work is recorded with what it delivers and where to look.
+dependsOn: [S-058]
+reliesOn: [D-013]
+estimatedLines: 340
+risk: low
+reviewFocus:
+  - "dlc/slices: is this the order and grouping you would want to review in?"
+proof:
+  - bun run dlc check reports no errors

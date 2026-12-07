@@ -1,0 +1,13 @@
+id: S-053
+title: Plan, reference, and the page
+status: in-progress
+problem: P-006
+outcome: The plan shows what happens next, every pull request against the review budget, and a reviewers guide.
+dependsOn: [S-052]
+reliesOn: [D-013]
+estimatedLines: 480
+risk: medium
+reviewFocus:
+  - "src/dlc/board/planSection.ts: does the plan tell a reviewer what to do and in what order?"
+proof:
+  - bun test for the files in this pull request

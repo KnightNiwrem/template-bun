@@ -1,0 +1,13 @@
+id: S-051
+title: Parts of a decision
+status: in-progress
+problem: P-003
+outcome: Option stories and samples, the comparison table, the risk table, and the hardening timeline each render.
+dependsOn: [S-050]
+reliesOn: [D-010]
+estimatedLines: 420
+risk: medium
+reviewFocus:
+  - "src/dlc/board/decision/optionShowcase.ts: when stories are folded away for a low-stakes choice."
+proof:
+  - bun test for the files in this pull request

@@ -1,13 +1,13 @@
-id: S-031
+id: S-060
 title: Tools bundled into the skill folder
 status: planned
 problem: P-007
 outcome: check, board, and budget run from one script inside the skill folder.
-dependsOn: [S-040]
+dependsOn: [S-059]
 reliesOn: [D-011]
 estimatedLines: 250
 risk: medium
 reviewFocus:
-  - "The build step and whether the bundle is committed."
+  - "The build step, and whether the built script is committed."
 proof:
-  - The bundle runs in an empty directory outside this repository
+  - The script runs in an empty directory outside this repository
