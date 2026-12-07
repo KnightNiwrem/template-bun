@@ -1,0 +1,173 @@
+import {
+  compareReversalCost,
+  reconfirmationReasons,
+  reversalCostAtStake,
+} from '../decisionStanding.ts';
+import type { Context, Decision, Problem, RecordSet, ReversalCost, Slice } from '../records.ts';
+import { classifyReviewLoad, type ReviewLoad } from '../reviewBudget.ts';
+
+/**
+ * What the board shows for one problem: its decisions sorted into lanes by who must act, the
+ * context they rest on, and the slice plan. Rendering lives in `boardHtml.ts`.
+ */
+
+/** Who has to act on a decision, from most to least demanding of the user's attention. */
+export const DECISION_LANES = [
+  'awaiting-answer',
+  'awaiting-reconfirmation',
+  'decided-by-agent',
+  'decided-with-user',
+  'firm',
+  'history',
+] as const;
+export type DecisionLane = (typeof DECISION_LANES)[number];
+
+export type DecisionCard = {
+  decision: Decision;
+  lane: DecisionLane;
+  reversalCost: ReversalCost;
+  /** Unmerged slices that rely on this decision. */
+  waitingSliceIds: string[];
+  reconfirmationReasons: string[];
+  /** Context records the decision rests on. */
+  restsOn: Context[];
+};
+
+export type PlanStep = {
+  slice: Slice;
+  reviewLoad: ReviewLoad;
+  /** Open decisions the slice relies on; it cannot start until they are answered. */
+  blockedByDecisionIds: string[];
+  /** Decisions that become costlier to change once this slice merges. */
+  hardeningDecisions: Decision[];
+};
+
+export type Board = {
+  problem: Problem;
+  asOf: string;
+  /** Every decision for the problem, most demanding lane and costliest reversal first. */
+  decisionCards: DecisionCard[];
+  /** Active questions that only a person can answer. */
+  openQuestions: Context[];
+  /** Facts, assumptions, and constraints, including invalidated ones. */
+  understanding: Context[];
+  /** Slices in an order in which they can merge; dropped slices are left out. */
+  plan: PlanStep[];
+};
+
+/**
+ * Chooses the problem a board is about: the requested one, or the only problem still being worked
+ * on. Throws with the available choices when that is ambiguous.
+ */
+export function selectBoardProblem(records: RecordSet, requestedProblemId?: string): Problem {
+  if (requestedProblemId !== undefined) {
+    const requested = records.problems.find((problem) => problem.id === requestedProblemId);
+    if (requested === undefined) throw new Error(`There is no problem ${requestedProblemId}.`);
+    return requested;
+  }
+  const inProgress = records.problems.filter(
+    (problem) => problem.status === 'draft' || problem.status === 'accepted',
+  );
+  const [onlyProblem, ...otherProblems] = inProgress;
+  if (onlyProblem === undefined) throw new Error('There is no draft or accepted problem to show.');
+  if (otherProblems.length > 0) {
+    const choices = inProgress.map((problem) => `${problem.id} (${problem.title})`).join(', ');
+    throw new Error(`Several problems are in progress; name one of: ${choices}.`);
+  }
+  return onlyProblem;
+}
+
+/** @param today the current date as YYYY-MM-DD */
+export function buildBoard(records: RecordSet, problem: Problem, today: string): Board {
+  const slices = records.slices.filter(
+    (slice) => slice.problem === problem.id && slice.status !== 'dropped',
+  );
+  const decisions = records.decisions.filter((decision) => decision.problem === problem.id);
+  const contexts = records.contexts.filter((context) => context.relatesTo.includes(problem.id));
+  const isOpenQuestion = (context: Context): boolean =>
+    context.kind === 'question' && context.status === 'active';
+
+  const decisionCards = decisions
+    .map((decision): DecisionCard => {
+      const reasons = reconfirmationReasons(decision, records, today);
+      return {
+        decision,
+        lane: laneOf(decision, reasons),
+        reversalCost: reversalCostAtStake(decision),
+        waitingSliceIds: slices
+          .filter((slice) => slice.status !== 'merged' && slice.reliesOn.includes(decision.id))
+          .map((slice) => slice.id),
+        reconfirmationReasons: reasons,
+        restsOn: records.contexts.filter((context) => decision.restsOn.includes(context.id)),
+      };
+    })
+    .sort(compareAttention);
+
+  return {
+    problem,
+    asOf: today,
+    decisionCards,
+    openQuestions: contexts.filter(isOpenQuestion),
+    understanding: contexts.filter((context) => context.kind !== 'question'),
+    plan: orderForMerging(slices).map((slice) => ({
+      slice,
+      reviewLoad: classifyReviewLoad(slice.estimatedLines),
+      blockedByDecisionIds: decisions
+        .filter((decision) => decision.status === 'open' && slice.reliesOn.includes(decision.id))
+        .map((decision) => decision.id),
+      hardeningDecisions: decisions.filter(
+        (decision) =>
+          decision.hardensAtSlice === slice.id &&
+          decision.status !== 'superseded' &&
+          decision.status !== 'retired',
+      ),
+    })),
+  };
+}
+
+function laneOf(decision: Decision, reasonsToReconfirm: readonly string[]): DecisionLane {
+  switch (decision.status) {
+    case 'open':
+      return 'awaiting-answer';
+    case 'superseded':
+    case 'retired':
+      return 'history';
+    case 'firm':
+      return reasonsToReconfirm.length > 0 ? 'awaiting-reconfirmation' : 'firm';
+    case 'tentative':
+      if (reasonsToReconfirm.length > 0) return 'awaiting-reconfirmation';
+      return decision.decidedBy === 'agent' ? 'decided-by-agent' : 'decided-with-user';
+  }
+}
+
+/** Orders cards by lane, then costliest reversal, then most slices waiting, then ID. */
+function compareAttention(left: DecisionCard, right: DecisionCard): number {
+  return (
+    DECISION_LANES.indexOf(left.lane) - DECISION_LANES.indexOf(right.lane) ||
+    compareReversalCost(right.reversalCost, left.reversalCost) ||
+    right.waitingSliceIds.length - left.waitingSliceIds.length ||
+    left.decision.id.localeCompare(right.decision.id)
+  );
+}
+
+/**
+ * Orders slices so each comes after the slices it depends on, lowest ID first among those that are
+ * ready. Slices caught in a dependency cycle are appended in ID order; `dlc check` reports them.
+ */
+function orderForMerging(slices: readonly Slice[]): Slice[] {
+  const remaining = [...slices].sort((left, right) => left.id.localeCompare(right.id));
+  const ordered: Slice[] = [];
+  const placedIds = new Set<string>();
+  const knownIds = new Set(slices.map((slice) => slice.id));
+
+  while (remaining.length > 0) {
+    const readyIndex = remaining.findIndex((slice) =>
+      slice.dependsOn.every((id) => placedIds.has(id) || !knownIds.has(id)),
+    );
+    const [next] = remaining.splice(Math.max(readyIndex, 0), 1);
+    if (next === undefined) break;
+    ordered.push(next);
+    placedIds.add(next.id);
+  }
+  return ordered;
+}
