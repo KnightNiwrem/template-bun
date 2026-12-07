@@ -2,10 +2,10 @@ import type { Decision } from '../../records.ts';
 import { html, type SafeHtml } from '../safeHtml.ts';
 
 const LEVELS = ['low', 'medium', 'high'] as const;
-const CELL_PIXELS = 46;
-const AXIS_PIXELS = 18;
+const CELL_PIXELS = 54;
+const AXIS_PIXELS = 20;
 const GRID_PIXELS = CELL_PIXELS * LEVELS.length;
-const MARKER_RADIUS = 10;
+const MARKER_RADIUS = 11;
 
 type PlottedRisk = { marker: string; optionKey: string; risk: string; column: number; row: number };
 
@@ -44,7 +44,7 @@ export function renderRiskGrid(decision: Decision): SafeHtml | false {
           <text class="risk-grid__axis" x="${AXIS_PIXELS + GRID_PIXELS / 2}" y="${size - 4}">
             likelihood →
           </text>
-          <text class="risk-grid__axis" transform="translate(11 ${GRID_PIXELS / 2}) rotate(-90)">
+          <text class="risk-grid__axis" transform="translate(12 ${GRID_PIXELS / 2}) rotate(-90)">
             impact →
           </text>
         </svg>
@@ -65,7 +65,12 @@ function renderMarker(risk: PlottedRisk, earlier: readonly PlottedRisk[]): SafeH
   const sharedCellCount = earlier.filter(
     (other) => other.column === risk.column && other.row === risk.row,
   ).length;
-  const x = AXIS_PIXELS + risk.column * CELL_PIXELS + MARKER_RADIUS + 3 + sharedCellCount * 20;
+  const x =
+    AXIS_PIXELS +
+    risk.column * CELL_PIXELS +
+    MARKER_RADIUS +
+    3 +
+    sharedCellCount * MARKER_RADIUS * 2;
   const y = risk.row * CELL_PIXELS + CELL_PIXELS / 2;
 
   return html`

@@ -89,9 +89,9 @@ describe('risk grid', () => {
     const grid = renderRiskGrid((await exampleCard('D-001')).decision);
 
     // a1 is low likelihood, high impact: left column, top row.
-    expect(markupOf(grid)).toMatch(/data-option="a">\s*<circle cx="31" cy="23"/);
+    expect(markupOf(grid)).toMatch(/data-option="a">\s*<circle cx="34" cy="27"/);
     // b1 is medium likelihood, medium impact: the centre cell.
-    expect(markupOf(grid)).toMatch(/data-option="b">\s*<circle cx="77" cy="69"/);
+    expect(markupOf(grid)).toMatch(/data-option="b">\s*<circle cx="88" cy="81"/);
     expect(visibleText(grid)).toContain(
       'a1 A later renumbering breaks customers&#39; reconciliation',
     );
@@ -104,8 +104,8 @@ describe('risk grid', () => {
       options: [buildOption('a', 'costly', { risks: [risk, risk] }), buildOption('b', 'costly')],
     });
 
-    expect(markupOf(renderRiskGrid(crowded))).toContain('<circle cx="123" cy="115"');
-    expect(markupOf(renderRiskGrid(crowded))).toContain('<circle cx="143" cy="115"');
+    expect(markupOf(renderRiskGrid(crowded))).toContain('<circle cx="142" cy="135"');
+    expect(markupOf(renderRiskGrid(crowded))).toContain('<circle cx="164" cy="135"');
     expect(renderRiskGrid(buildOpenDecision())).toBe(false);
   });
 });
