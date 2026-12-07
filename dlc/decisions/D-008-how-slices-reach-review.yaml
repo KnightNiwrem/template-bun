@@ -1,19 +1,19 @@
 id: D-008
 title: How this work reaches you for review
 question: The work is built as slices within budget, all on one branch. How do you want to review it?
-status: open
-problem: P-001
+status: tentative
+problem: P-006
 appliesTo: Delivering the lifecycle itself. Later work opens one pull request per slice from the start.
+criteria:
+  - { id: reviewable, label: Every pull request within budget }
+  - { id: few-steps, label: Few things to open and merge }
 options:
   - key: a
     name: Stacked pull requests, one per slice
     summary: Each slice becomes its own pull request on top of the previous one.
-    gains:
-      - Every pull request is within budget and carries its own review guide
-      - Exercises the lifecycle exactly as it is meant to be used
-    costs:
-      - About fifteen pull requests to open and merge in order
-      - Needs your permission to push more branches
+    ratings:
+      - { criterion: reviewable, rating: strong }
+      - { criterion: few-steps, rating: weak, note: Many pull requests in order }
     effort: medium
     reversal:
       cost: trivial
@@ -21,16 +21,19 @@ options:
   - key: b
     name: One pull request, reviewed commit by commit
     summary: A single pull request whose commits are the slices.
-    gains:
-      - One thing to merge
-    costs:
-      - As a whole it is far above the red flag and needs the acknowledgement label
-      - Review comments are harder to tie to one slice
+    ratings:
+      - { criterion: reviewable, rating: weak, note: Far above the red flag as a whole }
+      - { criterion: few-steps, rating: strong }
     effort: small
     reversal:
       cost: trivial
       how: Close it and open stacked pull requests instead.
 recommended: a
-rationale: It is what the lifecycle asks of every later change, so this work should pass through it too.
+rationale: The user accepted stacked pull requests; it is what the lifecycle asks of every later change.
 confidence: medium
 mustAskBecause: It spends your review time, and pushing further branches needs your permission.
+chosen: a
+decidedBy: user
+decidedOn: 2026-12-07
+revisitWhen:
+  - The stack becomes too long to merge in order

@@ -1,0 +1,58 @@
+id: D-010
+title: What the board is made of
+question: How does the board show a situation instead of describing it?
+status: tentative
+problem: P-003
+appliesTo: The decision board. Chat messages stay short text that points at it.
+criteria:
+  - { id: consistent, label: Looks right every time }
+  - { id: expressive, label: Can show any situation }
+  - { id: portable, label: Opens anywhere without a script }
+  - { id: light, label: Little for the agent to write }
+options:
+  - key: a
+    name: Drawings generated from record data
+    summary: Records hold pictures, samples, and ratings; the tool lays them out and draws them.
+    ratings:
+      - { criterion: consistent, rating: strong, note: Layout is computed }
+      - { criterion: expressive, rating: fair, note: A fixed set of visual forms }
+      - { criterion: portable, rating: strong }
+      - { criterion: light, rating: fair }
+    effort: large
+    reversal:
+      cost: cheap
+      how: The drawing code only reads records; add or replace forms freely.
+  - key: b
+    name: The agent hand-draws each board
+    summary: The agent writes bespoke HTML and SVG for every decision.
+    ratings:
+      - { criterion: consistent, rating: weak, note: Overlaps and uneven quality }
+      - { criterion: expressive, rating: strong }
+      - { criterion: portable, rating: strong }
+      - { criterion: light, rating: weak }
+    effort: small
+    reversal:
+      cost: cheap
+      how: Change the guidance.
+  - key: c
+    name: Mermaid text drawn in the browser
+    summary: The agent writes Mermaid; a script library renders it when the page opens.
+    ratings:
+      - { criterion: consistent, rating: fair }
+      - { criterion: expressive, rating: fair }
+      - { criterion: portable, rating: weak, note: Needs a script library }
+      - { criterion: light, rating: strong }
+    effort: medium
+    reversal:
+      cost: cheap
+      how: Swap the renderer.
+recommended: a
+rationale: The user asked for diagrams, tables, and animation; computed layout keeps them legible every time.
+confidence: medium
+chosen: a
+decidedBy: agent
+decidedOn: 2026-12-07
+restsOn: [C-008, C-010]
+revisitWhen:
+  - A situation needs a visual form the board cannot draw
+  - The user still finds the board text-heavy

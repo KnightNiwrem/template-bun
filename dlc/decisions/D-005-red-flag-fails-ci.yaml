@@ -2,16 +2,18 @@ id: D-005
 title: How the review budget is enforced
 question: What happens when a pull request passes the size thresholds?
 status: tentative
-problem: P-001
+problem: P-006
 appliesTo: The pull request workflow. Planned slices are checked separately by their estimates.
+criteria:
+  - { id: stops, label: Large changes cannot slip through }
+  - { id: smooth, label: No friction for honest work }
 options:
   - key: a
-    name: Red flag fails until a person acknowledges it
-    summary: Above 1000 lines CI fails unless someone adds the large-change-acknowledged label; a yellow flag is only reported.
-    gains:
-      - A person must knowingly accept a large change; an agent cannot wave it through
-    costs:
-      - One manual step for legitimate large changes
+    name: Red flag fails until acknowledged
+    summary: Above 1000 lines CI fails until a person adds a label; a yellow flag is only reported.
+    ratings:
+      - { criterion: stops, rating: strong, note: An agent cannot wave it through }
+      - { criterion: smooth, rating: fair, note: One label for a real large change }
     effort: small
     reversal:
       cost: trivial
@@ -19,10 +21,9 @@ options:
   - key: b
     name: Report only
     summary: The size is written to the job summary and never fails.
-    gains:
-      - No friction
-    costs:
-      - Large changes merge as before
+    ratings:
+      - { criterion: stops, rating: weak }
+      - { criterion: smooth, rating: strong }
     effort: small
     reversal:
       cost: trivial

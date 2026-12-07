@@ -2,29 +2,31 @@ id: D-001
 title: How lifecycle knowledge is recorded
 question: In what form are problems, context, decisions, and planned work kept?
 status: tentative
-problem: P-001
+problem: P-004
 appliesTo: Records under dlc/. Pull request descriptions and commit messages keep their usual form.
+criteria:
+  - { id: drawable, label: A program can check and draw it }
+  - { id: traceable, label: Decisions can be cited later }
+  - { id: light, label: Little to maintain }
 options:
   - key: a
     name: Four typed record kinds in YAML
-    summary: One file per problem, context item, decision, or slice, each with an ID and checked fields.
-    gains:
-      - Visuals and checks can be generated, because every field has a known meaning
-      - A decision outlives the change it was made for and can be cited by ID
-    costs:
-      - More files than a single document per change
+    summary: One file per problem, context item, decision, or slice, with checked fields.
+    ratings:
+      - { criterion: drawable, rating: strong }
+      - { criterion: traceable, rating: strong, note: Every record has an ID }
+      - { criterion: light, rating: fair, note: More files }
     effort: medium
     reversal:
       cost: cheap
       how: Typed fields convert to another format with a script.
   - key: b
-    name: One document per stage, as in Anthropic's playbook
-    summary: An intent, a spec, and a plan in Markdown for each change.
-    gains:
-      - Familiar, and readable without tooling
-    costs:
-      - Prose cannot be checked or drawn, so the user is back to reading walls of text
-      - Decisions are buried inside the change that made them
+    name: One document per stage
+    summary: An intent, a spec, and a plan in Markdown for each change, as in Anthropic's playbook.
+    ratings:
+      - { criterion: drawable, rating: weak, note: Prose cannot be drawn }
+      - { criterion: traceable, rating: weak, note: Buried in each change }
+      - { criterion: light, rating: strong }
     effort: small
     reversal:
       cost: costly
@@ -32,10 +34,10 @@ options:
   - key: c
     name: Decision log only
     summary: Architecture decision records, with tasks left in an issue tracker.
-    gains:
-      - Least to maintain
-    costs:
-      - Nothing ties a decision to the problem or the pull requests it shaped
+    ratings:
+      - { criterion: drawable, rating: weak }
+      - { criterion: traceable, rating: fair, note: No link to problems or slices }
+      - { criterion: light, rating: strong }
     effort: small
     reversal:
       cost: costly
@@ -46,8 +48,8 @@ confidence: medium
 chosen: a
 decidedBy: agent
 decidedOn: 2026-12-07
-restsOn: [C-001]
+restsOn: [C-001, C-013]
 revisitWhen:
   - Writing or reviewing records takes longer than the decisions they support
   - A project needs records shared across repositories
-hardensWhen: Projects created from the template have accumulated records and tools that read them.
+hardensWhen: Repositories that use the skill have accumulated records and tools that read them.

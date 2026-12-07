@@ -2,19 +2,20 @@ id: D-003
 title: Who decides what
 question: Which decisions does the agent take itself, and which go to the user?
 status: tentative
-problem: P-001
+problem: P-002
 appliesTo: Decisions recorded under dlc/. Actions with outside effects keep their own approval rules.
+criteria:
+  - { id: attention, label: Your attention goes where it matters }
+  - { id: control, label: Nothing costly is decided without you }
+  - { id: pace, label: Small choices do not hold up work }
 options:
   - key: a
     name: Split by reversal cost
-    summary: >-
-      The agent decides what is trivial or cheap to undo and reports it. The user decides what is
-      costly or irreversible, plus anything marked as theirs to call.
-    gains:
-      - The user's attention goes to what cannot be cheaply fixed later
-      - Work is not held up by small choices
-    costs:
-      - Depends on the agent rating reversal cost honestly
+    summary: The agent decides what is cheap to undo and reports it; you decide the rest.
+    ratings:
+      - { criterion: attention, rating: strong }
+      - { criterion: control, rating: fair, note: Relies on honest rating }
+      - { criterion: pace, rating: strong }
     risks:
       - risk: A costly choice is rated cheap and decided without the user
         likelihood: medium
@@ -24,31 +25,37 @@ options:
       cost: cheap
       how: Change one rule in the check and one table in the skill.
   - key: b
-    name: The user decides everything
-    summary: Every recorded decision waits for an answer.
-    gains:
-      - Nothing is decided without the user
-    costs:
-      - Many questions, most of them unimportant, which trains skimming
+    name: You decide everything
+    summary: Every recorded decision waits for your answer.
+    ratings:
+      - { criterion: attention, rating: weak, note: Many small questions }
+      - { criterion: control, rating: strong }
+      - { criterion: pace, rating: weak }
+    risks:
+      - risk: Frequent small questions train skimming past the important ones
+        likelihood: high
+        impact: medium
     effort: small
     reversal:
       cost: cheap
       how: Same rule and table.
   - key: c
     name: The agent decides unless stopped
-    summary: The agent decides everything and the user overrules after the fact.
-    gains:
-      - Fastest
-    costs:
-      - Irreversible choices are made before the user sees them
+    summary: The agent decides everything and you overrule after the fact.
+    ratings:
+      - { criterion: attention, rating: fair }
+      - { criterion: control, rating: weak }
+      - { criterion: pace, rating: strong }
+    risks:
+      - risk: An irreversible choice is made before the user sees it
+        likelihood: medium
+        impact: high
     effort: small
     reversal:
       cost: cheap
       how: Same rule and table.
 recommended: a
-rationale: >-
-  Reviewers can overrule a cheap choice in the pull request that makes it; only costly ones need
-  the user beforehand.
+rationale: A cheap choice can be overruled in the pull request that makes it; only costly ones need you first.
 confidence: medium
 chosen: a
 decidedBy: agent

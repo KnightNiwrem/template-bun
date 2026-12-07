@@ -2,20 +2,20 @@ id: D-004
 title: How old decisions are kept from hardening into rules
 question: What stops a tentative decision from being treated as an invariant later?
 status: tentative
-problem: P-001
+problem: P-005
 appliesTo: Decisions under dlc/ and the rules derived from them in code, docs, and instructions.
+criteria:
+  - { id: notices, label: Notices a rule that outlived its reason }
+  - { id: reasons, label: Keeps the reasons with the decision }
+  - { id: no-chore, label: No routine chore }
 options:
   - key: a
-    name: Standing, reopening conditions, and checked citations
-    summary: >-
-      Decisions are tentative unless the user makes them firm; each lists what it rests on and when
-      to reopen it; rules derived from one cite its ID, and the check reports rules whose decision
-      was replaced.
-    gains:
-      - A reader can tell a default from a commitment, and why it was chosen
-      - Replacing a decision surfaces every rule that came from it
-    costs:
-      - Citations must be written when a rule is derived
+    name: Standing, reopening conditions, and citations
+    summary: Tentative unless made firm; each decision says when to reopen it; derived rules cite it.
+    ratings:
+      - { criterion: notices, rating: strong, note: The check lists citing rules }
+      - { criterion: reasons, rating: strong }
+      - { criterion: no-chore, rating: fair, note: Citations must be written }
     effort: medium
     reversal:
       cost: cheap
@@ -23,10 +23,10 @@ options:
   - key: b
     name: Expiry dates
     summary: Every decision lapses after a set time unless renewed.
-    gains:
-      - Nothing lives forever by accident
-    costs:
-      - Renewal becomes a chore that is rubber-stamped, and time is a poor proxy for changed circumstances
+    ratings:
+      - { criterion: notices, rating: fair, note: Time is a poor proxy for change }
+      - { criterion: reasons, rating: weak }
+      - { criterion: no-chore, rating: weak, note: Renewals get rubber-stamped }
     effort: small
     reversal:
       cost: cheap
@@ -34,18 +34,16 @@ options:
   - key: c
     name: Guidance only
     summary: Tell agents and people to treat old decisions as provisional.
-    gains:
-      - No tooling
-    costs:
-      - Nothing notices when the advice is not followed
+    ratings:
+      - { criterion: notices, rating: weak }
+      - { criterion: reasons, rating: weak }
+      - { criterion: no-chore, rating: strong }
     effort: small
     reversal:
       cost: cheap
       how: Edit the guidance.
 recommended: a
-rationale: >-
-  Decisions harden when they are copied into rules without their reasons. Citations keep the link,
-  and conditions say when to look again. A review date remains available per decision.
+rationale: Decisions harden when copied into rules without their reasons; citations keep the link.
 confidence: medium
 chosen: a
 decidedBy: agent

@@ -2,16 +2,18 @@ id: D-007
 title: Record validation library
 question: How are record files validated when loaded?
 status: tentative
-problem: P-001
-appliesTo: Loading records in src/dlc. Not a choice of validation library for application code.
+problem: P-004
+appliesTo: Loading records in src/dlc. Not a choice of validation library for other code.
+criteria:
+  - { id: one-source, label: "Shape, types, and messages in one place" }
+  - { id: no-dependency, label: No dependency }
 options:
   - key: a
     name: zod
-    summary: Declare each record shape once; types and field-level error messages come from it.
-    gains:
-      - Shapes, types, and messages cannot drift apart
-    costs:
-      - The template's first runtime dependency
+    summary: Declare each record shape once; types and error messages come from it.
+    ratings:
+      - { criterion: one-source, rating: strong }
+      - { criterion: no-dependency, rating: weak }
     effort: small
     reversal:
       cost: cheap
@@ -19,10 +21,9 @@ options:
   - key: b
     name: Hand-written checks
     summary: Validate each field in plain TypeScript.
-    gains:
-      - No dependency
-    costs:
-      - Roughly twice the code, and types maintained separately
+    ratings:
+      - { criterion: one-source, rating: weak, note: Roughly twice the code }
+      - { criterion: no-dependency, rating: strong }
     effort: medium
     reversal:
       cost: cheap
@@ -33,4 +34,4 @@ chosen: a
 decidedBy: agent
 decidedOn: 2026-12-07
 revisitWhen:
-  - The template must have no runtime dependencies
+  - The skill's tools must have no dependencies

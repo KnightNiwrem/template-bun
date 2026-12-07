@@ -2,16 +2,18 @@ id: D-006
 title: What counts as generated
 question: How does the budget tell generated lines from authored ones?
 status: tentative
-problem: P-001
+problem: P-006
 appliesTo: The change budget measurement.
+criteria:
+  - { id: visible, label: The list is visible and reviewed }
+  - { id: no-setup, label: Nothing to configure }
 options:
   - key: a
     name: The linguist-generated attribute
     summary: Files marked linguist-generated in .gitattributes are not counted.
-    gains:
-      - One explicit list, which GitHub also uses to collapse those files in the diff view
-    costs:
-      - Each generated file type must be listed once
+    ratings:
+      - { criterion: visible, rating: strong, note: GitHub collapses the same files }
+      - { criterion: no-setup, rating: fair, note: Each file type listed once }
     effort: small
     reversal:
       cost: trivial
@@ -19,10 +21,9 @@ options:
   - key: b
     name: Built-in name patterns
     summary: The tool recognises lockfiles and similar by file name.
-    gains:
-      - Nothing to configure
-    costs:
-      - A hidden list that will not match every project
+    ratings:
+      - { criterion: visible, rating: weak, note: A hidden list }
+      - { criterion: no-setup, rating: strong }
     effort: small
     reversal:
       cost: trivial
