@@ -87,7 +87,7 @@ h1 { font-size: 30px; line-height: 1.15; text-wrap: balance; }
 h2 { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-muted); }
 h3 { font-size: 18px; line-height: 1.3; }
 h4 { font-size: 15px; }
-.eyebrow { font-size: 13px; color: var(--ink-muted); }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-muted); }
 .quiet { color: var(--ink-muted); }
 .id { font: 600 0.85em var(--font-mono); color: var(--accent); white-space: nowrap; }
 .kind { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); }
@@ -341,6 +341,9 @@ figcaption { font-size: 13px; font-weight: 600; display: flex; flex-wrap: wrap; 
 .legend__lock { width: 12px; height: 12px; margin-left: 10px; border-radius: 50%; background: var(--ink); }
 
 /* Story strip: who does what, left to right, with the reason written on any step that hurts. */
+.stories { display: grid; gap: 12px; }
+.story-frame { padding: 16px 18px; border: 1px solid var(--rule); border-radius: 12px; }
+.story-frame.is-preferred { padding: 15px 17px; border: 2px solid var(--accent); }
 .story { display: grid; gap: 10px; }
 .story__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .story__label { font-size: 13px; font-weight: 700; color: var(--ink-muted); display: inline-flex; align-items: center; gap: 6px; }

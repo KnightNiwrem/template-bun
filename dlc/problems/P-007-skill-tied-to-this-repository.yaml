@@ -13,12 +13,12 @@ successSignals:
   - An agent in another repository runs check, board, and budget using only the skill's own folder
 partOf: P-001
 picture:
-  nodes:
-    - { id: agent, label: Agent in another repository, kind: actor }
-    - { id: skill, label: Skill folder }
-    - { id: tools, label: Tools in this repository, pain: true }
-  links:
-    - { from: agent, to: skill, label: follows }
-    - { from: skill, to: tools, label: cannot reach, pain: true }
+  says: The skill's tools cannot be reached from another repository
+  steps:
+    - { id: follow, who: Agent elsewhere, does: Follows the skill's instructions }
+    - id: reach
+      who: Skill folder
+      does: Reaches for tools in this repository
+      hurts: They do not exist in the other repository
 raisedBy: user
 raisedOn: 2026-12-07

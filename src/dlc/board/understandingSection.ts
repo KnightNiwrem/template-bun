@@ -1,8 +1,8 @@
 import type { Context, Problem } from '../records.ts';
 import type { Board } from './boardModel.ts';
-import { layoutDiagramFamily, renderDiagram } from './graph/flowDiagram.ts';
 import { html, type SafeHtml } from './safeHtml.ts';
 import { levelScale, recordId } from './scales.ts';
+import { renderStory } from './storyStrip.ts';
 
 const KIND_ORDER: readonly Context['kind'][] = ['constraint', 'assumption', 'fact', 'question'];
 
@@ -61,12 +61,7 @@ export function renderUnderstandingSection(board: Board): SafeHtml {
 function renderProblemPicture(problem: Problem): SafeHtml | false {
   if (problem.picture === undefined) return false;
   return html`
-    <figure class="panel">
-      <figcaption>${recordId(problem.id)} How it works today, and where it hurts</figcaption>
-      <div class="scroll">
-        ${renderDiagram(problem.picture, layoutDiagramFamily([problem.picture]), problem.statement)}
-      </div>
-    </figure>`;
+    <div class="panel">${renderStory(problem.picture, html`${recordId(problem.id)} Today`)}</div>`;
 }
 
 function renderProblemRow(problem: Problem): SafeHtml {

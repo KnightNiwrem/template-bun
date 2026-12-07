@@ -1,10 +1,5 @@
 import { expect, test } from 'bun:test';
-import {
-  type Diagram,
-  diagramSchema,
-  type RecordSet,
-  sampleSchema,
-} from '../../src/dlc/records.ts';
+import { type RecordSet, type Story, sampleSchema, storySchema } from '../../src/dlc/records.ts';
 import { checkVisuals } from '../../src/dlc/visualRules.ts';
 import {
   buildOpenDecision,
@@ -20,13 +15,19 @@ function messagesFor(overrides: Partial<RecordSet>): string[] {
   );
 }
 
-function buildDiagram(overrides: Partial<Diagram> = {}): Diagram {
-  return diagramSchema.parse({
-    nodes: [
-      { id: 'staff', label: 'Finance staff', kind: 'actor' },
-      { id: 'app', label: 'Invoice app' },
+function buildStory(overrides: Partial<Story> = {}): Story {
+  return storySchema.parse({
+    says: 'Totals are retyped by hand',
+    steps: [
+      { id: 'open', who: 'Finance staff', kind: 'person', does: 'Open the invoices' },
+      {
+        id: 'retype',
+        who: 'Finance staff',
+        kind: 'person',
+        does: 'Retype each total',
+        hurts: 'By hand',
+      },
     ],
-    links: [{ from: 'staff', to: 'app', label: 'reads totals', pain: true }],
     ...overrides,
   });
 }
@@ -40,34 +41,29 @@ const rate = (criterion: string) => ({ criterion, rating: 'strong' as const });
 test('accepts pictures, samples, and ratings that can be drawn', () => {
   const sample = sampleSchema.parse({ columns: ['Invoice', 'Total'], rows: [['INV-1', '90.00']] });
   const decision = buildOpenDecision({
-    today: buildDiagram(),
+    today: buildStory(),
     criteria: CRITERIA,
     options: [
       buildOption('a', 'costly', { ratings: CRITERIA.map((c) => rate(c.id)), sample }),
       buildOption('b', 'costly', {
         ratings: CRITERIA.map((c) => rate(c.id)),
-        picture: buildDiagram(),
+        picture: buildStory(),
       }),
     ],
   });
 
   expect(
-    messagesFor({ problems: [buildProblem({ picture: buildDiagram() })], decisions: [decision] }),
+    messagesFor({ problems: [buildProblem({ picture: buildStory() })], decisions: [decision] }),
   ).toEqual([]);
 });
 
-test('a picture cannot repeat a node or link to one that is missing', () => {
-  const picture = buildDiagram({
-    nodes: [
-      { id: 'app', label: 'Invoice app', kind: 'step', pain: false },
-      { id: 'app', label: 'Invoice app again', kind: 'step', pain: false },
-    ],
-    links: [{ from: 'app', to: 'ledger', pain: false }],
-  });
+test('a story cannot repeat a step', () => {
+  const [step] = buildStory().steps;
+  if (step === undefined) throw new Error('the story has no steps');
+  const picture = buildStory({ steps: [step, step] });
 
   expect(messagesFor({ problems: [buildProblem({ picture })] })).toEqual([
-    'error P-001 picture has two nodes "app"',
-    'error P-001 picture links to "ledger", which is not one of its nodes',
+    'error P-001 picture has two steps "open"',
   ]);
 });
 
@@ -102,10 +98,14 @@ test('a sample row has one cell per column', () => {
   ]);
 });
 
-test('labels that would not fit a drawing are rejected when the record is read', () => {
-  const tooLong = { id: 'app', label: 'A label that goes on for far longer than a box can hold' };
+test('labels that would not fit a card are rejected when the record is read', () => {
+  const [step] = buildStory().steps;
+  const tooLong = {
+    ...step,
+    does: 'Does something that takes far too many words to say on a small card',
+  };
 
-  expect(diagramSchema.safeParse({ nodes: [tooLong, tooLong], links: [] }).success).toBe(false);
+  expect(storySchema.safeParse({ says: 'A point', steps: [step, tooLong] }).success).toBe(false);
 });
 
 test('a decision put to the user must show its options, not only describe them', () => {
@@ -116,7 +116,7 @@ test('a decision put to the user must show its options, not only describe them',
     criteria: CRITERIA,
     options: [
       buildOption('a', 'costly', { ratings, sample }),
-      buildOption('b', 'costly', { ratings, picture: buildDiagram() }),
+      buildOption('b', 'costly', { ratings, picture: buildStory() }),
     ],
   });
 

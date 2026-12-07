@@ -3,7 +3,7 @@ import { type Board, buildBoard, selectBoardProblem } from '../../src/dlc/board/
 import { renderDecisionLogSection } from '../../src/dlc/board/decisionLogSection.ts';
 import type { SafeHtml } from '../../src/dlc/board/safeHtml.ts';
 import { renderUnderstandingSection } from '../../src/dlc/board/understandingSection.ts';
-import { diagramSchema } from '../../src/dlc/records.ts';
+import { storySchema } from '../../src/dlc/records.ts';
 import { EXAMPLE_TODAY, loadExampleRecords } from './exampleRecords.ts';
 import { buildProblem, buildRecordSet } from './recordBuilders.ts';
 
@@ -77,12 +77,18 @@ test('the decision log tells tentative from firm and says what reopens a decisio
 });
 
 test('the understanding draws the picture of each part of the problem that has one', () => {
-  const picture = diagramSchema.parse({
-    nodes: [
-      { id: 'staff', label: 'Finance staff', kind: 'actor' },
-      { id: 'tool', label: 'Accounting tool', kind: 'external' },
+  const picture = storySchema.parse({
+    says: 'Totals are retyped by hand',
+    steps: [
+      { id: 'open', who: 'Finance staff', kind: 'person', does: 'Open the invoices' },
+      {
+        id: 'retype',
+        who: 'Finance staff',
+        kind: 'person',
+        does: 'Retype each total',
+        hurts: 'By hand',
+      },
     ],
-    links: [{ from: 'staff', to: 'tool', label: 'retypes totals', pain: true }],
   });
   const root = buildProblem({ id: 'P-001', picture });
   const records = buildRecordSet({
@@ -91,6 +97,6 @@ test('the understanding draws the picture of each part of the problem that has o
 
   const understanding = renderUnderstandingSection(buildBoard(records, root, EXAMPLE_TODAY));
 
-  expect(markupOf(understanding).match(/<svg class="diagram"/g)).toHaveLength(1);
-  expect(visibleText(understanding)).toContain('P-002 How it works today, and where it hurts');
+  expect(markupOf(understanding).match(/<figure class="story">/g)).toHaveLength(1);
+  expect(visibleText(understanding)).toContain('P-002 Today Totals are retyped by hand');
 });

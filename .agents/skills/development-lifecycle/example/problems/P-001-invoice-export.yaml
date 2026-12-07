@@ -18,18 +18,16 @@ nonGoals:
   - A general reporting or analytics feature
   - Direct integrations with specific accounting products
 picture:
-  nodes:
-    - { id: staff, label: Finance staff, kind: actor }
-    - { id: app, label: Invoice app }
-    - { id: invoices, label: Invoices table, kind: store }
-    - { id: support, label: Support team, kind: actor }
-    - { id: tool, label: Accounting tool, kind: external }
-  links:
-    - { from: staff, to: app, label: views invoices }
-    - { from: app, to: invoices, label: reads }
-    - { from: staff, to: tool, label: retypes totals, pain: true }
-    - { from: staff, to: support, label: asks for export, pain: true }
-    - { from: support, to: invoices, label: exports by hand }
+  says: Every month, finance staff retype invoice totals by hand
+  steps:
+    - { id: open, who: Finance staff, kind: person, does: Open the month's invoices }
+    - { id: show, who: Invoice app, does: "Shows them on screen, one PDF each" }
+    - id: retype
+      who: Finance staff
+      kind: person
+      does: Retype each total
+      hurts: By hand, every month, for every invoice
+    - { id: receive, who: Accounting tool, kind: outside, does: Receives the typed totals }
 raisedBy: user
 raisedOn: 2026-11-02
 revisitWhen:

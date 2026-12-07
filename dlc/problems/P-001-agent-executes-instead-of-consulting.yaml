@@ -19,18 +19,21 @@ nonGoals:
   - Replacing automated review or CI; this adds a human layer beside them
   - The deploy, monitor, and incident stages of the lifecycle
 picture:
-  nodes:
-    - { id: you, label: You, kind: actor }
-    - { id: agent, label: Agent }
-    - { id: change, label: One large pull request, pain: true }
-    - { id: checks, label: Automated review }
-    - { id: main, label: Main branch, kind: store }
-  links:
-    - { from: you, to: agent, label: states a problem }
-    - { from: agent, to: you, label: walls of text, pain: true }
-    - { from: agent, to: change, label: builds everything }
-    - { from: change, to: checks }
-    - { from: checks, to: main, label: merges }
+  says: The agent builds everything at once and asks through walls of text
+  steps:
+    - { id: state, who: You, kind: person, does: State a problem }
+    - id: ask
+      who: Agent
+      does: Asks for decisions in long prose
+      hurts: Hard to see what matters or what is hard to undo
+    - id: build
+      who: Agent
+      does: Builds everything in one pull request
+      hurts: Too large for a person to review
+    - id: review
+      who: Automated review
+      does: Is the only review the change gets
+      hurts: No person verified the work
 raisedBy: user
 raisedOn: 2026-12-07
 revisitWhen:

@@ -115,8 +115,8 @@ export const problemSchema = z.strictObject({
   nonGoals: z.array(text).default([]),
   /** The wider problem this one is a part of. */
   partOf: problemId.optional(),
-  /** How things work today, with the places the problem is felt marked as `pain`. */
-  picture: diagramSchema.optional(),
+  /** How things work today, with `hurts` on the steps where the problem is felt. */
+  picture: storySchema.optional(),
   raisedBy: text,
   raisedOn: isoDate,
   /** Conditions under which this problem statement stops being valid. */
@@ -168,7 +168,7 @@ export const decisionOptionSchema = z.strictObject({
     )
     .default([]),
   /** How things would work under this option; compared with the decision's `today`. */
-  picture: diagramSchema.optional(),
+  picture: storySchema.optional(),
   /** What this option concretely produces. */
   sample: sampleSchema.optional(),
   effort: z.enum(['small', 'medium', 'large']),
@@ -190,7 +190,7 @@ export const decisionSchema = z.strictObject({
   /** What the decision covers, so it is not stretched to cases it never considered. */
   appliesTo: text,
   /** How things work today, as the starting point the options' pictures are compared with. */
-  today: diagramSchema.optional(),
+  today: storySchema.optional(),
   /** What matters in this choice; every option is rated on each. */
   criteria: z.array(z.strictObject({ id: slug, label: label(40) })).default([]),
   options: z.array(decisionOptionSchema).min(2),

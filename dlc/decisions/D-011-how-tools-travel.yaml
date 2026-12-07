@@ -5,13 +5,13 @@ status: open
 problem: P-007
 appliesTo: Packaging the tools in src/dlc. The skill's instructions travel as files either way.
 today:
-  nodes:
-    - { id: agent, label: Agent in another repository, kind: actor }
-    - { id: skill, label: Skill folder }
-    - { id: tools, label: Tools in this repository, pain: true }
-  links:
-    - { from: agent, to: skill, label: follows }
-    - { from: skill, to: tools, label: cannot reach, pain: true }
+  says: The skill's tools cannot be reached from another repository
+  steps:
+    - { id: follow, who: Agent elsewhere, does: Follows the skill's instructions }
+    - id: reach
+      who: Skill folder
+      does: Reaches for tools in this repository
+      hurts: They do not exist in the other repository
 criteria:
   - { id: self-contained, label: Works with only the skill folder }
   - { id: updates, label: One update reaches every repository }
@@ -25,15 +25,11 @@ options:
       - { criterion: updates, rating: fair, note: Copy the folder again }
       - { criterion: checked, rating: strong }
     picture:
-      nodes:
-        - { id: agent, label: Agent in another repository, kind: actor }
-        - { id: skill, label: Skill folder }
-        - { id: bundle, label: One script inside the skill }
-        - { id: workspace, label: This repository }
-      links:
-        - { from: agent, to: skill, label: follows }
-        - { from: skill, to: bundle, label: runs with Bun }
-        - { from: workspace, to: bundle, label: builds }
+      says: The skill folder carries its own tools
+      steps:
+        - { id: build, who: This repository, does: Builds one script into the skill }
+        - { id: follow, who: Agent elsewhere, does: Follows the skill's instructions }
+        - { id: run-own, who: Skill folder, does: Runs the script it carries }
     risks:
       - risk: Bun is missing where the skill runs
         likelihood: low
@@ -50,15 +46,15 @@ options:
       - { criterion: updates, rating: strong }
       - { criterion: checked, rating: strong }
     picture:
-      nodes:
-        - { id: agent, label: Agent in another repository, kind: actor }
-        - { id: skill, label: Skill folder }
-        - { id: registry, label: Package registry, kind: external }
-        - { id: workspace, label: This repository }
-      links:
-        - { from: agent, to: skill, label: follows }
-        - { from: skill, to: registry, label: fetches and runs }
-        - { from: workspace, to: registry, label: publishes }
+      says: One update reaches every repository, through a registry
+      steps:
+        - { id: publish, who: This repository, does: Publishes the tools as a package }
+        - { id: follow, who: Agent elsewhere, does: Follows the skill's instructions }
+        - id: fetch
+          who: Skill folder
+          does: Fetches the package when run
+          hurts: Needs network and a registry account
+        - { id: serve, who: Package registry, kind: outside, does: Serves the package }
     risks:
       - risk: A broken release reaches every repository at once
         likelihood: low
@@ -75,13 +71,13 @@ options:
       - { criterion: updates, rating: fair }
       - { criterion: checked, rating: weak, note: Nothing checks or draws }
     picture:
-      nodes:
-        - { id: agent, label: Agent in another repository, kind: actor }
-        - { id: skill, label: Skill folder }
-        - { id: handmade, label: Hand-made board each time }
-      links:
-        - { from: agent, to: skill, label: follows }
-        - { from: agent, to: handmade, label: writes }
+      says: Nothing to install, and nothing that checks the records
+      steps:
+        - { id: follow, who: Agent elsewhere, does: Follows the skill's instructions }
+        - id: by-hand
+          who: Agent elsewhere
+          does: Keeps records and draws boards by hand
+          hurts: Nothing checks them, and every board differs
     risks:
       - risk: Boards and rules drift from one session to the next
         likelihood: high

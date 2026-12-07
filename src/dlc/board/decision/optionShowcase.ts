@@ -1,11 +1,11 @@
-import type { Decision, DecisionOption, Diagram, Sample } from '../../records.ts';
-import { layoutDiagramFamily, renderDiagram } from '../graph/flowDiagram.ts';
+import type { Decision, DecisionOption, Sample } from '../../records.ts';
 import { html, type SafeHtml } from '../safeHtml.ts';
 import { optionKey } from '../scales.ts';
+import { renderStory } from '../storyStrip.ts';
 
 /**
- * Shows what each option looks like instead of describing it: pictures of how things would work,
- * stacked so that the same node lines up in each, and sample tables of what would be produced.
+ * Shows what each option looks like instead of describing it: the story of how things would work
+ * under each option, set under the story of today, and sample tables of what would be produced.
  */
 export function renderOptionShowcase(decision: Decision): SafeHtml | false {
   const pictured = decision.options.filter((option) => option.picture !== undefined);
@@ -26,42 +26,25 @@ export function renderOptionShowcase(decision: Decision): SafeHtml | false {
 }
 
 function renderPictures(decision: Decision, pictured: readonly DecisionOption[]): SafeHtml {
-  const pictures = pictured.flatMap((option) =>
-    option.picture === undefined ? [] : [option.picture],
-  );
-  const family: Diagram[] = decision.today === undefined ? pictures : [decision.today, ...pictures];
-  const layout = layoutDiagramFamily(family);
-
   return html`
-    <div class="pictures">
+    <div class="stories">
       ${
         decision.today !== undefined &&
-        html`
-          <figure class="picture">
-            <figcaption>Today</figcaption>
-            ${renderDiagram(decision.today, layout, 'How it works today')}
-          </figure>`
+        html`<div class="story-frame">${renderStory(decision.today, 'Today')}</div>`
       }
       ${pictured.map(
         (option) => html`
-          <figure class="picture ${preferenceClass(decision, option)}" data-option="${option.key}">
-            ${renderCaption(decision, option)}
+          <div class="story-frame ${preferenceClass(decision, option)}" data-option="${option.key}">
             ${
               option.picture !== undefined &&
-              renderDiagram(
+              renderStory(
                 option.picture,
-                layout,
-                `How it works with ${option.name}`,
+                html`${optionKey(option.key)} ${option.name} ${preferenceTag(decision, option)}`,
                 decision.today,
               )
             }
-          </figure>`,
+          </div>`,
       )}
-      <p class="legend">
-        <span class="legend__swatch legend__swatch--added"></span> new
-        <span class="legend__swatch legend__swatch--removed"></span> goes away
-        <span class="legend__swatch legend__swatch--pain"></span> where it hurts
-      </p>
     </div>`;
 }
 

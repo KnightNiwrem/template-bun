@@ -45,18 +45,20 @@ describe('option showcase', () => {
     );
   });
 
-  test('stacks today and each option as pictures of one family', async () => {
-    const markup = markupOf(renderOptionShowcase((await exampleCard('D-004')).decision));
-    const frameWidths = markup
-      .match(/viewBox="[^"]+" width="\d+"/g)
-      ?.map((frame) => frame.split(' width')[1]);
+  test('tells the story of today, then of each option against it', async () => {
+    const showcase = renderOptionShowcase((await exampleCard('D-004')).decision);
+    const markup = markupOf(showcase);
 
-    expect(frameWidths).toHaveLength(3);
-    expect(new Set(frameWidths).size).toBe(1);
-    expect(markup).toContain('<figcaption>Today</figcaption>');
-    expect(markup).toContain('<figure class="picture is-preferred" data-option="a">');
-    expect(markup).toContain('Current choice');
-    expect(markup).toContain('tone--added');
+    expect(markup.match(/<figure class="story">/g)).toHaveLength(3);
+    expect(markup).toContain('<div class="story-frame is-preferred" data-option="a">');
+    expect(visibleText(showcase)).toContain('Today Totals are retyped by hand Finance staff Open');
+    expect(visibleText(showcase)).toContain(
+      'a Inside the web request Current choice One click replaces retyping, but the largest customer times out',
+    );
+    expect(visibleText(showcase)).toContain(
+      'Invoice app New Streams the CSV in the same request !',
+    );
+    expect(markup.match(/Gone: Retype each total/g)).toHaveLength(2);
   });
 
   test('is left out when a decision has nothing to show', () => {

@@ -1,12 +1,12 @@
 import type { Board } from './boardModel.ts';
 import { BOARD_STYLES } from './boardStyles.ts';
 import { renderDecisionLogSection } from './decisionLogSection.ts';
-import { layoutDiagramFamily, renderDiagram } from './graph/flowDiagram.ts';
 import { renderProblemMap } from './graph/problemMap.ts';
 import { cardsNeedingTheUser, draftProblemsOf, renderNeedsYouSection } from './needsYouSection.ts';
 import { renderPlanSection } from './planSection.ts';
 import { html, SafeHtml } from './safeHtml.ts';
 import { recordId } from './scales.ts';
+import { renderStory } from './storyStrip.ts';
 import { renderUnderstandingSection } from './understandingSection.ts';
 
 /**
@@ -64,12 +64,10 @@ function renderSituation(board: Board): SafeHtml | false {
       ${
         picture !== undefined &&
         html`
-          <figure class="panel">
-            <figcaption>How it works today, and where it hurts</figcaption>
-            <div class="scroll">
-              ${renderDiagram(picture, layoutDiagramFamily([picture]), board.problem.statement)}
-            </div>
-          </figure>`
+          <div class="panel">
+            <p class="eyebrow">The situation</p>
+            ${renderStory(picture, 'Today')}
+          </div>`
       }
       ${
         problemMap !== false &&
