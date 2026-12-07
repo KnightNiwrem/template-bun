@@ -17,42 +17,62 @@ function markupOf(section: SafeHtml | false): string {
 /** Collapses the template's layout whitespace so assertions can quote visible text. */
 function visibleText(section: SafeHtml | false): string {
   return markupOf(section)
+    .replace(/<title>[^<]*<\/title>/g, ' ')
     .replace(/<[^>]*>/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
 
-test('the understanding shows the problem in full and context by kind', async () => {
-  const text = visibleText(renderUnderstandingSection(await exampleBoard()));
+/** The table row whose heading cell starts with `recordId`. */
+function rowOf(section: SafeHtml | false, recordId: string): string {
+  const markup = markupOf(section);
+  const idAt = markup.indexOf(`<span class="id">${recordId}</span>`, markup.indexOf('<tbody>'));
+  const start = markup.lastIndexOf('<tr', idAt);
+  return markup
+    .slice(start, markup.indexOf('</tr>', start))
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
-  expect(text).toContain('Who is affected Finance staff at customer companies');
-  expect(text).toContain('Solved when Export-related support tickets fall below 2 a month');
-  expect(text).toContain('Not in scope A general reporting or analytics feature');
-  expect(text).toContain('C-001 Invoices live in one table');
-  expect(text).toContain('src/invoices/schema.ts (as of 2026-11-02)');
-  expect(text).toContain(
-    'C-003 The accounting tools our customers use can import CSV files. Confidence medium Verify by: Ask the five customers',
+test('the understanding shows a picture of today, then problems and context as tables', async () => {
+  const understanding = renderUnderstandingSection(await exampleBoard());
+  const text = visibleText(understanding);
+
+  expect(markupOf(understanding)).toContain('<svg class="diagram"');
+  expect(text).toContain('P-001 How it works today, and where it hurts');
+  expect(text).toContain('retypes totals');
+  expect(rowOf(understanding, 'P-001')).toContain(
+    'accepted Finance staff at customer companies retype invoice totals',
   );
-  expect(text).toContain(
-    'C-006 No customer has more than 5,000 invoices in a month. No longer true',
+  expect(rowOf(understanding, 'P-001')).toContain(
+    'Export-related support tickets fall below 2 a month',
   );
-  expect(text).toContain('C-004 Invoice data, including exported files, must be stored');
+  expect(rowOf(understanding, 'C-003')).toBe(
+    'assumption C-003 The accounting tools our customers use can import CSV files. ' +
+      'Verify by: Ask the five customers who filed the most export tickets which tool they import into. ' +
+      'medium The three export requests that name a tool all name one with CSV import. as of 2026-11-03',
+  );
+  expect(rowOf(understanding, 'C-006')).toContain('No longer true');
+  expect(text.indexOf('C-004')).toBeLessThan(text.indexOf('C-003'));
+  expect(text.indexOf('C-003')).toBeLessThan(text.indexOf('C-001'));
   expect(text).not.toContain('C-005');
 });
 
 test('the decision log tells tentative from firm and says what reopens a decision', async () => {
-  const section = renderDecisionLogSection(await exampleBoard());
-  const text = visibleText(section);
+  const log = renderDecisionLogSection(await exampleBoard());
 
-  expect(markupOf(section)).toContain('log__entry--decided-by-agent');
-  expect(markupOf(section)).toContain('log__entry--firm');
-  expect(text).toContain('D-003 CSV writer Trivial to undo Small in-house writer.');
-  expect(text).toContain('Standing Tentative, decided by the agent on 2026-11-05');
-  expect(text).toContain(
-    'Reopen when Exports need to be parsed back in, or a second CSV producer appears',
+  expect(markupOf(log)).toContain('<tr class="log__row log__row--decided-by-agent">');
+  expect(markupOf(log)).toContain('<tr class="log__row log__row--firm">');
+  expect(rowOf(log, 'D-003')).toBe(
+    'D-003 CSV writer Small in-house writer ' +
+      'The export writes a fixed set of columns; property tests cover quoting and escaping. ' +
+      'Trivial to undo Tentative, by the agent 2026-11-05 ' +
+      'Exports need to be parsed back in, or a second CSV producer appears',
   );
-  expect(text).toContain('Standing Firm, decided by you on 2026-11-03');
-  expect(text).toContain('Firm because Tenant isolation is a contractual promise');
-  expect(text).not.toContain('D-001');
-  expect(text).not.toContain('D-004');
+  expect(rowOf(log, 'D-005')).toContain(
+    'Firm, by you 2026-11-03 Tenant isolation is a contractual promise',
+  );
+  expect(visibleText(log)).not.toContain('D-001');
+  expect(visibleText(log)).not.toContain('D-004');
 });
