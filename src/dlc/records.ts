@@ -25,39 +25,6 @@ function label(maxLength: number) {
 }
 
 /**
- * A boxes-and-arrows picture of how something works. Nodes that keep the same `id` across the
- * pictures of one decision are drawn in the same place, so the pictures can be compared.
- */
-export const diagramSchema = z.strictObject({
-  /** The direction the links run in. */
-  flows: z.enum(['right', 'down']).default('right'),
-  nodes: z
-    .array(
-      z.strictObject({
-        id: slug,
-        label: label(32),
-        /** A person or team, a step or component, a place data rests, or something outside. */
-        kind: z.enum(['actor', 'step', 'store', 'external']).default('step'),
-        /** Whether the problem is felt here. */
-        pain: z.boolean().default(false),
-      }),
-    )
-    .min(2)
-    .max(12),
-  links: z
-    .array(
-      z.strictObject({
-        from: slug,
-        to: slug,
-        label: label(28).optional(),
-        pain: z.boolean().default(false),
-      }),
-    )
-    .min(1),
-});
-export type Diagram = z.infer<typeof diagramSchema>;
-
-/**
  * A short story of who does what, in order, told to make one point. The point is stated in
  * `says`; the steps are there to show it. Steps that keep the same `id` in the stories of one
  * decision are the same step, which is how the board tells what an option adds and removes.
