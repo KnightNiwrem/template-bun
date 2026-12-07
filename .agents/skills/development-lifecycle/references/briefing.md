@@ -13,8 +13,12 @@ working records instead of something prepared for the people in the room.
 - **The answer comes first.** A reader who stops after the first screen knows the problem, what
   you propose, what you need from them, and where the work stands.
 - **There is a proposal.** The page says what will be built and shows how things would then go,
-  set against how they go today. A problem followed directly by decisions and tasks is not a
-  briefing; `proposal` on the problem is what fills that gap.
+  set against how they go today, and how it works underneath for those who will build and review
+  it. A problem followed directly by decisions and tasks is not a briefing; `proposal` and
+  `mechanism` on the problem are what fill that gap. Every word the page leans on is defined
+  where it first appears.
+- **The state of the work is said once and adds up.** Written, opened, and merged are different
+  things; say which. Counts that appear in two places agree.
 - **Asks are plain and in proportion.** Each ask says what you recommend and what waits on it. A
   choice that is cheap to undo gets a small space; one that cannot be undone gets the room it
   needs.
@@ -59,6 +63,9 @@ Do this every time records the user must act on have changed, and before every f
 | "The evidence is about the consultant, not us"     | Measures taken from this piece of work instead of from the problem   |
 | "I am asked to review things that no longer exist" | Slices that follow your working history instead of the finished code |
 | "Where is the catch?"                              | An assumption left without a confidence or a way to check it         |
+| "Is the code written or not?"                      | Slices left `in-progress` when they are `built` and not yet opened   |
+| "This question has no options and no reason"       | A `question` that should be an assumption, or one with no `because`  |
+| "The biggest risk has no step in the plan"         | An assumption with low confidence and no slice that checks it        |
 
 ## Cut the review stack from the finished code
 

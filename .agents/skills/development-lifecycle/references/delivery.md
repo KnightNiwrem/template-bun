@@ -35,7 +35,8 @@ guide whose purpose is that a person with ten minutes spends them on the right l
 - **Proof**: what you ran and what it showed. State plainly what you did not verify.
 - **Size**: the output of `bun run dlc budget --format markdown`.
 
-Set the slice to `in-review` and record the pull request in `pullRequest`. When it merges, set it
+When the code is written but the pull request is not yet open, set the slice to `built`. Once it
+is open, set the slice to `in-review` and record the pull request in `pullRequest`. When it merges, set it
 to `merged`.
 
 Fix review feedback within the slice when the fix is small. Larger feedback becomes a new slice
