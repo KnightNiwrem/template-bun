@@ -1,0 +1,34 @@
+id: D-009
+title: Whether these records ship with the template
+question: Should projects created from this template start with the records of how the lifecycle was designed?
+status: open
+problem: P-001
+appliesTo: The contents of dlc/ in this template repository.
+options:
+  - key: a
+    name: Keep them
+    summary: New projects inherit this problem, its context, and the decisions about the lifecycle.
+    gains:
+      - Decisions such as who decides what stay visible and challengeable where they apply
+      - A real record set to learn from
+    costs:
+      - A new project's first IDs are not 001, and its board lists lifecycle decisions beside its own
+    effort: small
+    reversal:
+      cost: cheap
+      how: Delete the files in a later pull request.
+  - key: b
+    name: Start projects empty
+    summary: Move these records out of dlc/ so that a new project begins with none.
+    gains:
+      - A clean start for each project
+    costs:
+      - The lifecycle's own rules lose their recorded reasons in every project that uses them
+    effort: small
+    reversal:
+      cost: cheap
+      how: Copy the files back.
+recommended: a
+rationale: The lifecycle's rules govern every project made from the template, so their reasons should travel with them.
+confidence: low
+mustAskBecause: It decides what every project you create from this template starts with.

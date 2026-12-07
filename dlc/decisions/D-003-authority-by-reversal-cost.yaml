@@ -1,0 +1,59 @@
+id: D-003
+title: Who decides what
+question: Which decisions does the agent take itself, and which go to the user?
+status: tentative
+problem: P-001
+appliesTo: Decisions recorded under dlc/. Actions with outside effects keep their own approval rules.
+options:
+  - key: a
+    name: Split by reversal cost
+    summary: >-
+      The agent decides what is trivial or cheap to undo and reports it. The user decides what is
+      costly or irreversible, plus anything marked as theirs to call.
+    gains:
+      - The user's attention goes to what cannot be cheaply fixed later
+      - Work is not held up by small choices
+    costs:
+      - Depends on the agent rating reversal cost honestly
+    risks:
+      - risk: A costly choice is rated cheap and decided without the user
+        likelihood: medium
+        impact: high
+    effort: small
+    reversal:
+      cost: cheap
+      how: Change one rule in the check and one table in the skill.
+  - key: b
+    name: The user decides everything
+    summary: Every recorded decision waits for an answer.
+    gains:
+      - Nothing is decided without the user
+    costs:
+      - Many questions, most of them unimportant, which trains skimming
+    effort: small
+    reversal:
+      cost: cheap
+      how: Same rule and table.
+  - key: c
+    name: The agent decides unless stopped
+    summary: The agent decides everything and the user overrules after the fact.
+    gains:
+      - Fastest
+    costs:
+      - Irreversible choices are made before the user sees them
+    effort: small
+    reversal:
+      cost: cheap
+      how: Same rule and table.
+recommended: a
+rationale: >-
+  Reviewers can overrule a cheap choice in the pull request that makes it; only costly ones need
+  the user beforehand.
+confidence: medium
+chosen: a
+decidedBy: agent
+decidedOn: 2026-12-07
+restsOn: [C-009]
+revisitWhen:
+  - The agent takes a decision the user would have wanted to be asked about
+  - Decisions need approval from more than one person

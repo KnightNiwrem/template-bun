@@ -1,0 +1,51 @@
+id: D-002
+title: How decisions are shown to the user
+question: What does the user look at when asked to decide?
+status: tentative
+problem: P-001
+appliesTo: Presenting context, choices, risks, and reversibility. The reply still happens in chat.
+options:
+  - key: a
+    name: A generated HTML board
+    summary: One self-contained page built from the records, with a compact text form as fallback.
+    gains:
+      - Options sit side by side, with meters for reversal cost, risk, and effort
+      - Opens from disk, attaches to a message, or publishes as a page; no server
+    costs:
+      - The user leaves the chat to read it
+    effort: medium
+    reversal:
+      cost: cheap
+      how: The renderer only reads records; replace or add another without touching them.
+  - key: b
+    name: Tables and diagrams in chat
+    summary: Markdown tables and Mermaid diagrams written into each message.
+    gains:
+      - Nothing to open
+    costs:
+      - Rendering differs between apps, and long messages become walls of text again
+    effort: small
+    reversal:
+      cost: cheap
+      how: Change the guidance.
+  - key: c
+    name: An interactive app
+    summary: A served page with buttons that record answers.
+    gains:
+      - Answering is one click
+    costs:
+      - Needs hosting and a way to write back to the repository
+    effort: large
+    reversal:
+      cost: costly
+      how: Hosting, sign-in, and write access become things to operate and later retire.
+recommended: a
+rationale: It is the richest visual that still works anywhere, and it leaves the door to the others open.
+confidence: medium
+chosen: a
+decidedBy: agent
+decidedOn: 2026-12-07
+restsOn: [C-008]
+revisitWhen:
+  - The user finds a chat message easier to answer from than the board
+  - The user mostly works where pages and images cannot be shown

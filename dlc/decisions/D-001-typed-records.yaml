@@ -1,0 +1,53 @@
+id: D-001
+title: How lifecycle knowledge is recorded
+question: In what form are problems, context, decisions, and planned work kept?
+status: tentative
+problem: P-001
+appliesTo: Records under dlc/. Pull request descriptions and commit messages keep their usual form.
+options:
+  - key: a
+    name: Four typed record kinds in YAML
+    summary: One file per problem, context item, decision, or slice, each with an ID and checked fields.
+    gains:
+      - Visuals and checks can be generated, because every field has a known meaning
+      - A decision outlives the change it was made for and can be cited by ID
+    costs:
+      - More files than a single document per change
+    effort: medium
+    reversal:
+      cost: cheap
+      how: Typed fields convert to another format with a script.
+  - key: b
+    name: One document per stage, as in Anthropic's playbook
+    summary: An intent, a spec, and a plan in Markdown for each change.
+    gains:
+      - Familiar, and readable without tooling
+    costs:
+      - Prose cannot be checked or drawn, so the user is back to reading walls of text
+      - Decisions are buried inside the change that made them
+    effort: small
+    reversal:
+      cost: costly
+      how: Prose has to be re-read and re-entered by hand to become structured.
+  - key: c
+    name: Decision log only
+    summary: Architecture decision records, with tasks left in an issue tracker.
+    gains:
+      - Least to maintain
+    costs:
+      - Nothing ties a decision to the problem or the pull requests it shaped
+    effort: small
+    reversal:
+      cost: costly
+      how: Same as the per-stage documents.
+recommended: a
+rationale: The visuals and the guard against hardening both need fields a program can read.
+confidence: medium
+chosen: a
+decidedBy: agent
+decidedOn: 2026-12-07
+restsOn: [C-001]
+revisitWhen:
+  - Writing or reviewing records takes longer than the decisions they support
+  - A project needs records shared across repositories
+hardensWhen: Projects created from the template have accumulated records and tools that read them.

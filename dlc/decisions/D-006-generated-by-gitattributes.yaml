@@ -1,0 +1,37 @@
+id: D-006
+title: What counts as generated
+question: How does the budget tell generated lines from authored ones?
+status: tentative
+problem: P-001
+appliesTo: The change budget measurement.
+options:
+  - key: a
+    name: The linguist-generated attribute
+    summary: Files marked linguist-generated in .gitattributes are not counted.
+    gains:
+      - One explicit list, which GitHub also uses to collapse those files in the diff view
+    costs:
+      - Each generated file type must be listed once
+    effort: small
+    reversal:
+      cost: trivial
+      how: Swap the lookup in one function.
+  - key: b
+    name: Built-in name patterns
+    summary: The tool recognises lockfiles and similar by file name.
+    gains:
+      - Nothing to configure
+    costs:
+      - A hidden list that will not match every project
+    effort: small
+    reversal:
+      cost: trivial
+      how: Swap the lookup in one function.
+recommended: a
+rationale: Whoever marks a file as generated does so in a reviewed, visible place.
+chosen: a
+decidedBy: agent
+decidedOn: 2026-12-07
+restsOn: [C-004]
+revisitWhen:
+  - Authored code is found marked as generated to get under the budget

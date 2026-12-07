@@ -1,0 +1,36 @@
+id: D-008
+title: How this work reaches you for review
+question: The work is built as slices within budget, all on one branch. How do you want to review it?
+status: open
+problem: P-001
+appliesTo: Delivering the lifecycle itself. Later work opens one pull request per slice from the start.
+options:
+  - key: a
+    name: Stacked pull requests, one per slice
+    summary: Each slice becomes its own pull request on top of the previous one.
+    gains:
+      - Every pull request is within budget and carries its own review guide
+      - Exercises the lifecycle exactly as it is meant to be used
+    costs:
+      - About fifteen pull requests to open and merge in order
+      - Needs your permission to push more branches
+    effort: medium
+    reversal:
+      cost: trivial
+      how: Close the pull requests; the commits are unchanged.
+  - key: b
+    name: One pull request, reviewed commit by commit
+    summary: A single pull request whose commits are the slices.
+    gains:
+      - One thing to merge
+    costs:
+      - As a whole it is far above the red flag and needs the acknowledgement label
+      - Review comments are harder to tie to one slice
+    effort: small
+    reversal:
+      cost: trivial
+      how: Close it and open stacked pull requests instead.
+recommended: a
+rationale: It is what the lifecycle asks of every later change, so this work should pass through it too.
+confidence: medium
+mustAskBecause: It spends your review time, and pushing further branches needs your permission.
