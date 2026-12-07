@@ -1,58 +1,60 @@
 import { expect, test } from 'bun:test';
-import {
-  buildBoard,
-  type DecisionCard,
-  selectBoardProblem,
-} from '../../src/dlc/board/boardModel.ts';
+import { workHeldUpBy } from '../../src/dlc/board/asks.ts';
+import { type Board, buildBoard, selectBoardProblem } from '../../src/dlc/board/boardModel.ts';
 import { renderDecisionCard } from '../../src/dlc/board/decisionCards.ts';
+import { markupOf, visibleText } from './briefingText.ts';
 import { EXAMPLE_TODAY, loadExampleRecords } from './exampleRecords.ts';
 
-async function exampleCard(decisionId: string): Promise<DecisionCard> {
+async function exampleCardMarkup(decisionId: string): Promise<string> {
   const records = await loadExampleRecords();
-  const board = buildBoard(records, selectBoardProblem(records), EXAMPLE_TODAY);
+  const board: Board = buildBoard(records, selectBoardProblem(records), EXAMPLE_TODAY);
   const card = board.decisionCards.find((candidate) => candidate.decision.id === decisionId);
   if (card === undefined) throw new Error(`The example has no decision ${decisionId}`);
-  return card;
+  return markupOf(renderDecisionCard(card, workHeldUpBy(board, card)));
 }
 
-/** Collapses the template's layout whitespace so assertions can quote visible text. */
-function visibleText(markup: string): string {
-  return markup
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-test('an unanswered decision shows before it tells, and ends with how to answer', async () => {
-  const markup = renderDecisionCard(await exampleCard('D-001')).markup;
+test('a decision leads with the recommendation, then shows why, then says how to answer', async () => {
+  const markup = await exampleCardMarkup('D-001');
   const text = visibleText(markup);
   const positionOf = (fragment: string): number => markup.indexOf(fragment);
 
   expect(markup).toContain('id="D-001"');
   expect(text).toStartWith(
-    'D-001 Identifier in exported invoices Cannot be undone Which identifier',
+    'Which identifier should each exported invoice carry? Cannot be undone ' +
+      'Recommendation a Printed invoice number ' +
+      'Every option is permanent once a customer imports a file, so use the identifier they already rely on. ' +
+      'Confidence high',
   );
-  expect(positionOf('class="showcase"')).toBeGreaterThan(0);
+  expect(positionOf('class="recommendation"')).toBeLessThan(positionOf('class="showcase"'));
   expect(positionOf('class="showcase"')).toBeLessThan(positionOf('class="matrix"'));
   expect(positionOf('class="matrix"')).toBeLessThan(positionOf('class="risks"'));
   expect(positionOf('class="risks"')).toBeLessThan(positionOf('class="hardening"'));
-  expect(positionOf('class="hardening"')).toBeLessThan(positionOf('class="recommendation"'));
-  expect(text).toContain('Recommendation: a. Every option is permanent');
-  expect(text).toContain('Confidence high');
-  expect(text).toContain('Holds up S-003 Rests on C-003 assumption');
-  expect(text).toEndWith('Reply D-001 a (or b, c)');
+  expect(text).toContain('Holds up: Enable export for customers');
+  expect(text).toContain(
+    'Rests on the assumption that The accounting tools our customers use can import CSV files.',
+  );
+  expect(text).toEndWith('To answer, reply in the chat: D-001 a (or b, c)');
+});
+
+test('a choice that is cheap to undo opens only the preferred story and folds the rest', async () => {
+  const markup = await exampleCardMarkup('D-004');
+  const beforeFold = markup.slice(0, markup.indexOf('<details class="fold">'));
+
+  expect(beforeFold.match(/<figure class="story">/g)).toHaveLength(2);
+  expect(visibleText(beforeFold)).toContain('a Inside the web request Current choice');
+  expect(visibleText(markup)).toContain('How it would go under the other option');
+  expect(markup.match(/<figure class="story">/g)).toHaveLength(3);
 });
 
 test('a decision to re-confirm says what moved, shows the current choice, and offers to keep it', async () => {
-  const text = visibleText(renderDecisionCard(await exampleCard('D-004')).markup);
+  const text = visibleText(await exampleCardMarkup('D-004'));
 
-  expect(text).toContain('The ground under this decision has moved:');
+  expect(text).toContain('This was decided earlier, and the ground under it has moved:');
   expect(text).toContain('it rests on C-006, which has been invalidated');
-  expect(text).toContain('a Inside the web request Current choice');
+  expect(text).toContain('Chosen by you on 2026-11-05 a Inside the web request');
   expect(text).not.toContain('Recommended');
-  expect(text).toContain('Chosen a on 2026-11-05 by you.');
   expect(text).toContain(
-    'Rests on C-006 assumption No customer has more than 5,000 invoices in a month. No longer true',
+    'Rests on the assumption that No customer has more than 5,000 invoices in a month. C-006 No longer true',
   );
-  expect(text).toEndWith('Reply D-004 keep (or b)');
+  expect(text).toEndWith('To answer, reply in the chat: D-004 keep (or b)');
 });

@@ -10,6 +10,9 @@ export function checkVisuals(records: RecordSet): Finding[] {
   return [
     ...records.problems.flatMap((problem) => [
       ...(problem.picture === undefined ? [] : checkStory(problem.id, 'picture', problem.picture)),
+      ...(problem.proposal === undefined
+        ? []
+        : checkStory(problem.id, 'proposal', problem.proposal)),
       ...problem.measures
         .filter((measure) => measure.outOf !== undefined && measure.value > measure.outOf)
         .map(

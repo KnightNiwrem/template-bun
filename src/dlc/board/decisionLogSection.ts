@@ -1,71 +1,84 @@
 import { findOption } from '../decisionStanding.ts';
-import type { Board, DecisionCard, DecisionLane } from './boardModel.ts';
+import { cardsInForce } from './asks.ts';
+import type { Board, DecisionCard } from './boardModel.ts';
 import { html, type SafeHtml } from './safeHtml.ts';
 import { recordId, reversalMeter } from './scales.ts';
 
-const STANDING_LABEL: Partial<Record<DecisionLane, string>> = {
-  'decided-by-agent': 'Tentative, by the agent',
-  'decided-with-user': 'Tentative, by you',
-  firm: 'Firm, by you',
-  history: 'No longer in force',
-};
-
 /**
- * Decisions already made, as a table. Tentative rows have a dashed edge and say what would reopen
- * them, so a reader does not mistake a current default for a rule.
+ * Decisions already taken and still in force, as a table: what was chosen and why, what undoing
+ * it would take, who decided, and what would reopen it. A decision the agent took can be
+ * overruled; only a firm one binds, and its edge is solid instead of dashed.
  */
 export function renderDecisionLogSection(board: Board): SafeHtml | false {
-  const settledCards = board.decisionCards.filter(
-    (card) => STANDING_LABEL[card.lane] !== undefined,
-  );
-  if (settledCards.length === 0) return false;
+  const cards = cardsInForce(board);
+  if (cards.length === 0) return false;
+  const byAgentCount = cards.filter((card) => card.lane === 'decided-by-agent').length;
+  const firmCount = cards.filter((card) => card.lane === 'firm').length;
 
   return html`
     <section class="section" id="decisions">
-      <h2>Decisions so far</h2>
-      <div class="scroll">
-        <table class="grid-table log">
-          <thead>
-            <tr>
-              <th>Decision</th>
-              <th>Chosen</th>
-              <th>To undo</th>
-              <th>Standing</th>
-              <th>Reopen when</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${settledCards.map(renderLogRow)}
-          </tbody>
-        </table>
-      </div>
-      <p class="legend">
-        <span class="legend__edge legend__edge--tentative"></span> tentative: a default anyone may
-        challenge
-        <span class="legend__edge legend__edge--firm"></span> firm: only you can lift it
-      </p>
+      <h2>Decided so far</h2>
+      <h3 class="headline">
+        ${cards.length} ${cards.length === 1 ? 'decision is' : 'decisions are'} in force.
+        ${byAgentCount > 0 && `The agent took ${byAgentCount} that are cheap to undo; overrule any of them.`}
+        ${firmCount > 0 && `${firmCount} ${firmCount === 1 ? 'is' : 'are'} firm and only you can lift ${firmCount === 1 ? 'it' : 'them'}.`}
+      </h3>
+      <ul class="taken">
+        ${cards.map(renderTakenLine)}
+      </ul>
+      <details class="fold">
+        <summary>Why each was chosen, and what would reopen it</summary>
+        <div class="scroll">
+          <table class="grid-table log">
+            <thead>
+              <tr>
+                <th>Decision</th>
+                <th>Chosen, and why</th>
+                <th>Decided by</th>
+                <th>Reopen when</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${cards.map(renderLogRow)}
+            </tbody>
+          </table>
+        </div>
+      </details>
     </section>`;
+}
+
+/** One decision on one line: what was decided, what was chosen, and what undoing it would take. */
+function renderTakenLine(card: DecisionCard): SafeHtml {
+  const { decision } = card;
+  const chosenOption = findOption(decision, decision.chosen);
+
+  return html`
+    <li class="taken__line taken__line--${card.lane}">
+      <span class="taken__title">${decision.title}</span>
+      <strong>${chosenOption?.name}</strong>
+      ${reversalMeter(card.reversalCost)}
+      <span class="taken__by">${decision.decidedBy === 'agent' ? 'the agent' : 'you'}${card.lane === 'firm' && ', firm'}</span>
+    </li>`;
 }
 
 function renderLogRow(card: DecisionCard): SafeHtml {
   const { decision } = card;
   const chosenOption = findOption(decision, decision.chosen);
+  const decider = decision.decidedBy === 'agent' ? 'The agent' : 'You';
   const reopenConditions = [
     ...decision.revisitWhen,
     ...(decision.reviewBy === undefined ? [] : [`Review by ${decision.reviewBy}`]),
-    ...(decision.supersededBy === undefined ? [] : [`Replaced by ${decision.supersededBy}`]),
   ];
 
   return html`
     <tr class="log__row log__row--${card.lane}">
-      <th scope="row">${recordId(decision.id)} ${decision.title}</th>
+      <th scope="row">${decision.title} <small>${recordId(decision.id)}</small></th>
       <td>
         ${chosenOption !== undefined && html`<strong>${chosenOption.name}</strong>`}
         <small>${decision.rationale}</small>
       </td>
-      <td>${reversalMeter(card.reversalCost)}</td>
       <td>
-        ${STANDING_LABEL[card.lane]}
+        ${decider}${card.lane === 'firm' && ', firm'}
         <small>${decision.decidedOn}</small>
         ${decision.firmBecause !== undefined && html`<small>${decision.firmBecause}</small>`}
       </td>

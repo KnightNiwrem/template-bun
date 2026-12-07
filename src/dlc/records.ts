@@ -97,6 +97,8 @@ export const problemSchema = z.strictObject({
     .default([]),
   /** How things work today, with `hurts` on the steps where the problem is felt. */
   picture: storySchema.optional(),
+  /** How things would go once the problem is solved, as currently proposed. */
+  proposal: storySchema.optional(),
   raisedBy: text,
   raisedOn: isoDate,
   /** Conditions under which this problem statement stops being valid. */
@@ -136,7 +138,17 @@ export const decisionOptionSchema = z.strictObject({
   key: optionKey,
   name: text,
   summary: text,
-  risks: z.array(z.strictObject({ risk: text, likelihood: level, impact: level })).default([]),
+  risks: z
+    .array(
+      z.strictObject({
+        risk: text,
+        likelihood: level,
+        impact: level,
+        /** What would be done to make the risk less likely or less harmful. */
+        mitigation: label(90).optional(),
+      }),
+    )
+    .default([]),
   /** How well the option does on each of the decision's criteria. */
   ratings: z
     .array(

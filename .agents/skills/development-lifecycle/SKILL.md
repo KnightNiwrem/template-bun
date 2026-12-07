@@ -22,6 +22,9 @@ Work the way an experienced independent consultant would for a client:
 - **Keep the user able to verify.** Small pull requests, evidence that the change works, and a
   note saying where to look. A person skimming for ten minutes should land on the right fifty lines.
 - **Say what you do not know**, and what you assumed instead.
+- **Hold what you present to the bar you would be held to.** Before showing a briefing, ask
+  whether a consultant could present it to the client's engineers and product managers, and check
+  by having it read cold: [references/briefing.md](references/briefing.md).
 
 ## Scale the process to the stakes
 
@@ -78,6 +81,7 @@ Records are YAML files under `dlc/`, one per file, named `<ID>-<short-slug>.yaml
 - `bun run dlc budget --base <ref>` measures the authored lines changed since `<ref>`.
 
 Run `check` after editing records. Whenever records the user must act on have changed, regenerate
-the board and show it in the richest way the session allows: publish or attach the page, or send a
+the board, check it against the bar in [references/briefing.md](references/briefing.md), and show
+it in the richest way the session allows: publish or attach the page, or send a
 screenshot of it. In a text-only session, give the file path and summarise each waiting item in
 the compact form described in [references/decisions.md](references/decisions.md).

@@ -7,10 +7,10 @@ import {
 import { renderComparisonMatrix } from '../../src/dlc/board/decision/comparisonMatrix.ts';
 import { renderHardeningTimeline } from '../../src/dlc/board/decision/hardeningTimeline.ts';
 import { renderOptionShowcase } from '../../src/dlc/board/decision/optionShowcase.ts';
-import { renderRiskGrid } from '../../src/dlc/board/decision/riskGrid.ts';
-import type { SafeHtml } from '../../src/dlc/board/safeHtml.ts';
+import { renderRiskTable } from '../../src/dlc/board/decision/riskTable.ts';
+import { markupOf, visibleText } from './briefingText.ts';
 import { EXAMPLE_TODAY, loadExampleRecords } from './exampleRecords.ts';
-import { buildOpenDecision, buildOption } from './recordBuilders.ts';
+import { buildOpenDecision } from './recordBuilders.ts';
 
 async function exampleCard(decisionId: string): Promise<DecisionCard> {
   const records = await loadExampleRecords();
@@ -18,18 +18,6 @@ async function exampleCard(decisionId: string): Promise<DecisionCard> {
   const card = board.decisionCards.find((candidate) => candidate.decision.id === decisionId);
   if (card === undefined) throw new Error(`The example has no decision ${decisionId}`);
   return card;
-}
-
-function markupOf(part: SafeHtml | false): string {
-  return part === false ? '' : part.markup;
-}
-
-/** Collapses layout whitespace so assertions can quote visible text. */
-function visibleText(part: SafeHtml | false): string {
-  return markupOf(part)
-    .replace(/<[^>]*>/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
 }
 
 describe('option showcase', () => {
@@ -58,7 +46,22 @@ describe('option showcase', () => {
     expect(visibleText(showcase)).toContain(
       'Invoice app New Streams the CSV in the same request !',
     );
-    expect(markup.match(/Gone: Retype each total/g)).toHaveLength(2);
+  });
+
+  test('says once what every option ends, instead of under each', async () => {
+    const showcase = renderOptionShowcase((await exampleCard('D-004')).decision);
+
+    expect(markupOf(showcase).match(/Retype each total/g)).toHaveLength(2);
+    expect(visibleText(showcase)).toContain('✓ Every option ends: Retype each total');
+    expect(visibleText(showcase)).not.toContain('No more:');
+  });
+
+  test('folds away all but the preferred story when asked to', async () => {
+    const markup = markupOf(renderOptionShowcase((await exampleCard('D-004')).decision, false));
+    const folded = markup.slice(markup.indexOf('<details class="fold">'));
+
+    expect(folded).toContain('data-option="b"');
+    expect(folded).not.toContain('data-option="a"');
   });
 
   test('is left out when a decision has nothing to show', () => {
@@ -84,29 +87,20 @@ test('the comparison matrix rates every option on the same rows', async () => {
   expect(visibleText(matrix)).toContain('Effort small medium To undo later Costly to undo');
 });
 
-describe('risk grid', () => {
-  test('plots each risk by likelihood and impact and names it beside the grid', async () => {
-    const grid = renderRiskGrid((await exampleCard('D-001')).decision);
+describe('risk table', () => {
+  test("lists every option's risks worst first, with what would be done about each", async () => {
+    const text = visibleText(renderRiskTable((await exampleCard('D-001')).decision));
 
-    // a1 is low likelihood, high impact: left column, top row.
-    expect(markupOf(grid)).toMatch(/data-option="a">\s*<circle cx="34" cy="27"/);
-    // b1 is medium likelihood, medium impact: the centre cell.
-    expect(markupOf(grid)).toMatch(/data-option="b">\s*<circle cx="88" cy="81"/);
-    expect(visibleText(grid)).toContain(
-      'a1 A later renumbering breaks customers&#39; reconciliation',
+    expect(text).toBe(
+      'Risk Likelihood Impact What would be done about it ' +
+        "a A later renumbering breaks customers' reconciliation low high " +
+        "Freeze the numbering scheme and say so in the export's documentation " +
+        'b Competitors estimate our volume from sequential IDs medium medium Nothing planned',
     );
-    expect(visibleText(grid)).toContain('b1 Competitors estimate our volume');
   });
 
-  test('steps markers sideways when risks share a cell, and is left out without risks', () => {
-    const risk = { risk: 'It breaks', likelihood: 'high', impact: 'low' } as const;
-    const crowded = buildOpenDecision({
-      options: [buildOption('a', 'costly', { risks: [risk, risk] }), buildOption('b', 'costly')],
-    });
-
-    expect(markupOf(renderRiskGrid(crowded))).toContain('<circle cx="142" cy="135"');
-    expect(markupOf(renderRiskGrid(crowded))).toContain('<circle cx="164" cy="135"');
-    expect(renderRiskGrid(buildOpenDecision())).toBe(false);
+  test('is left out when no option has a risk', () => {
+    expect(renderRiskTable(buildOpenDecision())).toBe(false);
   });
 });
 

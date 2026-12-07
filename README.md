@@ -21,7 +21,7 @@ bun install --frozen-lockfile
 - `bun run fmt:check` — check formatting
 - `bun run check` — type-check source files and tests
 - `bun run dlc check` — validate the lifecycle records under `dlc/`
-- `bun run dlc board` — write the decision board to `dlc/board.html`
+- `bun run dlc board` — write the briefing to `dlc/board.html`
 - `bun run dlc budget --base origin/main` — measure a change against the review budget
 
 Biome uses two-space indentation, single quotes, and a 100-column line width. GitHub Actions runs
@@ -46,26 +46,30 @@ verifies the result.
    opens with a guide: why it exists, where to look closely, what is safe to skim, and the proof
    that it works.
 
-### The decision board
+### The briefing
 
-`bun run dlc board` writes `dlc/board.html`, a single page that needs no server or network:
+`bun run dlc board` writes `dlc/board.html`, a single page that needs no server or network. It is
+laid out the way a consultant would brief a room:
 
-- **The situation**: the story of how things go today, told in a few steps of who does what, with
-  the painful step in red and its reason written on it; counted facts showing how big the problem
-  is; and the parts of the problem, each with what waits in it and how far it has got.
-- **Needs you**: every live decision placed by how hard it is to undo, then each waiting decision
-  shown rather than described: the story of how things would go under each option or a sample of
-  what it produces, a table comparing the options on the same criteria, a grid of where the risks
-  sit, and a timeline of when the choice hardens.
-- **Plan**: a roadmap with a lane per problem and a card per slice in merge order, each sized
-  against the review budget, with a diamond where a slice waits for your answer.
-- **What this rests on**: the problems and the facts, assumptions, and constraints as tables.
-- **Decisions so far**: a table of what was chosen, by whom, and what would reopen it.
+- **The answer first**: the problem, the proposal, what is needed from you, and where the work
+  stands, on the first screen.
+- **The problem and the proposal**: the story of how things go today, with the painful step in
+  red and its reason written on it; how big the problem is; the story of how things would go under
+  the proposal; the parts of the problem; and the assumptions that are not yet proven.
+- **Needed from you**: each ask on one line with the recommendation and what waits on it, hardest
+  to undo first. Each decision then leads with the recommendation and shows why: how things would
+  go under an option or a sample of what it produces, the options compared on the same criteria,
+  the risks with what would be done about them, and when the choice hardens. A choice that is
+  cheap to undo takes less room than one that is not.
+- **Decided so far**: one line per decision, with the reasons folded away.
+- **Plan**: what happens next and who does it, every pull request charted against the review
+  budget, the pull requests in merge order with what each delivers, and a guide for reviewers.
+- **Reference**: the problems in full and what the work rests on, folded away.
 
-Every picture states the point it makes, so you can check at a glance whether the agent has
-understood the situation the way you do.
+Answer a decision by replying in the chat with its code, for example `D-001 a`.
 
-Answer a decision by replying with its ID and an option, for example `D-001 a`.
+The agent checks a briefing before showing it: it has a fresh reader with no context read the
+page and say back what the problem is, what is proposed, what is asked, and where things stand.
 
 ### Decisions are tentative by default
 

@@ -1,20 +1,26 @@
 import type { Decision, DecisionOption, Sample } from '../../records.ts';
 import { html, type SafeHtml } from '../safeHtml.ts';
 import { optionKey } from '../scales.ts';
-import { renderStory } from '../storyStrip.ts';
+import { painsEndedBy, renderEndedPains, renderStory } from '../storyStrip.ts';
 
 /**
- * Shows what each option looks like instead of describing it: the story of how things would work
+ * Shows what each option looks like instead of describing it: the story of how things would go
  * under each option, set under the story of today, and sample tables of what would be produced.
+ *
+ * @param showsEveryStory false to open only the preferred option's story and fold the others
+ *   away, for a choice whose stakes do not justify a screenful
  */
-export function renderOptionShowcase(decision: Decision): SafeHtml | false {
+export function renderOptionShowcase(decision: Decision, showsEveryStory = true): SafeHtml | false {
   const pictured = decision.options.filter((option) => option.picture !== undefined);
   const sampled = decision.options.filter((option) => option.sample !== undefined);
   if (pictured.length === 0 && sampled.length === 0 && decision.today === undefined) return false;
 
   return html`
     <div class="showcase">
-      ${(pictured.length > 0 || decision.today !== undefined) && renderPictures(decision, pictured)}
+      ${
+        (pictured.length > 0 || decision.today !== undefined) &&
+        renderStories(decision, pictured, showsEveryStory)
+      }
       ${
         sampled.length > 0 &&
         html`
@@ -25,26 +31,55 @@ export function renderOptionShowcase(decision: Decision): SafeHtml | false {
     </div>`;
 }
 
-function renderPictures(decision: Decision, pictured: readonly DecisionOption[]): SafeHtml {
+function renderStories(
+  decision: Decision,
+  pictured: readonly DecisionOption[],
+  showsEveryStory: boolean,
+): SafeHtml {
+  const endedPainsByOption = pictured.map((option) =>
+    option.picture === undefined ? [] : painsEndedBy(option.picture, decision.today),
+  );
+  const [firstEnded = []] = endedPainsByOption;
+  const allEndTheSame =
+    pictured.length > 1 &&
+    firstEnded.length > 0 &&
+    endedPainsByOption.every((ended) => ended.join('|') === firstEnded.join('|'));
+
+  const renderOptionStory = (option: DecisionOption): SafeHtml => html`
+    <div class="story-frame ${preferenceClass(decision, option)}" data-option="${option.key}">
+      ${
+        option.picture !== undefined &&
+        renderStory(
+          option.picture,
+          html`${optionKey(option.key)} ${option.name} ${preferenceTag(decision, option)}`,
+          decision.today,
+          !allEndTheSame,
+        )
+      }
+    </div>`;
+  const isPreferred = (option: DecisionOption): boolean => preferredKey(decision) === option.key;
+  const opened = showsEveryStory ? pictured : pictured.filter(isPreferred);
+  const folded = showsEveryStory ? [] : pictured.filter((option) => !isPreferred(option));
+
   return html`
     <div class="stories">
       ${
         decision.today !== undefined &&
         html`<div class="story-frame">${renderStory(decision.today, 'Today')}</div>`
       }
-      ${pictured.map(
-        (option) => html`
-          <div class="story-frame ${preferenceClass(decision, option)}" data-option="${option.key}">
-            ${
-              option.picture !== undefined &&
-              renderStory(
-                option.picture,
-                html`${optionKey(option.key)} ${option.name} ${preferenceTag(decision, option)}`,
-                decision.today,
-              )
-            }
-          </div>`,
-      )}
+      ${allEndTheSame && renderEndedPains(firstEnded, 'Every option ends')}
+      ${opened.map(renderOptionStory)}
+      ${
+        folded.length > 0 &&
+        html`
+          <details class="fold">
+            <summary>
+              How it would go under the other
+              ${folded.length === 1 ? 'option' : `${folded.length} options`}
+            </summary>
+            <div class="stories">${folded.map(renderOptionStory)}</div>
+          </details>`
+      }
     </div>`;
 }
 
@@ -56,7 +91,7 @@ function renderSample(
   if (sample === undefined) return html``;
   return html`
     <figure class="sample ${preferenceClass(decision, option)}" data-option="${option.key}">
-      ${renderCaption(decision, option)}
+      <figcaption>${optionKey(option.key)} ${option.name} ${preferenceTag(decision, option)}</figcaption>
       <div class="sample__scroll">
         <table>
           <thead>
@@ -69,10 +104,6 @@ function renderSample(
       </div>
       ${sample.caption !== undefined && html`<p class="sample__note">${sample.caption}</p>`}
     </figure>`;
-}
-
-function renderCaption(decision: Decision, option: DecisionOption): SafeHtml {
-  return html`<figcaption>${optionKey(option.key)} ${option.name} ${preferenceTag(decision, option)}</figcaption>`;
 }
 
 /** Marks the option the user is steered towards: the current choice, else the recommendation. */

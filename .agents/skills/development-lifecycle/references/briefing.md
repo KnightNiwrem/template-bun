@@ -1,0 +1,68 @@
+# Holding a briefing to a consultant's bar
+
+The board is a briefing. Before you show it, ask the question that decides whether it is ready:
+
+> Would an independent consultant be comfortable presenting this page to the client's engineers
+> and product managers, to explain their understanding and their plan?
+
+A page can be accurate, complete, and tidy and still fail this. It fails when it reads as your
+working records instead of something prepared for the people in the room.
+
+## What the bar means
+
+- **The answer comes first.** A reader who stops after the first screen knows the problem, what
+  you propose, what you need from them, and where the work stands.
+- **There is a proposal.** The page says what will be built and shows how things would then go,
+  set against how they go today. A problem followed directly by decisions and tasks is not a
+  briefing; `proposal` on the problem is what fills that gap.
+- **Asks are plain and in proportion.** Each ask says what you recommend and what waits on it. A
+  choice that is cheap to undo gets a small space; one that cannot be undone gets the room it
+  needs.
+- **The plan says what happens next.** Who does what, in what order, and what the reader will be
+  asked to review, in pull requests they would actually want to receive. Nobody is asked to
+  review code that a later pull request deletes.
+- **It is written for the reader.** Their words, not the method's. Identifiers are there to reply
+  with, not to be decoded. Nothing is said twice.
+- **It is candid.** What is not yet proven is stated near the top, not left in a table cell.
+
+## Check before you show
+
+Do this every time records the user must act on have changed, and before every first showing.
+
+1. Run `bun run dlc check` and clear its findings. It warns about a problem with no picture of
+   today or no proposal, decisions that would be described instead of shown, and text that is too
+   long to scan.
+2. Write down, in a line each, what you intend the reader to take away: the problem and who has
+   it, the proposal, what is asked of them and what waits, and where the work stands.
+3. Generate the board and **read it cold**. When the session can start a fresh reader that has
+   none of your context, give it only the page and ask it, as a product manager or an engineer
+   hearing this for the first time, to say those four things back, how long each took to find,
+   whether it would accept this as a consultant's briefing, and what it had to read twice. Use one
+   reader per audience when both will be in the room. When you cannot start one, look at a
+   screenshot of the whole page yourself, top to bottom, before rereading your own records.
+4. Compare what came back with what you wrote down. Every difference is a defect in the records,
+   not in the reader.
+5. Fix the records, regenerate, and read cold again. Stop when a cold reader gets all four within
+   about a minute and would accept the briefing. If three rounds have not got there, show it and
+   say plainly what is still weak.
+
+## What cold reads usually find
+
+| Finding                                            | Usual cause in the records                                           |
+| :------------------------------------------------- | :------------------------------------------------------------------- |
+| "I could not tell what is being built"             | No `proposal`, or one that names the solution without showing it     |
+| "A small choice takes up half the page"            | A cheap decision given pictures for every option                     |
+| "I do not know what waits on my answer"            | Slices do not name the decision in `reliesOn`                        |
+| "The same thing is said three times"               | A statement copied into titles, criteria, and risks                  |
+| "I had to decode it"                               | Method words and identifiers in titles and statements                |
+| "The numbers do not add up"                        | Stale text in a record after a later change                          |
+| "The evidence is about the consultant, not us"     | Measures taken from this piece of work instead of from the problem   |
+| "I am asked to review things that no longer exist" | Slices that follow your working history instead of the finished code |
+| "Where is the catch?"                              | An assumption left without a confidence or a way to check it         |
+
+## Cut the review stack from the finished code
+
+Your working history is not what a reviewer should read. When work has been reshaped along the
+way, plan the slices as the pull requests a reviewer would want: each a coherent part of the
+finished result, in an order that merges, within the review budget. Record those as the slices,
+and open them once the user has agreed the direction.

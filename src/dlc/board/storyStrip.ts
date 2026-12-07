@@ -9,22 +9,33 @@ const KIND_ICON: Record<Step['kind'], SafeHtml> = {
   outside: html`<path d="M9 3h4v4M13 3 7.5 8.5M11 9.5V13H3V5h3.5" />`,
 };
 
+/** What each painful step of `baseline` did, for the steps that `story` no longer has. */
+export function painsEndedBy(story: Story, baseline: Story | undefined): string[] {
+  const storyIds = new Set(story.steps.map((step) => step.id));
+  return (baseline?.steps ?? [])
+    .filter((step) => step.hurts !== undefined && !storyIds.has(step.id))
+    .map((step) => step.does);
+}
+
 /**
  * Draws a story as a strip read left to right: one card per step saying who does what, an arrow
  * between cards, and the reason written on any step that hurts. Its headline is the point the
  * story makes.
  *
  * With a `baseline`, steps the baseline lacks are marked as new, and each painful baseline step
- * that this story no longer has is listed underneath as gone.
+ * that this story no longer has is listed underneath, unless `listsEndedPains` is false because
+ * the caller says it once for several stories.
  *
  * @param label what the story is a picture of, such as "Today" or an option's name
  */
-export function renderStory(story: Story, label: SafeHtml | string, baseline?: Story): SafeHtml {
+export function renderStory(
+  story: Story,
+  label: SafeHtml | string,
+  baseline?: Story,
+  listsEndedPains = true,
+): SafeHtml {
   const baselineIds = new Set(baseline?.steps.map((step) => step.id));
-  const storyIds = new Set(story.steps.map((step) => step.id));
-  const painsGone = (baseline?.steps ?? []).filter(
-    (step) => step.hurts !== undefined && !storyIds.has(step.id),
-  );
+  const endedPains = listsEndedPains ? painsEndedBy(story, baseline) : [];
 
   return html`
     <figure class="story">
@@ -37,17 +48,19 @@ export function renderStory(story: Story, label: SafeHtml | string, baseline?: S
           renderStep(step, baseline !== undefined && !baselineIds.has(step.id)),
         )}
       </ol>
-      ${
-        painsGone.length > 0 &&
-        html`
-          <ul class="story__gone">
-            ${painsGone.map(
-              (step) =>
-                html`<li><span class="mark mark--good" aria-hidden="true">✓</span> Gone: ${step.does}</li>`,
-            )}
-          </ul>`
-      }
+      ${endedPains.length > 0 && renderEndedPains(endedPains)}
     </figure>`;
+}
+
+/** The pains a story or a set of stories does away with, each named by what the step did. */
+export function renderEndedPains(endedPains: readonly string[], lead = 'No more'): SafeHtml {
+  return html`
+    <ul class="story__ended">
+      ${endedPains.map(
+        (pain) =>
+          html`<li><span class="mark mark--good" aria-hidden="true">✓</span> ${lead}: ${pain}</li>`,
+      )}
+    </ul>`;
 }
 
 function renderStep(step: Step, isNew: boolean): SafeHtml {

@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { renderStory } from '../../src/dlc/board/storyStrip.ts';
+import { painsEndedBy, renderStory } from '../../src/dlc/board/storyStrip.ts';
 import { storySchema } from '../../src/dlc/records.ts';
 
 const today = storySchema.parse({
@@ -59,7 +59,7 @@ test('a story leads with its point and tells who does what in order', () => {
   ]);
 });
 
-test('against a baseline, a story marks its new steps and lists the pain that is gone', () => {
+test('against a baseline, a story marks its new steps and lists the pain it ends', () => {
   const markup = renderStory(withExport, 'Option a', today).markup;
 
   expect(stepClasses(markup)).toEqual([
@@ -68,13 +68,13 @@ test('against a baseline, a story marks its new steps and lists the pain that is
     'step step--outside',
   ]);
   expect(visibleText(markup)).toContain('Finance staff New Click Export');
-  expect(visibleText(markup)).toEndWith('✓ Gone: Retype each total');
+  expect(visibleText(markup)).toEndWith('✓ No more: Retype each total');
 });
 
 test('a story that keeps the painful step does not claim it is gone', () => {
   const markup = renderStory(today, 'Unchanged', today).markup;
 
-  expect(markup).not.toContain('story__gone');
+  expect(markup).not.toContain('story__ended');
   expect(markup).not.toContain('step--new');
 });
 
@@ -85,4 +85,13 @@ test('a story needs a point and at least two steps', () => {
   expect(
     storySchema.safeParse({ says: 'One step is not a story', steps: [firstStep] }).success,
   ).toBe(false);
+});
+
+test('a story can leave the ended pains for its caller to say once', () => {
+  const markup = renderStory(withExport, 'Option a', today, false).markup;
+
+  expect(markup).toContain('step--new');
+  expect(markup).not.toContain('story__ended');
+  expect(painsEndedBy(withExport, today)).toEqual(['Retype each total']);
+  expect(painsEndedBy(today, today)).toEqual([]);
 });

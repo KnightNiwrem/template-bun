@@ -48,8 +48,12 @@ wrong guess would be costly.
   the step where the problem is felt. Its `says` states the problem as the user would recognise
   it. This is the fastest way for the user to spot a misunderstanding; see "Writing a story" in
   [decisions.md](decisions.md).
+- `proposal`: once you have one, the story of how things would go when the problem is solved.
+  The briefing sets it under today's story, marks what is new, and lists the pain it ends. A
+  problem with work under it and no proposal cannot be briefed, and `bun run dlc check` says so.
 - `measures`: up to three counted facts that show how big the problem is, such as 14 of 40 recent
-  support tickets. Count what you can; a number the user can check is worth more than an adjective.
+  support tickets. Count what you can about the problem itself, not about your own work on it; a number the
+  user can check is worth more than an adjective.
 - `evidence`: what shows the problem is real. If this is empty, say so; it is a finding.
 - `desiredOutcome`: a state of the world, not a feature.
 - `successSignals`: what someone could observe once it is solved. "The feature exists" is not one.

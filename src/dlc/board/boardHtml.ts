@@ -1,18 +1,20 @@
+import { renderAsksSection } from './asksSection.ts';
 import type { Board } from './boardModel.ts';
 import { BOARD_STYLES } from './boardStyles.ts';
 import { renderDecisionLogSection } from './decisionLogSection.ts';
-import { renderMeasureTiles } from './measureTiles.ts';
-import { cardsNeedingTheUser, draftProblemsOf, renderNeedsYouSection } from './needsYouSection.ts';
 import { renderPlanSection } from './planSection.ts';
-import { renderProblemParts } from './problemParts.ts';
+import { renderProblemSection } from './problemSection.ts';
+import { renderReferenceSection } from './referenceSection.ts';
 import { html, SafeHtml } from './safeHtml.ts';
-import { recordId } from './scales.ts';
-import { renderStory } from './storyStrip.ts';
-import { renderUnderstandingSection } from './understandingSection.ts';
+import { renderSummary } from './summarySection.ts';
 
 /**
- * Renders the board as one self-contained HTML document: no scripts and no network requests, so
- * it opens from disk, attaches to a message, or publishes as a page unchanged.
+ * Renders the board as a briefing, in the order a person presenting it would speak: the answer
+ * first (the problem, the proposal, what is needed, where things stand), then the understanding
+ * behind it, the asks, what has been decided, the plan, and reference material folded away.
+ *
+ * The result is one self-contained HTML document with no scripts and no network requests, so it
+ * opens from disk, attaches to a message, or publishes as a page unchanged.
  */
 export function renderBoardHtml(board: Board): string {
   const { problem } = board;
@@ -21,81 +23,24 @@ export function renderBoardHtml(board: Board): string {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>${problem.id} ${problem.title}</title>
+    <title>${problem.title}</title>
     <meta
       name="claude:search"
-      content="Decision board for one problem in a software project. It shows the decisions waiting on a person, ordered by how hard each is to undo, with options compared side by side."
+      content="Briefing on one problem in a software project. It states the problem and the proposal, lists what is needed from the reader with the costliest choices first, and shows the plan as pull requests sized for review."
     />
     <style>${new SafeHtml(BOARD_STYLES)}</style>
   </head>
   <body>
     <main>
-      <header class="masthead">
-        <p class="eyebrow">Decision board, as of ${board.asOf}</p>
-        <h1>${problem.title}</h1>
-        <p class="masthead__statement">${problem.statement}</p>
-        <ul class="summary">
-          <li>${recordId(problem.id)} <span class="status status--${problem.status}">${problem.status}</span></li>
-          ${summaryItems(board).map((item) => html`<li>${item}</li>`)}
-        </ul>
-      </header>
-      ${renderSituation(board)}
-      ${renderNeedsYouSection(board)}
-      ${renderPlanSection(board)}
-      ${renderUnderstandingSection(board)}
+      ${renderSummary(board)}
+      ${renderProblemSection(board)}
+      ${renderAsksSection(board)}
       ${renderDecisionLogSection(board)}
+      ${renderPlanSection(board)}
+      ${renderReferenceSection(board)}
     </main>
   </body>
 </html>
 `;
   return page.markup;
-}
-
-/**
- * The situation at a glance, before anything is asked: the story of today and where it hurts,
- * and the parts of the problem when it has any.
- */
-function renderSituation(board: Board): SafeHtml | false {
-  const { picture } = board.problem;
-  const problemParts = renderProblemParts(board);
-  if (picture === undefined && problemParts === false) return false;
-
-  return html`
-    <section class="situation">
-      ${
-        picture !== undefined &&
-        html`
-          <div class="panel">
-            <p class="eyebrow">The situation</p>
-            ${renderStory(picture, 'Today')}
-            ${renderMeasureTiles(board.problem.measures)}
-          </div>`
-      }
-      ${problemParts}
-    </section>`;
-}
-
-function summaryItems(board: Board): string[] {
-  const cards = cardsNeedingTheUser(board);
-  const answerCount = cards.filter((card) => card.lane === 'awaiting-answer').length;
-  const reconfirmationCount = cards.length - answerCount;
-  const yellowOrRedCount = board.plan.filter((step) => step.reviewLoad !== 'within-budget').length;
-
-  return [
-    countOf(
-      draftProblemsOf(board).length,
-      'problem statement to confirm',
-      'problem statements to confirm',
-    ),
-    countOf(answerCount, 'decision needs your answer', 'decisions need your answer'),
-    countOf(reconfirmationCount, 'decision to re-confirm', 'decisions to re-confirm'),
-    countOf(board.openQuestions.length, 'question for you', 'questions for you'),
-    countOf(board.plan.length, 'slice in the plan', 'slices in the plan'),
-    countOf(yellowOrRedCount, 'slice over the review budget', 'slices over the review budget'),
-  ].filter((item) => item !== undefined);
-}
-
-function countOf(count: number, singular: string, plural: string): string | undefined {
-  if (count === 0) return undefined;
-  return `${count} ${count === 1 ? singular : plural}`;
 }

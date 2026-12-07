@@ -1,6 +1,7 @@
 import { parseArgs } from 'node:util';
 import { renderBoardHtml } from './board/boardHtml.ts';
 import { buildBoard, selectBoardProblem } from './board/boardModel.ts';
+import { checkBriefingReadiness } from './briefingRules.ts';
 import { formatChangeMeasurement, measureChange } from './changeBudget.ts';
 import { checkCitations, collectTrackedCitations } from './citationRules.ts';
 import { type Finding, formatFinding, hasErrors } from './finding.ts';
@@ -23,7 +24,7 @@ Commands:
       Validate lifecycle records and report findings. Citations of records in tracked files
       (dlc: followed by a record ID) are checked against the records unless skipped.
   board [<problem-id>] [--dir <path>] [--out <file>]
-      Write the decision board for a problem as a self-contained HTML file. The problem may be
+      Write the briefing for a problem as a self-contained HTML file. The problem may be
       left out when exactly one is draft or accepted.
   budget --base <ref> [--head <ref>] [--format text|markdown] [--red-flag-acknowledged]
       Measure authored lines changed since the work diverged from <ref>. Without --head, the
@@ -46,6 +47,7 @@ async function runCheck(commandArguments: string[]): Promise<number> {
     ...checkLifecycleRules(records, todayAsIsoDate()),
     ...checkVisuals(records),
     ...checkTextBudgets(records),
+    ...checkBriefingReadiness(records),
   ];
   if (!values['skip-citations']) {
     findings.push(...checkCitations(await collectTrackedCitations(process.cwd()), records));
