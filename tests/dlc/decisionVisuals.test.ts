@@ -80,10 +80,9 @@ describe('option explorer', () => {
     const decision = (await exampleCard('D-004')).decision;
     const text = visibleText(renderOptionExplorer(decision));
 
-    expect(text).toContain('Today Totals are retyped by hand');
+    expect(text).toStartWith('Today: Totals are retyped by hand a Inside the web request');
     expect(text).toContain('How it would go Works at any size, with three new things to run');
     expect(text).toContain('✓ No more: Retype each total');
-    expect(visibleText(renderOptionExplorer(decision, false))).not.toContain('Today Totals');
   });
 
   test('offers to keep the choice in force, and proposes what is now advised', async () => {
@@ -103,7 +102,8 @@ describe('trade-off profile', () => {
     const optionB = markerPositions(markup, 'b');
 
     expect(visibleText(markup)).toStartWith(
-      'How the options trade off ← worse better → Easy to import',
+      'How the options trade off ← worse better → ' +
+        'What a does: One row per invoice What b does: One row per line item Easy to import',
     );
     expect(visibleText(markup)).toContain('Takes little effort');
     expect(visibleText(markup)).toContain('Easy to undo later');
@@ -114,13 +114,13 @@ describe('trade-off profile', () => {
     expect(Math.abs((undo ?? 0) - (optionB[4] ?? 0))).toBeLessThan(40);
   });
 
-  test('keeps options that share a place side by side, and joins each option into a line', async () => {
+  test('keeps options that share a place side by side', async () => {
     const markup = markupOf(renderTradeoffProfile((await exampleCard('D-002')).decision));
     const undoA = markerPositions(markup, 'a').at(-1) ?? 0;
     const undoB = markerPositions(markup, 'b').at(-1) ?? 0;
 
     expect(undoB - undoA).toBeGreaterThan(20);
-    expect(markup.match(/<polyline class="profile__line" data-option=/g)).toHaveLength(2);
+    expect(markup).not.toContain('<polyline');
   });
 
   test('says in words what each option does on each row', async () => {
@@ -133,17 +133,18 @@ describe('trade-off profile', () => {
 });
 
 describe('risk grid', () => {
-  test('numbers the risks worst first, and lists each with what would be done about it', async () => {
-    const grid = renderRiskGrid((await exampleCard('D-001')).decision);
-    const list = markupOf(grid).slice(markupOf(grid).indexOf('<ol class="risks__list">'));
+  test('lists a couple of risks worst first, in words, without a grid', async () => {
+    const risks = renderRiskGrid((await exampleCard('D-001')).decision);
 
-    expect(visibleText(list)).toBe(
-      "1 A later renumbering breaks customers' reconciliation If you choose a Printed invoice number. " +
+    expect(visibleText(risks)).toBe(
+      'What could go wrong ' +
+        "1 A later renumbering breaks customers' reconciliation If you choose a Printed invoice number. " +
+        'Likelihood low, impact high. ' +
         "Against it: Freeze the numbering scheme and say so in the export's documentation. " +
         '2 Competitors estimate our volume from sequential IDs If you choose b Internal database ID. ' +
-        'Nothing is planned against it.',
+        'Likelihood medium, impact medium. Nothing is planned against it.',
     );
-    expect(markupOf(grid).match(/<g class="risks__marker" data-option="(a|b)">/g)).toHaveLength(2);
+    expect(markupOf(risks)).not.toContain('<svg');
   });
 
   test('puts a risk higher the worse it is and further right the likelier it is', () => {
@@ -153,6 +154,7 @@ describe('risk grid', () => {
           risks: [
             { risk: 'Unlikely and mild', likelihood: 'low', impact: 'low' },
             { risk: 'Likely and severe', likelihood: 'high', impact: 'high' },
+            { risk: 'Somewhere between', likelihood: 'medium', impact: 'medium' },
           ],
         }),
         buildOption('b', 'costly'),
@@ -163,9 +165,11 @@ describe('risk grid', () => {
       Number(match[1]),
       Number(match[2]),
     ]);
-    const [severe = [0, 0], mild = [0, 0]] = centres;
+    const [severe = [0, 0], , mild = [0, 0]] = centres;
 
     expect(visibleText(markup)).toContain('1 Likely and severe');
+    expect(visibleText(markup)).not.toContain('Likelihood high');
+    expect(markup.match(/<g class="risks__marker" data-option="a">/g)).toHaveLength(3);
     expect(severe[0]).toBeGreaterThan(mild[0] ?? 0);
     expect(severe[1]).toBeLessThan(mild[1] ?? 0);
   });
@@ -191,7 +195,10 @@ test('the foundation draws what a decision stands on, with what gave way marked 
 describe('decision map', () => {
   test('places every decision by what undoing it costs and who decides it', async () => {
     const markup = markupOf(renderDecisionMap(await exampleBoard()));
-    const rows = markup.split('<tr class="map__row').slice(1);
+    const rows = markup
+      .slice(0, markup.indexOf('<p class="legend">'))
+      .split('<tr class="map__row')
+      .slice(1);
     const cellsOf = (row: string): number[] =>
       row
         .split(/<td class="map__(?:cell|closed)"/)
@@ -200,6 +207,9 @@ describe('decision map', () => {
 
     expect(visibleText(markup)).toStartWith(
       'Every decision so far, by what undoing it would cost Trivial to undo minutes',
+    );
+    expect(visibleText(markup)).toEndWith(
+      'n ask number n, in the list below a decision already taken; point at it for its name firm: only you can lift it',
     );
     expect(rows.map(cellsOf)).toEqual([
       [0, 0, 2, 1],

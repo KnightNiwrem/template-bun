@@ -15,7 +15,7 @@ import {
 function cardMarkup(board: Board, decisionId: string): string {
   const card = board.decisionCards.find((candidate) => candidate.decision.id === decisionId);
   if (card === undefined) throw new Error(`The board has no decision ${decisionId}`);
-  return markupOf(renderDecisionCard(card, workHeldUpBy(board, card), board.problem.picture));
+  return markupOf(renderDecisionCard(card, workHeldUpBy(board, card)));
 }
 
 async function exampleCardMarkup(decisionId: string): Promise<string> {
@@ -94,8 +94,11 @@ test('a decision whose ground has moved leads with what it stood on and what gav
   );
 });
 
-test('a decision does not redraw the story of today that the problem already shows', async () => {
-  expect(visibleText(await exampleCardMarkup('D-004'))).not.toContain('Today Totals are retyped');
+test('a decision says how things go today in a sentence, and leaves the drawing to the problem', async () => {
+  const markup = await exampleCardMarkup('D-004');
+
+  expect(visibleText(markup)).toContain('Today: Totals are retyped by hand');
+  expect(markup.match(/<svg class="flow"/g)).toHaveLength(2);
 });
 
 test('a decision due another look says so, and offers to keep the choice', () => {

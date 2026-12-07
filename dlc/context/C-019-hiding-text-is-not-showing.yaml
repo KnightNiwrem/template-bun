@@ -1,0 +1,9 @@
+id: C-019
+kind: fact
+status: active
+statement: >-
+  Folding text away did not answer the user's complaint. They asked for what the briefing says
+  to be shown in pictures that communicate clearly, and called out a repeated retreat from that.
+source: The user, 2026-12-07
+asOf: 2026-12-07
+relatesTo: [P-003]

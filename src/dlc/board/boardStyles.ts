@@ -21,12 +21,10 @@ const PICK_RULES = OPTION_KEYS.map((key) => {
   return [
     `${picked} .explorer__panel${own} { display: grid; }`,
     `${picked} .profile__note${own} { display: inline; }`,
-    `${picked} .profile__line${own} { display: inline; stroke: var(--accent); stroke-width: 3; }`,
     `${picked} .profile__marker${own} circle, ${picked} .risks__marker${own} circle { fill: var(--accent); stroke: var(--accent); }`,
     `${picked} .profile__marker${own} text, ${picked} .risks__marker${own} text { fill: var(--surface); }`,
     `${picked} .sample${own} { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }`,
     `${picked} .risks__item${own} .risks__number { border-color: var(--accent); background: var(--accent); color: var(--surface); }`,
-    `${picked} .risks__item:not(${own}) { opacity: 0.55; }`,
     `${picked} .matrix ${own} { background: var(--accent-wash); }`,
   ].join('\n');
 }).join('\n');
@@ -172,8 +170,7 @@ kbd, .option__key { font: 600 14px var(--mono); padding: 3px 9px; border-radius:
 .flow__band--tinted { fill: var(--wash); opacity: 0.55; }
 .flow__icon { fill: none; stroke: var(--ink-muted); stroke-width: 1.5; }
 .flow__who { font-size: 13.5px; font-weight: 600; fill: var(--ink-muted); }
-.flow__lane--empty { opacity: 0.45; }
-.flow__lane--empty .flow__who { text-decoration: line-through; }
+.flow__lane--empty { opacity: 0.4; }
 .flow__line { fill: none; stroke: var(--connector); stroke-width: 2; }
 .flow__arrowhead { fill: var(--connector); }
 .flow__box { fill: var(--surface); stroke: var(--connector); stroke-width: 1.5; }
@@ -256,6 +253,7 @@ figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font
 .explorer__panel { display: grid; gap: 16px; padding: 22px; border: 2px solid var(--accent); border-radius: 14px; }
 .explorer__name { display: none; align-items: center; gap: 8px; font-size: 19px; }
 .explorer__why { max-width: 70ch; }
+.explorer__today { font-size: 17px; }
 .explorer__facts { display: grid; grid-template-columns: minmax(120px, 0.6fr) minmax(0, 2.4fr) minmax(150px, 0.9fr); gap: 12px; margin: 0; }
 .explorer__facts > div { display: grid; align-content: start; gap: 4px; padding: 14px 16px; border-radius: 10px; background: var(--wash); }
 .explorer__facts dt { font-size: 12.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-muted); }
@@ -279,13 +277,13 @@ figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font
 .profile__label { font-size: 14px; font-weight: 600; fill: var(--ink); }
 .profile__track { stroke: var(--connector); stroke-width: 1.5; }
 .profile__stop { fill: var(--connector); }
-.profile__line { display: none; fill: none; stroke-linejoin: round; }
 .profile__marker circle { fill: var(--surface); stroke: var(--ink-muted); stroke-width: 1.5; }
 .profile__marker text { font: 700 13px var(--mono); fill: var(--ink-muted); }
 .profile__note-text { font-size: 13.5px; fill: var(--ink); }
 
 /* Risk grid: how likely against how bad, with the list beside it. */
 .risks__body { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 28px; align-items: start; }
+.risks__body--list { grid-template-columns: minmax(0, 1fr); }
 .risks__grid { display: block; max-width: 100%; height: auto; font-family: var(--font); }
 .risks__cell { fill: var(--wash); }
 .risks__cell--2 { fill: var(--warn-wash); }
@@ -316,7 +314,7 @@ ${PICK_RULES}
 .foundation__slab { padding: 12px 18px; border-radius: 10px; background: var(--ink); color: var(--surface); font-weight: 700; text-align: center; }
 .foundation__pillars { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; padding: 0 18px; }
 .foundation__pillar { display: grid; align-content: start; gap: 6px; padding: 14px 16px 18px; border: 1.5px solid var(--connector); border-top: 0; background: var(--surface); font-size: 15px; }
-.foundation__pillar--broken { border: 2px dashed var(--bad); border-top: 0; background: var(--bad-wash); transform: rotate(-1.2deg) translateY(6px); transform-origin: top left; }
+.foundation__pillar--broken { border: 2px dashed var(--bad); border-top: 0; background: var(--bad-wash); }
 .foundation__pillar--broken s { text-decoration-color: var(--bad); }
 .foundation__verdict { color: var(--bad); }
 .foundation__ground { height: 6px; border-radius: 3px; background: var(--connector); }
@@ -403,6 +401,10 @@ i.plan-map__pr--waiting { background: var(--accent-wash); box-shadow: inset 0 0 
 .map__ask { display: inline-grid; place-items: center; width: 30px; height: 30px; margin-right: 6px; border-radius: 50%; background: var(--accent); color: var(--surface); font-weight: 700; text-decoration: none; }
 .map__dot { display: inline-block; width: 16px; height: 16px; margin: 3px 5px 3px 0; border-radius: 50%; background: var(--ink-muted); vertical-align: middle; }
 .map__dot--firm { border-radius: 4px; background: var(--ink); }
+.map .legend { font-size: 14px; color: var(--ink-muted); }
+.map .legend i { font-style: normal; margin: 0; }
+.map__ask--key { width: 22px; height: 22px; font-size: 12.5px; }
+.plan-map__gate-key { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: var(--surface); font-size: 12.5px; font-weight: 700; font-style: normal; }
 .checkpoint { padding: 14px 18px; border-left: 4px solid var(--warn); border-radius: 0 12px 12px 0; background: var(--warn-wash); }
 .plan-row.is-waiting th, .plan-row--planned th { font-weight: 500; }
 .plan-row--merged { opacity: 0.6; }

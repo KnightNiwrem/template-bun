@@ -12,6 +12,10 @@ working records instead of something prepared for the people in the room.
 
 - **The answer comes first.** A reader who stops after the first screen knows the problem, what
   you propose, what you need from them, and where the work stands.
+- **It is drawn, not written.** What is a sequence, a relationship, a size, a trade-off, or a
+  moment in time is shown as the picture it is: who hands work to whom, which decisions are heavy,
+  where an option gives ground, where a risk sits. Folding a paragraph away does not turn it into
+  understanding. Prose is for the one line a picture cannot say: the point it makes.
 - **It is light to read.** A page can show every fact and still fail its reader by being a slab of
   text. The open page holds only the brief; everything behind it opens on request. See
   [The reading budget](#the-reading-budget).
@@ -47,8 +51,10 @@ of any part:
 | Behind each ask             | The recommendation with its main risk, what the options look like, how they compare, and how to answer; for a pull request to review, where to look                                      |
 | Behind that, and background | Every risk, what a decision rests on, the problem in depth, decisions already taken, the pull requests one by one, and sources                                                           |
 
-`bun run dlc board` counts the words on the open page and reports them the way `budget` reports
-changed lines:
+`bun run dlc board` counts the words of running text on the open page and reports them the way
+`budget` reports changed lines. Labels inside pictures are counted apart and reported without a
+limit: they are found by where they sit, and whether a picture is crowded is for a cold reader
+to say.
 
 | Words on the open page | Standing                                                    |
 | :--------------------- | :---------------------------------------------------------- |
@@ -82,6 +88,8 @@ Do this every time records the user must act on have changed, and before every f
    hearing this for the first time, to say those four things back, how long each took to find,
    which blocks it read and which it skipped, whether each ask could be answered from its row
    alone, whether it would accept this as a consultant's briefing, and what it had to read twice.
+   Ask it to go picture by picture: what each told it, whether it got that from the shape or only
+   from the labels, and whether the picture earns its place.
    Give it a screenshot of the page as it opens, and of one or two rows opened. Use one
    reader per audience when both will be in the room. When you cannot start one, look at a
    screenshot of the whole page yourself, top to bottom, before rereading your own records.
@@ -111,6 +119,8 @@ Do this every time records the user must act on have changed, and before every f
 | "The proof comes last"                                 | The step that checks the weakest assumption sits after the work it would change     |
 | "This card tells me nothing"                           | An element drawn because the method has that stage, not because the reader needs it |
 | "It is a wall of text" or "I skipped that block"       | Too many asks in one round, long stories, or the same fact in several records       |
+| "The picture says nothing the labels do not"           | A story whose steps all belong to one actor, or criteria on which options tie       |
+| "I could not tell what the picture is for"             | A story with no `says`, or a `says` that names a topic instead of making a point    |
 | "I could not answer from the row"                      | A decision's `question` that is a label, or a question with no `because`            |
 | "It says something changed, but not what"              | The context was not marked `invalidated`, or `recommended` still names the old pick |
 | "What happens if I do not answer?"                     | A question with no `assumedMeanwhile`                                               |

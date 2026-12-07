@@ -48,34 +48,46 @@ verifies the result.
 
 ### The briefing
 
-`bun run dlc board` writes `dlc/board.html`, a single page that needs no server or network. It is
-built in layers, so that you can take in the whole of it before the detail of any part.
+`bun run dlc board` writes `dlc/board.html`, a single page that needs no server, network, or
+script. It is drawn more than written, and built in layers, so that you can take in the whole of
+it before the detail of any part.
 
-The page as it opens is the brief, and takes about two minutes to read:
+The page as it opens is the brief:
 
-- **The problem and the proposal**: how things go today, with the painful step in red and its
-  reason written on it; how big the problem is; how things would go under the proposal, with one
-  line on how it works; and the least proven thing the proposal rests on.
-- **What is needed from you**: one row per ask, hardest to undo first. A row gives the question,
-  the answer recommended, what undoing it would cost, and the reply to type, for example
-  `D-001 a`. Pull requests waiting for your review are asks too.
-- **What happens next**: who does what, and every pull request charted against the review budget.
+- **The problem and the proposal** as two swimlane flows, today above proposed. Each actor is a
+  lane and a line follows the work between them, so who hands what to whom is the shape of the
+  picture. The step that hurts is red with its reason written in it, and a dot travelling the line
+  stays there. Between the flows is how big the problem is, as counted marks.
+- **Every decision on one map**: what undoing it would cost from left to right, who decides it
+  from top to bottom. The ones waiting for you are numbered; the ones the agent took are dots in
+  the only area it may decide in.
+- **What is needed from you**: one row per ask, hardest to undo first, with the question, the
+  recommendation, and the reply to type, for example `D-001 a`.
+- **The plan**: what happens next as a flow of turns between you and the agent, then the problem
+  branching into its parts, with each part's pull requests in merge order as bars against the
+  review budget, a numbered gate on those that wait for an answer, and a lock where choices
+  harden.
 
-Everything else opens on request:
+A row opens to the decision as pictures that follow one pick:
 
-- **Behind each ask**: the recommendation with its main risk, how things would go under each
-  option or a sample of what it produces, the options compared on the same criteria, when the
-  choice hardens, and one step further in, every risk and what the decision rests on. A choice
-  that is cheap to undo shows less than one that is not.
-- **Background**: the problem in depth, the decisions already taken with what would reopen each,
-  the pull requests one by one with a guide for reviewers, and the sources.
+- **An explorer.** Pick an option to see how things would go under it, what it takes, and the
+  reply that chooses it.
+- **A trade-off profile.** Every option is a lettered marker on each criterion, worse to the left
+  and better to the right, so where an option gives ground is where its marker sits apart.
+- **The risks**, worst first, with what would be done about each; from three risks up they are
+  also plotted on a grid of how likely against how bad.
+- **What it stands on**, as a slab on pillars. When an assumption has turned out false, its
+  pillar is drawn broken, and that is why the decision is back in front of you.
 
-The command reports how many words the open page asks you to read: a yellow flag above 450, and
-above 700 a red flag that fails it.
+Background, folded: the problem in depth, decisions already taken with what would reopen each,
+the pull requests one by one with a guide for reviewers, and the sources.
+
+The command reports how many words of running text the open page asks you to read: a yellow flag
+above 450, and above 700 a red flag that fails it. Labels inside pictures are counted apart.
 
 The agent checks a briefing before showing it: it has a fresh reader with no context read the
 page and say back what the problem is, what is proposed, what is asked, and where things stand,
-and which parts it skipped.
+and go picture by picture saying what each one told them.
 
 ### Decisions are tentative by default
 
@@ -103,6 +115,6 @@ Added and deleted lines both count, tests included. Files marked `linguist-gener
 
 Lifecycle records are YAML files under `dlc/`: `problems/`, `context/`, `decisions/`, and
 `slices/`. Besides text they hold what the board draws: stories as steps of who does what, counted
-measures, sample tables, and criteria with a rating per option. Their fields are defined in `src/dlc/records.ts`, and a complete worked example is in
+measures, sample tables, criteria with a rating per option, and risks with a likelihood and an impact. Their fields are defined in `src/dlc/records.ts`, and a complete worked example is in
 `.agents/skills/development-lifecycle/example`. The agent's instructions for each phase are in the
 [development-lifecycle skill](.agents/skills/development-lifecycle/SKILL.md).

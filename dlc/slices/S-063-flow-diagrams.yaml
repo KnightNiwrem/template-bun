@@ -1,0 +1,17 @@
+id: S-063
+title: Stories drawn as swimlane flows
+status: built
+problem: P-003
+outcome: A story is drawn with each actor as a lane and a line following the work, with a dot that stays where it hurts.
+dependsOn: [S-049]
+reliesOn: [D-016]
+estimatedLines: 470
+risk: medium
+reviewFocus:
+  - "src/dlc/board/flowDiagram.ts planMotion: the dot's timing must stay in step with the lines it travels"
+  - "src/dlc/board/svgText.ts: label widths are estimated from character counts, not measured"
+skimSafe:
+  - The style rules for the flow
+proof:
+  - bun test tests/dlc/storyStrip.test.ts
+  - Screenshots of both briefings, read cold by two fresh readers

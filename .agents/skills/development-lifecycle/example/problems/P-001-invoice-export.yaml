@@ -36,6 +36,7 @@ proposal:
   steps:
     - { id: export, who: Finance staff, kind: person, does: Click Export for the month }
     - { id: produce, who: Invoice app, does: Produces one file of the invoices }
+    - { id: load, who: Finance staff, kind: person, does: Load the file into the accounting tool }
     - { id: receive, who: Accounting tool, kind: outside, does: Imports the file }
 mechanism:
   says: The app reads one customer's invoices for the month and writes them as one CSV file

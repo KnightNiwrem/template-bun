@@ -106,7 +106,7 @@ function renderAsk(board: Board, ask: Ask, number: number): SafeHtml {
             ${card.reconfirmationReasons.map(describeMovedGround)}
           </span>`,
         html`${reversalMeter(reversalCostOfProposedAnswer(card))} <kbd>${proposedReply(ask)}</kbd>`,
-        renderDecisionCard(card, workHeldUpBy(board, card), board.problem.picture),
+        renderDecisionCard(card, workHeldUpBy(board, card)),
       );
     }
     case 'answer':

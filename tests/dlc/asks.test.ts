@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { cardsInForce, listAsks, workHeldUpBy } from '../../src/dlc/board/asks.ts';
 import { type Board, buildBoard, selectBoardProblem } from '../../src/dlc/board/boardModel.ts';
-import { listNextSteps } from '../../src/dlc/board/standing.ts';
+import { tellNextSteps } from '../../src/dlc/board/standing.ts';
 import { EXAMPLE_TODAY, loadExampleRecords } from './exampleRecords.ts';
 import { buildFact, buildProblem, buildRecordSet, buildSlice } from './recordBuilders.ts';
 
@@ -52,39 +52,38 @@ describe('asks', () => {
 });
 
 describe('next steps', () => {
-  test('lists what happens next and who does it', async () => {
-    expect(listNextSteps(await exampleBoard())).toEqual([
-      'You answer the 5 asks above.',
-      'The agent then starts the 2 pull requests that were waiting for your answers.',
+  const doesOf = (board: Board): string[] =>
+    (tellNextSteps(board)?.steps ?? []).map((step) => `${step.who}: ${step.does}`);
+
+  test('tell what happens next as turns between the reader and the agent', async () => {
+    expect(doesOf(await exampleBoard())).toEqual([
+      'You: Answer the 5 asks above',
+      'The agent: Starts the 2 pull requests that waited for your answers',
+      'You: Review each one as it opens, with its guide',
     ]);
   });
 
-  test('has the agent open what is written and build what is left', () => {
+  test('have the agent open what is written and build what is left', () => {
     const records = buildRecordSet({
       contexts: [buildFact()],
       slices: [
         buildSlice({ id: 'S-001', status: 'built' }),
         buildSlice({ id: 'S-002', status: 'in-progress' }),
         buildSlice({ id: 'S-003' }),
+        buildSlice({ id: 'S-004', status: 'built' }),
       ],
     });
 
-    expect(listNextSteps(buildBoard(records, buildProblem(), EXAMPLE_TODAY))).toEqual([
-      'The agent opens the pull request that is already written, for your review.',
-      'The agent builds the 2 pull requests that wait on nothing.',
+    expect(doesOf(buildBoard(records, buildProblem(), EXAMPLE_TODAY))).toEqual([
+      'The agent: Opens the 2 written pull requests, one at a time',
+      'The agent: Builds the 2 pull requests that wait on nothing',
+      'You: Review each one as it opens, with its guide',
     ]);
   });
 
-  test('opens several written pull requests one at a time', () => {
-    const records = buildRecordSet({
-      slices: [
-        buildSlice({ id: 'S-001', status: 'built' }),
-        buildSlice({ id: 'S-002', status: 'built' }),
-      ],
-    });
+  test('are left out when nothing is left to do', () => {
+    const records = buildRecordSet({ slices: [buildSlice({ status: 'merged' })] });
 
-    expect(listNextSteps(buildBoard(records, buildProblem(), EXAMPLE_TODAY))).toEqual([
-      'The agent opens the 2 written pull requests one at a time for your review.',
-    ]);
+    expect(tellNextSteps(buildBoard(records, buildProblem(), EXAMPLE_TODAY))).toBeUndefined();
   });
 });

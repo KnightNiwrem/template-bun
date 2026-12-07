@@ -13,15 +13,16 @@ import { renderStory } from '../storyStrip.ts';
  * The picking is done with radio buttons and style rules alone, so the page needs no script.
  * Where a browser cannot follow the pick, every option's panel is shown one under the other.
  *
- * @param drawsToday false when the reader has already been shown today's story elsewhere; the
- *   options are still compared against it
+ * How things go today is said in a sentence, since the problem's own picture draws it; each
+ * option's flow is still compared against it, so what is new is marked.
  */
-export function renderOptionExplorer(decision: Decision, drawsToday = true): SafeHtml {
+export function renderOptionExplorer(decision: Decision): SafeHtml {
   const proposed = proposedOption(decision) ?? decision.options[0];
   const sampled = decision.options.filter((option) => option.sample !== undefined);
 
   return html`
     <div class="explorer">
+      ${decision.today !== undefined && html`<p class="explorer__today"><strong>Today:</strong> ${decision.today.says}</p>`}
       <div class="explorer__tabs" role="radiogroup" aria-label="Options">
         ${decision.options.map(
           (option) => html`
@@ -33,11 +34,6 @@ export function renderOptionExplorer(decision: Decision, drawsToday = true): Saf
             </label>`,
         )}
       </div>
-      ${
-        drawsToday &&
-        decision.today !== undefined &&
-        html`<div class="story-frame">${renderStory(decision.today, 'Today')}</div>`
-      }
       ${decision.options.map((option) => renderPanel(decision, option, option === proposed))}
       ${
         sampled.length > 0 &&

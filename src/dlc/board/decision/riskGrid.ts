@@ -10,6 +10,8 @@ const CELL_HEIGHT = 58;
 const AXIS_LEFT = 88;
 const AXIS_BOTTOM = 44;
 const MARKER_RADIUS = 12;
+/** With fewer risks than this a grid is nine cells for a dot or two, and the list says it all. */
+const FEWEST_RISKS_PLOTTED = 3;
 
 type PlottedRisk = {
   number: number;
@@ -18,10 +20,11 @@ type PlottedRisk = {
 };
 
 /**
- * Plots every option's risks on a grid of how likely each is against how bad it would be, so the
- * ones in the top right corner stand out, and lists them beside it with what would be done about
- * each. A risk is numbered the same in both, and carries the letter of the option it comes with;
- * the option picked in the explorer is the one lit up.
+ * Lists every option's risks, worst first, with what would be done about each, and when there
+ * are enough of them to compare, plots them on a grid of how likely each is against how bad it
+ * would be, so the ones in the top right corner stand out. A risk is numbered the same in both
+ * and carries the letter of the option it comes with; the option picked in the explorer is the
+ * one lit up.
  */
 export function renderRiskGrid(decision: Decision): SafeHtml | false {
   const severity = (risk: PlottedRisk['risk']): number =>
@@ -32,6 +35,38 @@ export function renderRiskGrid(decision: Decision): SafeHtml | false {
     .map((entry, index) => ({ ...entry, number: index + 1 }));
   if (plotted.length === 0) return false;
 
+  const drawsGrid = plotted.length >= FEWEST_RISKS_PLOTTED;
+
+  return html`
+    <figure class="risks">
+      <figcaption>What could go wrong</figcaption>
+      <div class="risks__body ${drawsGrid ? '' : 'risks__body--list'}">
+        ${drawsGrid && renderGrid(plotted)}
+        <ol class="risks__list">
+          ${plotted.map(
+            (entry) => html`
+              <li class="risks__item" data-option="${entry.option.key}">
+                <span class="risks__number">${entry.number}</span>
+                <div>
+                  <strong>${entry.risk.risk}</strong>
+                  <span>
+                    If you choose ${optionKey(entry.option.key)} ${entry.option.name}.
+                    ${!drawsGrid && `Likelihood ${entry.risk.likelihood}, impact ${entry.risk.impact}.`}
+                    ${
+                      entry.risk.mitigation === undefined
+                        ? 'Nothing is planned against it.'
+                        : `Against it: ${entry.risk.mitigation}.`
+                    }
+                  </span>
+                </div>
+              </li>`,
+          )}
+        </ol>
+      </div>
+    </figure>`;
+}
+
+function renderGrid(plotted: readonly PlottedRisk[]): SafeHtml {
   const width = AXIS_LEFT + LEVELS.length * CELL_WIDTH;
   const height = LEVELS.length * CELL_HEIGHT + AXIS_BOTTOM;
   const cellX = (likelihood: Level): number => AXIS_LEFT + LEVELS.indexOf(likelihood) * CELL_WIDTH;
@@ -39,9 +74,6 @@ export function renderRiskGrid(decision: Decision): SafeHtml | false {
     (LEVELS.length - 1 - LEVELS.indexOf(impact)) * CELL_HEIGHT;
 
   return html`
-    <figure class="risks">
-      <figcaption>What could go wrong</figcaption>
-      <div class="risks__body">
         <svg class="risks__grid" viewBox="0 0 ${width} ${height}" width="${width}" role="img"
           aria-label="Risks by how likely and how bad">
           ${LEVELS.map((impact) =>
@@ -80,26 +112,5 @@ export function renderRiskGrid(decision: Decision): SafeHtml | false {
                 <text x="${x}" y="${y + 4.5}" text-anchor="middle">${entry.number}</text>
               </g>`;
           })}
-        </svg>
-        <ol class="risks__list">
-          ${plotted.map(
-            (entry) => html`
-              <li class="risks__item" data-option="${entry.option.key}">
-                <span class="risks__number">${entry.number}</span>
-                <div>
-                  <strong>${entry.risk.risk}</strong>
-                  <span>
-                    If you choose ${optionKey(entry.option.key)} ${entry.option.name}.
-                    ${
-                      entry.risk.mitigation === undefined
-                        ? 'Nothing is planned against it.'
-                        : `Against it: ${entry.risk.mitigation}.`
-                    }
-                  </span>
-                </div>
-              </li>`,
-          )}
-        </ol>
-      </div>
-    </figure>`;
+        </svg>`;
 }

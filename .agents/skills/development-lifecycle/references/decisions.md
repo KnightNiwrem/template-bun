@@ -60,16 +60,26 @@ The user decides from what they can see. A decision that reaches them as paragra
 prepared, and a picture that makes no point is no better than a paragraph. Every visual exists to
 get one thing across; choose the form by what that thing is:
 
-| What the user needs to understand           | Put in the record                                      | Drawn as                                                              |
-| :------------------------------------------ | :----------------------------------------------------- | :-------------------------------------------------------------------- |
-| How things go today and where it hurts      | `picture` on the problem: a story                      | A strip of who does what, the painful step in red with its reason     |
-| How big the problem is                      | `measures` on the problem                              | A large number, and one mark per unit when it is part of a whole      |
-| How things would go under each option       | `today` on the decision and a `picture` on each option | Each option's story under today's, new steps marked, pain gone listed |
-| What an option concretely produces          | `sample` on each option: a few columns and rows        | Small tables side by side                                             |
-| How the options compare                     | `criteria` and `ratings`                               | A table with a full, half, or empty ball per cell                     |
-| Where the risks sit                         | `risks` with likelihood and impact                     | A likelihood-by-impact grid with a marker per risk                    |
-| When the choice stops being cheap to change | `hardensWhen` and `hardensAtSlice`                     | A timeline with a gate                                                |
-| What the decision holds up                  | `reliesOn` on the slices                               | A diamond in the roadmap                                              |
+| What the user needs to understand           | Put in the record                                       | Drawn as                                                                               |
+| :------------------------------------------ | :------------------------------------------------------ | :------------------------------------------------------------------------------------- |
+| How things go today and where it hurts      | `picture` on the problem: a story                       | A swimlane flow: each actor a lane, the painful step in red with its reason            |
+| How big the problem is                      | `measures` on the problem                               | A large number, and one mark per unit when it is part of a whole                       |
+| How things would go under the proposal      | `proposal` on the problem                               | The same flow under today's, new steps in blue, an actor who is gone as an empty lane  |
+| Which decisions matter, and who took them   | Each option's `reversal.cost`, and `decidedBy`          | A map of every decision by what undoing it costs and who decides it                    |
+| How things would go under each option       | `today` on the decision and a `picture` on each option  | An explorer: picking an option draws its flow and lights it up in every other view     |
+| What an option concretely produces          | `sample` on each option: a few columns and rows         | Small tables side by side                                                              |
+| How the options trade off                   | `criteria` and `ratings`, `effort`, `reversal`          | A profile: one lettered marker per option per row, worse to the left, better right     |
+| Where the risks sit                         | `risks` with likelihood and impact                      | A numbered list, worst first; from three risks up, a likelihood-by-impact grid too     |
+| What the decision stands on                 | `restsOn`                                               | A slab on pillars; a pillar that is no longer true is drawn broken                     |
+| When the choice stops being cheap to change | `hardensWhen` and `hardensAtSlice`                      | A timeline with a gate, and a lock on that pull request in the plan                    |
+| How the work divides, and what it holds up  | `partOf` on problems; `reliesOn`, `dependsOn` on slices | The problem branching into parts, each part's pull requests as bars against the budget |
+| What happens next                           | The states of the slices and the open asks              | A flow of turns between the user and the agent                                         |
+
+A picture draws what the record holds, so its quality is decided when you write the record. An
+actor named differently in two steps becomes two lanes. A step a person still has to do, left
+out of the proposal, makes the proposal look better than it is. A criterion on which every option
+rates the same is a row where nothing moves. A decision's `today` is said as its one-sentence
+`says`, since the problem's picture already draws today; write it to stand alone.
 
 Writing a story:
 

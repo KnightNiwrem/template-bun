@@ -1,0 +1,14 @@
+id: S-064
+title: Decision map and plan map
+status: built
+problem: P-002
+outcome: Every decision is placed by what undoing it costs and who decides it, and the plan is drawn as parts and their pull requests.
+dependsOn: [S-052, S-053, S-063]
+reliesOn: [D-016]
+estimatedLines: 490
+risk: medium
+reviewFocus:
+  - "src/dlc/board/decisionMap.ts: is the closed area the rule you want the agent held to?"
+  - "src/dlc/board/planMap.ts: bar heights and the budget line share one scale"
+proof:
+  - bun test tests/dlc/decisionVisuals.test.ts tests/dlc/planSection.test.ts

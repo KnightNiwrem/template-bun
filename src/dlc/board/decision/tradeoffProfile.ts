@@ -20,6 +20,8 @@ const EFFORT_POSITION = { large: 0, medium: 0.5, small: 1 } as const;
 
 type Row = {
   label: string;
+  /** Where each level of this row's scale sits from worse (0) to better (1). */
+  stops: number[];
   /** For each option: where it sits from worse (0) to better (1), and what to say about it. */
   marks: { option: DecisionOption; position: number; note: string }[];
 };
@@ -27,9 +29,9 @@ type Row = {
 /**
  * Draws how the options trade off as profiles: one row per criterion, then effort and ease of
  * undoing, each a track running from worse on the left to better on the right. Every option is
- * a lettered marker on each track, joined top to bottom by a line, so an option that is better
- * throughout runs down the right-hand side and one that gives something up bends to the left
- * there. Beside the tracks is what the option picked in the explorer does on each row, in words.
+ * a lettered marker on each track, so an option that is better throughout sits down the
+ * right-hand side and one that gives something up sits to the left on that row. Beside the tracks
+ * is what the option picked in the explorer does on each row, in words.
  */
 export function renderTradeoffProfile(decision: Decision): SafeHtml {
   const rows = rowsOf(decision);
@@ -54,6 +56,12 @@ export function renderTradeoffProfile(decision: Decision): SafeHtml {
           aria-label="Each option rated on each criterion, from worse on the left to better on the right">
           <text class="profile__axis" x="${TRACK_LEFT - MARKER_RADIUS}" y="16">← worse</text>
           <text class="profile__axis" x="${TRACK_RIGHT + MARKER_RADIUS}" y="16" text-anchor="end">better →</text>
+          ${decision.options.map(
+            (option) => html`
+              <g class="profile__note" data-option="${option.key}">
+                <text class="profile__axis" x="${NOTE_LEFT}" y="16">What ${option.key} does: ${option.name}</text>
+              </g>`,
+          )}
           ${rows.map((row, index) => {
             const middle = rowMiddle(index);
             const labelLines = wrapText(row.label, charactersThatFit(LABEL_WIDTH, LABEL_STYLE));
@@ -62,7 +70,7 @@ export function renderTradeoffProfile(decision: Decision): SafeHtml {
                 y="${middle - ROW_HEIGHT / 2}" width="${WIDTH}" height="${ROW_HEIGHT}" rx="8" />
               ${svgTextLines(labelLines, 12, middle - ((labelLines.length - 1) * 17) / 2 + 5, 17, 'profile__label')}
               <line class="profile__track" x1="${TRACK_LEFT}" x2="${TRACK_RIGHT}" y1="${middle}" y2="${middle}" />
-              ${[0, 0.5, 1].map(
+              ${row.stops.map(
                 (stop) =>
                   html`<circle class="profile__stop" cx="${xOf(stop)}" cy="${middle}" r="2.5" />`,
               )}
@@ -76,13 +84,6 @@ export function renderTradeoffProfile(decision: Decision): SafeHtml {
                     ${svgTextLines(noteLines, NOTE_LEFT, middle - ((noteLines.length - 1) * 17) / 2 + 4.5, 17, 'profile__note-text')}
                   </g>`;
               })}`;
-          })}
-          ${decision.options.map((option) => {
-            const points = rows
-              .map((row, index) => ({ row, index }))
-              .filter(({ row }) => row.marks.some((mark) => mark.option === option))
-              .map(({ row, index }) => `${markerX(row, option)},${rowMiddle(index)}`);
-            return html`<polyline class="profile__line" data-option="${option.key}" points="${points.join(' ')}" />`;
           })}
           ${decision.options.map((option) =>
             rows.map((row, index) => {
@@ -105,6 +106,7 @@ export function renderTradeoffProfile(decision: Decision): SafeHtml {
 function rowsOf(decision: Decision): Row[] {
   const criteriaRows: Row[] = decision.criteria.map((criterion) => ({
     label: criterion.label,
+    stops: Object.values(RATING_POSITION),
     marks: decision.options.flatMap((option) => {
       const rating = option.ratings.find((entry) => entry.criterion === criterion.id);
       return rating === undefined
@@ -124,6 +126,7 @@ function rowsOf(decision: Decision): Row[] {
     ...criteriaRows,
     {
       label: 'Takes little effort',
+      stops: Object.values(EFFORT_POSITION),
       marks: decision.options.map((option) => ({
         option,
         position: EFFORT_POSITION[option.effort],
@@ -132,6 +135,7 @@ function rowsOf(decision: Decision): Row[] {
     },
     {
       label: 'Easy to undo later',
+      stops: REVERSAL_COSTS.map((_, index) => index / easiestToUndo),
       marks: decision.options.map((option) => ({
         option,
         position: 1 - REVERSAL_COSTS.indexOf(option.reversal.cost) / easiestToUndo,

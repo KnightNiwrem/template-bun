@@ -34,11 +34,11 @@ const MOST_PULL_REQUESTS_NAMED = 6;
 const NAMED_COLUMN_WIDTH = 168;
 const TITLE_STYLE = { fontSizePx: 12.5 } as const;
 const TITLE_LINE_HEIGHT = 16;
-const PIXELS_PER_LINE = 52 / REVIEW_BUDGET.yellowFlagAboveLines;
+const PIXELS_PER_LINE = 36 / REVIEW_BUDGET.yellowFlagAboveLines;
 /** Bars are cut off a little above the red flag, so one huge pull request cannot flatten the rest. */
 const MOST_LINES_DRAWN = 1200;
-const LANE_PADDING_TOP = 22;
-const LANE_PADDING_BOTTOM = 12;
+const LANE_PADDING_TOP = 14;
+const LANE_PADDING_BOTTOM = 9;
 const GATE_ROW_HEIGHT = 24;
 const HARDENING_ROW_HEIGHT = 30;
 const AXIS_HEIGHT = 24;
@@ -51,8 +51,8 @@ type Lane = { problem: Problem; label: string | undefined; steps: PlanStep[] };
  * Draws the plan as one picture: the problem branching into its parts on the left, and each
  * part's pull requests on the right, placed in the order they merge and drawn as bars against
  * the review budget. A bar's colour is its state. A numbered circle over a bar is the ask whose
- * answer it waits for, and a vertical line with a lock is the last cheap moment to change a
- * decision. Pointing at a pull request draws lines to the ones it builds on.
+ * answer it waits for, and a vertical line with a lock, after the pull request that hardens a
+ * decision, is where changing it stops being cheap. Pointing at a pull request draws lines to the ones it builds on.
  */
 export function renderPlanMap(board: Board): SafeHtml {
   const lanes = lanesOf(board);
@@ -143,7 +143,7 @@ export function renderPlanMap(board: Board): SafeHtml {
           )}
           ${hasTree && renderTree(board.problem, lanes, laneTops, laneHeights, top, lanesBottom)}
           ${hardening.map(({ step, index }) => {
-            const x = left + index * columnWidth;
+            const x = left + (index + 1) * columnWidth;
             const choices = step.hardeningDecisions.length;
             const isNearRightEdge = x > WIDTH - 260;
             return html`
@@ -221,6 +221,12 @@ export function renderPlanMap(board: Board): SafeHtml {
             (entry) =>
               html`<span><i class="legend__state plan-map__pr--${entry.state}"></i> ${entry.count} ${entry.words}</span>`,
           )}
+        ${[...new Set(board.plan.filter(isWaitingForAnAnswer).map(askNumberFor))]
+          .filter((askNumber) => askNumber > 0)
+          .map(
+            (askNumber) =>
+              html`<span><i class="plan-map__gate-key">${askNumber}</i> waits for ask ${askNumber} above</span>`,
+          )}
       </p>
     </figure>`;
 }
@@ -239,7 +245,7 @@ function lanesOf(board: Board): Lane[] {
     ? partLanes
     : [
         ...partLanes,
-        { problem: board.problem, label: 'The problem as a whole', steps: wholeSteps },
+        { problem: board.problem, label: 'Work across all the parts', steps: wholeSteps },
       ];
 }
 

@@ -3,7 +3,7 @@ import {
   proposedOption,
   type ReconfirmationReason,
 } from '../decisionStanding.ts';
-import type { DecisionOption, Story } from '../records.ts';
+import type { DecisionOption } from '../records.ts';
 import { reversalCostOfProposedAnswer } from './asks.ts';
 import type { DecisionCard } from './boardModel.ts';
 import { renderComparisonMatrix } from './decision/comparisonMatrix.ts';
@@ -26,30 +26,18 @@ import { html, type SafeHtml } from './safeHtml.ts';
  * in.
  *
  * @param workHeldUp titles of the pull requests that cannot start until this is answered
- * @param problemPicture the story of today already drawn for the problem; a decision whose own
- *   story of today only repeats steps of it does not draw them again
  */
-export function renderDecisionCard(
-  card: DecisionCard,
-  workHeldUp: readonly string[],
-  problemPicture?: Story,
-): SafeHtml {
+export function renderDecisionCard(card: DecisionCard, workHeldUp: readonly string[]): SafeHtml {
   const { decision } = card;
   const isHardToUndo = !isCheapToReverse(reversalCostOfProposedAnswer(card));
   const groundHasMoved = card.reconfirmationReasons.length > 0;
-  const repeatsProblemPicture =
-    decision.today !== undefined &&
-    problemPicture !== undefined &&
-    decision.today.steps.every((step) =>
-      problemPicture.steps.some((drawn) => drawn.id === step.id),
-    );
   const foundation = renderFoundation(describeStanding(card), card.restsOn);
   const risks = renderRiskGrid(decision);
 
   return html`
     <article class="decision decision--${card.lane}" id="${decision.id}">
       ${groundHasMoved && renderMovedGround(card, foundation)}
-      ${renderOptionExplorer(decision, !repeatsProblemPicture)}
+      ${renderOptionExplorer(decision)}
       ${
         workHeldUp.length > 0 &&
         html`

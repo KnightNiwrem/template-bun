@@ -4,7 +4,7 @@ status: built
 problem: P-003
 outcome: A story renders as a strip of who does what with its point as the headline, and counted facts as numbers.
 dependsOn: [S-041]
-reliesOn: [D-012]
+reliesOn: [D-016]
 estimatedLines: 380
 risk: medium
 reviewFocus:

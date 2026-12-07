@@ -1,6 +1,6 @@
 id: D-014
 title: Trial first, or review first
-question: Nineteen pull requests are written, and the skill has never been used on a real change. Which comes first?
+question: The pull requests are written, but the skill has never been used on a real change. Which comes first?
 status: open
 problem: P-001
 appliesTo: The order of the next steps on this work. It changes no code.

@@ -91,6 +91,11 @@ export function renderDecisionMap(board: Board): SafeHtml | false {
           </tbody>
         </table>
       </div>
+      <p class="legend">
+        ${hasRow('waiting') && html`<span><i class="map__ask map__ask--key">n</i> ask number n, in the list below</span>`}
+        <span><i class="map__dot"></i> a decision already taken; point at it for its name</span>
+        ${placed.some(({ card }) => card.lane === 'firm') && html`<span><i class="map__dot map__dot--firm"></i> firm: only you can lift it</span>`}
+      </p>
     </figure>`;
 }
 

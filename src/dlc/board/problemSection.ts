@@ -35,20 +35,20 @@ export function renderProblemSection(board: Board): SafeHtml {
                   problem.proposal !== undefined &&
                   html`<div class="divided">${renderStory(problem.proposal, 'Proposed', problem.picture)}</div>`
                 }
-              </div>
-              ${
-                problem.mechanism !== undefined &&
-                html`
-                  <details class="fold">
-                    <summary><span><strong>How it works:</strong> ${problem.mechanism.says}</span></summary>
-                    ${renderFlowDiagram(problem.mechanism)}
-                  </details>`
-              }`
+              </div>`
           : html`
               <p class="lead">${problem.statement}</p>
               <p class="lead"><strong>Wanted:</strong> ${problem.desiredOutcome}</p>`
       }
       ${renderUnproven(board)}
+      ${
+        problem.mechanism !== undefined &&
+        html`
+          <details class="fold">
+            <summary><span><strong>How it works:</strong> ${problem.mechanism.says}</span></summary>
+            ${renderFlowDiagram(problem.mechanism)}
+          </details>`
+      }
     </header>`;
 }
 

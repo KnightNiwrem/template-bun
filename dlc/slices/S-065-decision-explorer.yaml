@@ -1,0 +1,16 @@
+id: S-065
+title: Decision explorer with linked charts
+status: built
+problem: P-003
+outcome: Picking an option shows how it would go and lights it up in the samples, the trade-off profile, and the risk grid.
+dependsOn: [S-063, S-064]
+reliesOn: [D-016]
+estimatedLines: 500
+risk: medium
+reviewFocus:
+  - "src/dlc/board/boardStyles.ts PICK_RULES: the pick is followed with :has(); browsers without it show every option"
+  - "src/dlc/board/decision/tradeoffProfile.ts: effort and undo cost are placed on the same worse-to-better scale as ratings"
+skimSafe:
+  - src/dlc/board/decision/foundation.ts
+proof:
+  - bun test tests/dlc/decisionVisuals.test.ts tests/dlc/decisionCards.test.ts

@@ -1,0 +1,71 @@
+id: D-016
+title: How the briefing gets its content across
+question: Should the briefing say things in text laid out neatly, or draw each kind of thing as the picture it is?
+status: tentative
+problem: P-003
+appliesTo: What the board tool draws from the records. The records themselves and the layers of the page are unaffected.
+criteria:
+  - { id: shape, label: Understood from shape before labels }
+  - { id: honest, label: Shows only what the records hold }
+  - { id: general, label: Works for any problem }
+  - { id: plain, label: Needs no script or network }
+options:
+  - key: a
+    name: A purpose-built picture per kind of content
+    summary: Swimlane flows, a decision map, option profiles, a risk grid, and the plan as a tree of parts.
+    ratings:
+      - { criterion: shape, rating: strong, note: Handoffs and trade-offs are positions }
+      - { criterion: honest, rating: strong }
+      - { criterion: general, rating: fair, note: A new kind of content needs a new picture }
+      - { criterion: plain, rating: strong, note: Radio buttons and style rules }
+    risks:
+      - risk: A picture is drawn where the records give it nothing to show
+        likelihood: medium
+        impact: medium
+        mitigation: Cold readers go picture by picture and say which earn their place
+      - risk: Labels are cut or overlap at sizes not tried
+        likelihood: medium
+        impact: low
+        mitigation: Each drawing scrolls sideways below its smallest readable width
+    effort: large
+    reversal:
+      cost: cheap
+      how: Each picture is one module; swap it for a table of the same record fields.
+  - key: b
+    name: Text in cards, folded in layers
+    summary: Short sentences in boxes, with detail folded behind the line it supports.
+    ratings:
+      - { criterion: shape, rating: weak, note: Everything must be read }
+      - { criterion: honest, rating: strong }
+      - { criterion: general, rating: strong }
+      - { criterion: plain, rating: strong }
+    effort: small
+    reversal:
+      cost: trivial
+      how: Nothing to undo.
+  - key: c
+    name: Diagrams laid out automatically
+    summary: Boxes and arrows placed by a graph layout for any structure.
+    ratings:
+      - { criterion: shape, rating: weak, note: Position means nothing }
+      - { criterion: honest, rating: strong }
+      - { criterion: general, rating: strong }
+      - { criterion: plain, rating: fair, note: Needed a layout library }
+    risks:
+      - risk: The user found these hard to read
+        likelihood: high
+        impact: high
+    effort: medium
+    reversal:
+      cost: cheap
+      how: Remove the layout library and the diagrams.
+recommended: a
+rationale: In each picture a position means something, so the reader gets the point from the shape and reads labels only to confirm.
+confidence: medium
+chosen: a
+decidedBy: user
+decidedOn: 2026-12-07
+restsOn: [C-019, C-015, C-017]
+revisitWhen:
+  - Cold readers say a picture tells them nothing its labels do not
+  - A kind of content comes up that none of the pictures can draw

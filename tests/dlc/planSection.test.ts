@@ -17,8 +17,8 @@ test('the plan opens with what happens next, then the chart', async () => {
   const text = visibleText(renderPlanSection(await exampleBoard()));
 
   expect(text).toStartWith(
-    'What happens next You answer the 5 asks above. ' +
-      'The agent then starts the 2 pull requests that were waiting for your answers. ' +
+    'What happens next You The agent Answer the 5 asks above ' +
+      'Starts the 2 pull requests that waited for your answers Review each one as it opens, with its guide ' +
       '4 pull requests in merge order, against the 500-line review budget about 1,280 lines, roughly 4 hours of careful review',
   );
   expect(renderPlanSection(buildBoard(buildRecordSet(), buildProblem(), EXAMPLE_TODAY))).toBe(
@@ -120,7 +120,7 @@ test('the plan map branches the problem into its parts, one lane each', () => {
 
   expect(map.match(/class="plan-map__branch"/g)).toHaveLength(3);
   expect(visibleText(map)).toContain(
-    'Totals are retyped Support exports by hand The problem as a whole',
+    'Totals are retyped Support exports by hand Work across all the parts',
   );
   expect(visibleText(map)).not.toContain('A part with no work yet');
   expect(map.match(/class="plan-map__link"/g)).toHaveLength(1);
