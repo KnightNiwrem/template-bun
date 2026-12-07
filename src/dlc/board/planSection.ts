@@ -1,6 +1,6 @@
 import { REVIEW_BUDGET, type ReviewLoad } from '../reviewBudget.ts';
 import type { Board, PlanStep } from './boardModel.ts';
-import { renderPlanGraph } from './graph/planGraph.ts';
+import { renderRoadmap } from './roadmap.ts';
 import { html, type SafeHtml } from './safeHtml.ts';
 import { levelScale, recordId } from './scales.ts';
 
@@ -11,8 +11,8 @@ const REVIEW_LOAD_NOTE: Record<ReviewLoad, string> = {
 };
 
 /**
- * The plan as a flowchart of slices, followed by a table that tells each slice's reviewer where
- * to look.
+ * The plan as a roadmap of slices by problem, followed by a table that tells each slice's
+ * reviewer where to look.
  */
 export function renderPlanSection(board: Board): SafeHtml | false {
   if (board.plan.length === 0) return false;
@@ -20,16 +20,15 @@ export function renderPlanSection(board: Board): SafeHtml | false {
   return html`
     <section class="section" id="plan">
       <h2>Plan</h2>
-      <figure class="panel">
-        <div class="scroll">${renderPlanGraph(board)}</div>
+      <div class="panel">
+        ${renderRoadmap(board)}
         <p class="legend">
-          <span class="legend__bar"></span> authored lines, flags at
+          <span class="legend__order">3</span> order to merge in
+          <span class="legend__bar"></span> authored lines, marks at
           ${REVIEW_BUDGET.yellowFlagAboveLines} and ${REVIEW_BUDGET.redFlagAboveLines}
-          <span class="legend__dots"></span> risk
           <span class="legend__gate"></span> waits for your answer
-          <span class="legend__lock"></span> makes a decision harder to change
         </p>
-      </figure>
+      </div>
       ${board.plan.map(renderHardeningCheckpoint)}
       <div class="scroll">
         <table class="grid-table">

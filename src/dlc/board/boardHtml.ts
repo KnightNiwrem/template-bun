@@ -1,9 +1,9 @@
 import type { Board } from './boardModel.ts';
 import { BOARD_STYLES } from './boardStyles.ts';
 import { renderDecisionLogSection } from './decisionLogSection.ts';
-import { renderProblemMap } from './graph/problemMap.ts';
 import { cardsNeedingTheUser, draftProblemsOf, renderNeedsYouSection } from './needsYouSection.ts';
 import { renderPlanSection } from './planSection.ts';
+import { renderProblemParts } from './problemParts.ts';
 import { html, SafeHtml } from './safeHtml.ts';
 import { recordId } from './scales.ts';
 import { renderStory } from './storyStrip.ts';
@@ -51,13 +51,13 @@ export function renderBoardHtml(board: Board): string {
 }
 
 /**
- * The situation at a glance, before anything is asked: how things work today and where it hurts,
- * and the problem with its parts when it has any.
+ * The situation at a glance, before anything is asked: the story of today and where it hurts,
+ * and the parts of the problem when it has any.
  */
 function renderSituation(board: Board): SafeHtml | false {
   const { picture } = board.problem;
-  const problemMap = renderProblemMap(board);
-  if (picture === undefined && problemMap === false) return false;
+  const problemParts = renderProblemParts(board);
+  if (picture === undefined && problemParts === false) return false;
 
   return html`
     <section class="situation">
@@ -69,14 +69,7 @@ function renderSituation(board: Board): SafeHtml | false {
             ${renderStory(picture, 'Today')}
           </div>`
       }
-      ${
-        problemMap !== false &&
-        html`
-          <figure class="panel">
-            <figcaption>The problem and its parts</figcaption>
-            <div class="scroll">${problemMap}</div>
-          </figure>`
-      }
+      ${problemParts}
     </section>`;
 }
 
