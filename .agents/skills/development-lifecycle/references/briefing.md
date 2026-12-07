@@ -27,6 +27,10 @@ working records instead of something prepared for the people in the room.
   review code that a later pull request deletes.
 - **It is written for the reader.** Their words, not the method's. Identifiers are there to reply
   with, not to be decoded. Nothing is said twice.
+- **Nothing is there for the method's sake.** For each box, tile, chart, and line, ask what the
+  reader would lose if it were removed. An element that mirrors a stage or a kind of record, or
+  that reports a state with nothing to act on, such as a problem that is already confirmed, loses
+  them nothing and should not be on the page.
 - **It is candid.** What is not yet proven is stated near the top, not left in a table cell.
 
 ## Check before you show
@@ -52,22 +56,23 @@ Do this every time records the user must act on have changed, and before every f
 
 ## What cold reads usually find
 
-| Finding                                                | Usual cause in the records                                                         |
-| :----------------------------------------------------- | :--------------------------------------------------------------------------------- |
-| "I could not tell what is being built"                 | No `proposal`, or one that names the solution without showing it                   |
-| "A small choice takes up half the page"                | A cheap decision given pictures for every option                                   |
-| "I do not know what waits on my answer"                | Slices do not name the decision in `reliesOn`                                      |
-| "The same thing is said three times"                   | A statement copied into titles, criteria, and risks                                |
-| "I had to decode it"                                   | Method words and identifiers in titles and statements                              |
-| "The numbers do not add up"                            | Stale text in a record after a later change                                        |
-| "The evidence is about the consultant, not us"         | Measures taken from this piece of work instead of from the problem                 |
-| "I am asked to review things that no longer exist"     | Slices that follow your working history instead of the finished code               |
-| "Where is the catch?"                                  | An assumption left without a confidence or a way to check it                       |
-| "Is the code written or not?"                          | Slices left `in-progress` when they are `built` and not yet opened                 |
-| "This question has no options and no reason"           | A `question` that should be an assumption, or one with no `because`                |
-| "The biggest risk has no step in the plan"             | An assumption with low confidence and no slice that checks it                      |
-| "You ask me to confirm what you have already built on" | Work started before the problem was confirmed; say so, and what a correction costs |
-| "The proof comes last"                                 | The step that checks the weakest assumption sits after the work it would change    |
+| Finding                                                | Usual cause in the records                                                          |
+| :----------------------------------------------------- | :---------------------------------------------------------------------------------- |
+| "I could not tell what is being built"                 | No `proposal`, or one that names the solution without showing it                    |
+| "A small choice takes up half the page"                | A cheap decision given pictures for every option                                    |
+| "I do not know what waits on my answer"                | Slices do not name the decision in `reliesOn`                                       |
+| "The same thing is said three times"                   | A statement copied into titles, criteria, and risks                                 |
+| "I had to decode it"                                   | Method words and identifiers in titles and statements                               |
+| "The numbers do not add up"                            | Stale text in a record after a later change                                         |
+| "The evidence is about the consultant, not us"         | Measures taken from this piece of work instead of from the problem                  |
+| "I am asked to review things that no longer exist"     | Slices that follow your working history instead of the finished code                |
+| "Where is the catch?"                                  | An assumption left without a confidence or a way to check it                        |
+| "Is the code written or not?"                          | Slices left `in-progress` when they are `built` and not yet opened                  |
+| "This question has no options and no reason"           | A `question` that should be an assumption, or one with no `because`                 |
+| "The biggest risk has no step in the plan"             | An assumption with low confidence and no slice that checks it                       |
+| "You ask me to confirm what you have already built on" | Work started before the problem was confirmed; say so, and what a correction costs  |
+| "The proof comes last"                                 | The step that checks the weakest assumption sits after the work it would change     |
+| "This card tells me nothing"                           | An element drawn because the method has that stage, not because the reader needs it |
 
 ## Cut the review stack from the finished code
 

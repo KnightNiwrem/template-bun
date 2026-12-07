@@ -5,8 +5,8 @@ import { describeStanding } from './standing.ts';
 
 /**
  * The top of the briefing, which must stand on its own: the problem as its title, what is
- * proposed, what is needed from the reader, the weakest thing the proposal rests on, and where
- * the work stands.
+ * proposed, where the work stands, what is needed from the reader, and the weakest thing the
+ * proposal rests on.
  */
 export function renderSummary(board: Board): SafeHtml {
   const { problem } = board;
@@ -24,6 +24,10 @@ export function renderSummary(board: Board): SafeHtml {
         <section class="brief__box">
           <h2>The proposal</h2>
           <p>${problem.proposal?.says ?? problem.desiredOutcome}</p>
+        </section>
+        <section class="brief__box">
+          <h2>Where it stands</h2>
+          ${describeStanding(board).map((sentence) => html`<p>${sentence}</p>`)}
         </section>
         <section class="brief__box brief__box--asks">
           <h2>Needed from you</h2>
@@ -47,15 +51,6 @@ export function renderSummary(board: Board): SafeHtml {
             <a href="#unproven">How it will be checked</a>
           </p>`,
       )}
-      <ol class="stages" aria-label="Where the work stands">
-        ${describeStanding(board).map(
-          (stage) => html`
-            <li class="stage stage--${stage.state}">
-              <strong>${stage.name}</strong>
-              <span>${stage.note}</span>
-            </li>`,
-        )}
-      </ol>
     </header>`;
 }
 

@@ -21,20 +21,19 @@ async function exampleBoard(): Promise<Board> {
   return buildBoard(records, selectBoardProblem(records), EXAMPLE_TODAY);
 }
 
-test('the summary gives the proposal, the asks, and where things stand under the problem', async () => {
+test('the summary gives the proposal, where things stand, and the asks, under the problem', async () => {
   const summary = renderSummary(await exampleBoard());
 
   expect(visibleText(summary)).toBe(
     'Briefing, as of 2026-12-07 Customers cannot get invoice data out of the app ' +
       "The proposal One click exports the month's invoices as a file the accounting tool imports " +
+      'Where it stands 4 pull requests: 1 merged, 1 open for your review, 2 waiting for your answer. ' +
       'Needed from you Decide: Identifier in exported invoices Decide: CSV row layout ' +
       'Re-confirm: Where the export file is produced ' +
-      "Do accountants outside the customer's company need to download exports themselves? " +
-      'Understand Problem confirmed Decide 4 asks open, 2 decided ' +
-      'Build 2 of 4 pull requests written Review 1 waiting for your review, 1 merged',
+      "Do accountants outside the customer's company need to download exports themselves?",
   );
   expect(markupOf(summary)).toContain('<a href="#ask-1">');
-  expect(markupOf(summary)).toContain('<li class="stage stage--needs-you">');
+  expect(visibleText(summary)).not.toContain('Problem confirmed');
 });
 
 test('the summary falls back to the outcome wanted, and says when nothing is needed', () => {

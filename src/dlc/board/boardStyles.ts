@@ -120,12 +120,6 @@ kbd { font: 600 13px var(--mono); padding: 3px 8px; border-radius: 6px; backgrou
 .brief__box--asks { background: var(--accent-wash); border-color: var(--accent); }
 .brief__box--asks ol { display: grid; gap: 6px; list-style: decimal; padding-left: 22px; }
 .brief__box--asks a { color: var(--ink); text-decoration-color: var(--accent); }
-.stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
-.stage { display: grid; gap: 2px; padding: 10px 14px 10px 12px; border-left: 4px solid var(--connector); font-size: 13.5px; color: var(--ink-muted); }
-.stage strong { font-size: 14.5px; color: var(--ink); }
-.stage--done { border-color: var(--good); }
-.stage--under-way { border-color: var(--ink); }
-.stage--needs-you { border-color: var(--accent); background: var(--accent-wash); color: var(--ink); }
 
 /* Story strip: who does what, left to right, with the reason written on any step that hurts. */
 .stories { display: grid; gap: 12px; }

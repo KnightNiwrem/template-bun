@@ -51,24 +51,27 @@ describe('asks', () => {
 });
 
 describe('standing', () => {
-  test('says where each stage of the work is', async () => {
+  test('says how many pull requests are in each state, and nothing about a confirmed problem', async () => {
     expect(describeStanding(await exampleBoard())).toEqual([
-      { name: 'Understand', state: 'done', note: 'Problem confirmed' },
-      { name: 'Decide', state: 'needs-you', note: '4 asks open, 2 decided' },
-      { name: 'Build', state: 'under-way', note: '2 of 4 pull requests written' },
-      { name: 'Review', state: 'needs-you', note: '1 waiting for your review, 1 merged' },
+      '4 pull requests: 1 merged, 1 open for your review, 2 waiting for your answer.',
     ]);
   });
 
-  test('marks stages that have not begun', () => {
+  test('says when the problem is unconfirmed and when nothing is planned', () => {
     const problem = buildProblem({ status: 'draft' });
     const board = buildBoard(buildRecordSet({ problems: [problem] }), problem, EXAMPLE_TODAY);
 
-    expect(describeStanding(board).map((stage) => [stage.state, stage.note])).toEqual([
-      ['needs-you', '1 ask: confirm the problem'],
-      ['not-started', '0 decided'],
-      ['not-started', 'No pull requests planned yet'],
-      ['not-started', 'None opened for review yet'],
+    expect(describeStanding(board)).toEqual([
+      'The problem is not yet confirmed.',
+      'No pull requests are planned yet.',
+    ]);
+  });
+
+  test('tells written from opened, and counts one pull request as one', () => {
+    const records = buildRecordSet({ slices: [buildSlice({ status: 'built' })] });
+
+    expect(describeStanding(buildBoard(records, buildProblem(), EXAMPLE_TODAY))).toEqual([
+      '1 pull request: 1 written and not yet opened.',
     ]);
   });
 

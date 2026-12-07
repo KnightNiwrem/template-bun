@@ -4,7 +4,7 @@ import type { Board, PlanStep } from './boardModel.ts';
 import { html, type SafeHtml } from './safeHtml.ts';
 import { levelScale } from './scales.ts';
 import { renderSizeChart } from './sizeChart.ts';
-import { listNextSteps } from './standing.ts';
+import { describePlanStates, listNextSteps } from './standing.ts';
 
 const STATE_WORDS: Record<Slice['status'], string> = {
   planned: 'Planned',
@@ -87,29 +87,13 @@ function isWaiting(step: PlanStep): boolean {
 }
 
 function headlineFor(board: Board): string {
-  const countIn = (state: Slice['status']): number =>
-    board.plan.filter((step) => step.slice.status === state && !isWaiting(step)).length;
-  const described = (
-    [
-      [countIn('merged'), 'merged'],
-      [countIn('in-review'), 'open for your review'],
-      [countIn('built'), 'written and not yet opened'],
-      [countIn('in-progress'), 'being written'],
-      [countIn('planned'), 'planned'],
-      [board.plan.filter(isWaiting).length, 'waiting for your answer'],
-    ] as const
-  )
-    .filter(([count]) => count > 0)
-    .map(([count, words]) => `${count} ${words}`);
-
-  const total = board.plan.length;
   const overCount = board.plan.filter((step) => step.reviewLoad !== 'within-budget').length;
   const limit = REVIEW_BUDGET.yellowFlagAboveLines;
   const sizes =
     overCount === 0
       ? `Each is estimated at ${limit} lines or fewer.`
       : `${overCount} ${overCount === 1 ? 'is' : 'are'} estimated above ${limit} lines.`;
-  return `${total} pull ${total === 1 ? 'request' : 'requests'}: ${described.join(', ')}. ${sizes}`;
+  return `${describePlanStates(board)} ${sizes}`;
 }
 
 function renderHardeningCheckpoint(step: PlanStep, index: number): SafeHtml | false {

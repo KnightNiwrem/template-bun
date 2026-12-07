@@ -1,11 +1,6 @@
 import type { Slice } from '../records.ts';
-import { cardsInForce, cardsNeedingTheUser } from './asks.ts';
+import { cardsNeedingTheUser } from './asks.ts';
 import type { Board, PlanStep } from './boardModel.ts';
-
-/** Whether a stage of the work is finished, under way, waiting on the user, or not begun. */
-export type StageState = 'done' | 'under-way' | 'needs-you' | 'not-started';
-
-export type Stage = { name: string; state: StageState; note: string };
 
 const plural = (count: number, singular: string, pluralForm = `${singular}s`): string =>
   `${count} ${count === 1 ? singular : pluralForm}`;
@@ -19,58 +14,39 @@ function isWaiting(step: PlanStep): boolean {
 }
 
 /**
- * Says where the work stands, as the four stages every piece of work passes through: the problem
- * is understood, the choices are made, the work is built, and a person has reviewed it. The
- * counts of asks in the first two stages add up to the number of asks on the board.
+ * Says how many pull requests are in each state, leaving out states with none: for example
+ * "4 pull requests: 1 merged, 1 open for your review, 2 waiting for your answer."
  */
-export function describeStanding(board: Board): Stage[] {
+export function describePlanStates(board: Board): string {
+  const countIn = (state: Slice['status']): number =>
+    board.plan.filter((step) => step.slice.status === state && !isWaiting(step)).length;
+  const described = (
+    [
+      [countIn('merged'), 'merged'],
+      [countIn('in-review'), 'open for your review'],
+      [countIn('built'), 'written and not yet opened'],
+      [countIn('in-progress'), 'being written'],
+      [countIn('planned'), 'planned'],
+      [board.plan.filter(isWaiting).length, 'waiting for your answer'],
+    ] as const
+  )
+    .filter(([count]) => count > 0)
+    .map(([count, words]) => `${count} ${words}`);
+  return `${plural(board.plan.length, 'pull request')}: ${described.join(', ')}.`;
+}
+
+/**
+ * Says where the work stands in as few sentences as are worth saying. A stage with nothing to
+ * report, such as a problem that is already confirmed, is left out.
+ */
+export function describeStanding(board: Board): string[] {
   const hasUnconfirmedProblem = [board.problem, ...board.subProblems].some(
     (problem) => problem.status === 'draft',
   );
-  const openAskCount = cardsNeedingTheUser(board).length + board.openQuestions.length;
-  const decidedCount = cardsInForce(board).length;
-  const sliceCount = board.plan.length;
-  const writtenCount = countSlicesIn(board, 'built', 'in-review', 'merged');
-  const openedCount = countSlicesIn(board, 'in-review', 'merged');
-  const inReviewCount = countSlicesIn(board, 'in-review');
-  const mergedCount = countSlicesIn(board, 'merged');
-
   return [
-    {
-      name: 'Understand',
-      state: hasUnconfirmedProblem ? 'needs-you' : 'done',
-      note: hasUnconfirmedProblem ? '1 ask: confirm the problem' : 'Problem confirmed',
-    },
-    {
-      name: 'Decide',
-      state: openAskCount > 0 ? 'needs-you' : decidedCount > 0 ? 'done' : 'not-started',
-      note:
-        openAskCount > 0
-          ? `${plural(openAskCount, 'ask')} open, ${decidedCount} decided`
-          : `${decidedCount} decided`,
-    },
-    {
-      name: 'Build',
-      state: sliceCount === 0 ? 'not-started' : writtenCount === sliceCount ? 'done' : 'under-way',
-      note:
-        sliceCount === 0
-          ? 'No pull requests planned yet'
-          : `${writtenCount} of ${plural(sliceCount, 'pull request')} written`,
-    },
-    {
-      name: 'Review',
-      state:
-        sliceCount > 0 && mergedCount === sliceCount
-          ? 'done'
-          : inReviewCount > 0
-            ? 'needs-you'
-            : 'not-started',
-      note:
-        openedCount === 0
-          ? 'None opened for review yet'
-          : `${inReviewCount} waiting for your review, ${mergedCount} merged`,
-    },
-  ];
+    hasUnconfirmedProblem ? 'The problem is not yet confirmed.' : '',
+    board.plan.length === 0 ? 'No pull requests are planned yet.' : describePlanStates(board),
+  ].filter((sentence) => sentence !== '');
 }
 
 /** What happens next and who does it, in the order it happens, as short sentences. */
