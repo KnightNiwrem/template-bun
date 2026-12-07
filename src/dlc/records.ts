@@ -57,6 +57,33 @@ export const diagramSchema = z.strictObject({
 });
 export type Diagram = z.infer<typeof diagramSchema>;
 
+/**
+ * A short story of who does what, in order, told to make one point. The point is stated in
+ * `says`; the steps are there to show it. Steps that keep the same `id` in the stories of one
+ * decision are the same step, which is how the board tells what an option adds and removes.
+ */
+export const storySchema = z.strictObject({
+  /** The point of the picture, as one short sentence. */
+  says: label(90),
+  steps: z
+    .array(
+      z.strictObject({
+        id: slug,
+        /** Who or what acts in this step. */
+        who: label(28),
+        /** A person or team, one of our own systems, or something outside our control. */
+        kind: z.enum(['person', 'system', 'outside']).default('system'),
+        /** What they do, starting with a verb. */
+        does: label(48),
+        /** Why this step is a problem. A step that has this is drawn as a pain point. */
+        hurts: label(64).optional(),
+      }),
+    )
+    .min(2)
+    .max(6),
+});
+export type Story = z.infer<typeof storySchema>;
+
 /** A small table showing concretely what an option produces. */
 export const sampleSchema = z.strictObject({
   caption: label(60).optional(),

@@ -9,6 +9,7 @@ export const BOARD_STYLES = `
   --ink: #1a1e26;
   --ink-muted: #586173;
   --rule: #d5dae2;
+  --connector: #aeb4bf;
   --accent: #2743c4;
   --accent-wash: #e8ecfd;
   --undo-trivial: #2c8a66;
@@ -33,6 +34,7 @@ export const BOARD_STYLES = `
     --ink: #e7e9ee;
     --ink-muted: #9ba4b4;
     --rule: #2f3541;
+    --connector: #5a6272;
     --accent: #93a5ff;
     --accent-wash: #232b4d;
     --undo-trivial: #56c79b;
@@ -55,6 +57,7 @@ export const BOARD_STYLES = `
   --ink: #e7e9ee;
   --ink-muted: #9ba4b4;
   --rule: #2f3541;
+  --connector: #5a6272;
   --accent: #93a5ff;
   --accent-wash: #232b4d;
   --undo-trivial: #56c79b;
@@ -336,6 +339,44 @@ figcaption { font-size: 13px; font-weight: 600; display: flex; flex-wrap: wrap; 
 .legend__dots { width: 22px; height: 7px; margin-left: 10px; background: radial-gradient(circle, var(--ink-muted) 3px, transparent 3.5px) 0 0 / 8px 7px; }
 .legend__gate { width: 10px; height: 10px; margin: 0 2px 0 12px; transform: rotate(45deg); border: 2px solid var(--accent); background: var(--accent-wash); }
 .legend__lock { width: 12px; height: 12px; margin-left: 10px; border-radius: 50%; background: var(--ink); }
+
+/* Story strip: who does what, left to right, with the reason written on any step that hurts. */
+.story { display: grid; gap: 10px; }
+.story__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.story__label { font-size: 13px; font-weight: 700; color: var(--ink-muted); display: inline-flex; align-items: center; gap: 6px; }
+.story__says { font-size: 17px; font-weight: 650; line-height: 1.3; flex-basis: 100%; }
+.steps { display: flex; align-items: stretch; margin: 0; padding: 0 0 2px; list-style: none; overflow-x: auto; }
+.step {
+  position: relative; flex: 1 1 0; min-width: 150px; max-width: 240px;
+  display: grid; align-content: start; gap: 4px; padding: 11px 13px 12px;
+  border-radius: 11px; border: 1.5px solid transparent; background: var(--paper);
+}
+.step + .step { margin-left: 34px; }
+.step + .step::before { content: ''; position: absolute; left: -30px; top: 50%; width: 24px; height: 2px; background: var(--connector); }
+.step + .step::after {
+  content: ''; position: absolute; left: -13px; top: 50%; width: 8px; height: 8px;
+  border-top: 2px solid var(--connector); border-right: 2px solid var(--connector);
+  transform: translateY(-4px) rotate(45deg);
+}
+.step__who { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--ink-muted); }
+.step__who svg { flex: none; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.step__does { font-size: 15px; font-weight: 600; line-height: 1.3; }
+.step--outside { background: var(--surface); border: 1.5px dashed var(--connector); }
+.step--new { background: var(--accent-wash); border-color: var(--accent); }
+.step__new {
+  margin-left: auto; font-size: 10.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+  padding: 1px 7px; border-radius: 999px; background: var(--accent); color: var(--surface);
+}
+.step--hurts { background: var(--pain-wash); border-color: var(--pain); }
+.step__hurts {
+  display: flex; align-items: flex-start; gap: 6px; margin-top: 4px; padding-top: 7px;
+  border-top: 1px solid color-mix(in srgb, var(--pain) 35%, transparent); font-size: 13px; line-height: 1.3;
+}
+.mark { flex: none; width: 16px; height: 16px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 11px; font-weight: 700; color: var(--surface); }
+.mark--bad { background: var(--pain); }
+.mark--good { background: var(--good); }
+.story__gone { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; font-size: 13.5px; }
+.story__gone li { display: flex; align-items: center; gap: 6px; }
 
 @media (max-width: 720px) {
   .map { grid-template-columns: 1fr; }
