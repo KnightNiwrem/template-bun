@@ -1,0 +1,9 @@
+id: C-004
+kind: constraint
+status: active
+statement: >-
+  A pull request above 500 changed lines is a yellow flag and above 1000 a red flag, unless most of
+  the change is generated, such as lockfiles.
+source: The user, 2026-12-07
+asOf: 2026-12-07
+relatesTo: [P-001]

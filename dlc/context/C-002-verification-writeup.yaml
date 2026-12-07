@@ -1,0 +1,10 @@
+id: C-002
+kind: fact
+status: active
+statement: >-
+  Anthropic's verification write-up moves the human role from reading every diff to defining done
+  and reviewing evidence, brings in a person after three failed fix attempts, and keeps review
+  rules where the change under review cannot edit them.
+source: https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/
+asOf: 2026-12-07
+relatesTo: [P-001]

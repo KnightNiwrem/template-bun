@@ -1,0 +1,9 @@
+id: C-005
+kind: constraint
+status: active
+statement: >-
+  People should review pull requests, even if not every line is read with great care. Relying on
+  automated review alone is not acceptable.
+source: The user, 2026-12-07
+asOf: 2026-12-07
+relatesTo: [P-001]

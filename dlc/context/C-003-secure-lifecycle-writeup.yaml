@@ -1,0 +1,9 @@
+id: C-003
+kind: fact
+status: active
+statement: >-
+  Anthropic's secure-lifecycle write-up tiers code by risk, reserves human review for regulated or
+  critical code, and has people audit a sample of automated approvals.
+source: https://claude.com/blog/how-anthropic-secures-its-ai-native-software-development-lifecycle
+asOf: 2026-12-07
+relatesTo: [P-001]

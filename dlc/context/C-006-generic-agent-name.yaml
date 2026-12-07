@@ -1,0 +1,7 @@
+id: C-006
+kind: constraint
+status: active
+statement: Records, instructions, and documentation call the AI "the agent", never a product name.
+source: The user, 2026-12-07
+asOf: 2026-12-07
+relatesTo: [P-001]

@@ -1,0 +1,10 @@
+id: C-001
+kind: fact
+status: active
+statement: >-
+  Anthropic's AI-native SDLC playbook ends each stage with a committed artifact (intent, spec, plan,
+  pull request) and keeps humans accountable for judgment calls, but sets no pull request size
+  limit, records decisions only as approvals, and leaves "higher risk" undefined.
+source: https://claude.com/resources/articles/the-ai-native-sdlc-playbook
+asOf: 2026-12-07
+relatesTo: [P-001]
