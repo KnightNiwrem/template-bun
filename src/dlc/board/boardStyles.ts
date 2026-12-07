@@ -102,7 +102,6 @@ kbd {
 .masthead__statement { max-width: 65ch; font-size: 17px; }
 .summary { display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: 13px; }
 .summary li { padding: 3px 10px; border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); }
-.status { font-weight: 600; }
 
 .section { display: grid; gap: 16px; }
 
@@ -242,50 +241,31 @@ figcaption { font-size: 13px; font-weight: 600; display: flex; flex-wrap: wrap; 
 .questions { display: grid; gap: 6px; max-width: 75ch; }
 .reply { font-size: 14px; color: var(--ink-muted); }
 
-/* Shared label-and-value rows. */
-.slice__facts, .log__facts, .brief { display: grid; gap: 6px; font-size: 13px; }
-.slice__facts > div, .log__facts > div, .brief > div { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 0 12px; }
-.slice__facts dt, .log__facts dt, .brief dt { color: var(--ink-muted); }
+/* Panels, scrolling wrappers, and tables shared by the sections. */
+.panel { display: grid; gap: 8px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; }
+.scroll { overflow-x: auto; }
+.grid-table { border-collapse: collapse; width: 100%; font-size: 13px; background: var(--surface); border: 1px solid var(--rule); }
+.grid-table th, .grid-table td { padding: 8px 12px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+.grid-table thead th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-muted); background: var(--paper); }
+.grid-table tbody th { font-weight: 600; min-width: 170px; }
+.grid-table small { display: block; font-weight: 400; font-size: 12px; color: var(--ink-muted); }
+.grid-table ul { display: grid; gap: 3px; }
+.grid-table kbd { white-space: nowrap; }
 .status { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--rule); white-space: nowrap; }
-.status--in-progress, .status--in-review { border-color: var(--accent); color: var(--accent); }
-
-/* Plan: a ladder of slices, each drawn against the review budget. */
-.plan { display: grid; gap: 10px; padding: 0; margin: 0; list-style: none; }
-.slice { display: grid; gap: 10px; padding: 16px 20px; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; }
-.slice--merged { opacity: 0.7; }
-.slice__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
-.slice__head h3 { font-size: 16px; margin-right: auto; }
-.size { display: grid; grid-template-columns: minmax(120px, 360px) auto 1fr; align-items: center; gap: 10px; font-size: 13px; }
-.size__track { position: relative; height: 10px; border-radius: 5px; background: var(--paper); border: 1px solid var(--rule); }
-.size__fill { height: 100%; border-radius: 5px; background: var(--undo-trivial); }
-.size__track i { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink-muted); }
-.size__lines { font-variant-numeric: tabular-nums; font-weight: 600; }
-.size--yellow-flag .size__fill { background: var(--undo-costly); }
-.size--yellow-flag .size__note { color: var(--undo-costly); font-weight: 600; }
-.size--red-flag .size__fill { background: var(--undo-irreversible); }
-.size--red-flag .size__note { color: var(--undo-irreversible); font-weight: 600; }
-.checkpoint { padding: 10px 16px; border: 1.5px dashed var(--undo-costly); border-radius: 10px; font-size: 14px; }
-.checkpoint ul { padding-top: 4px; display: grid; gap: 2px; }
-
-/* Understanding: the problem in full, then context in three columns. */
-.brief { padding: 16px 20px; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; font-size: 14px; }
-.context { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-.context__column { display: grid; gap: 8px; align-content: start; padding: 16px; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; }
-.context__column h3 { font-size: 15px; }
-.context__column > .quiet { font-size: 12px; }
-.context__column ul { display: grid; gap: 12px; }
-.context__item { display: grid; gap: 2px; justify-items: start; font-size: 14px; }
-.context__item--invalidated .context__statement { text-decoration: line-through; text-decoration-color: var(--undo-irreversible); }
-.context__source { font-size: 12px; color: var(--ink-muted); }
-
-/* Decision log: dashed means tentative, solid means firm. */
-.log { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
-.log__entry { display: grid; gap: 8px; align-content: start; padding: 16px; background: var(--surface); border: 2px dashed var(--rule); border-radius: 10px; font-size: 14px; }
-.log__entry--firm { border: 2px solid var(--ink-muted); }
-.log__entry--history { opacity: 0.65; border-style: dotted; }
-.log__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
-.log__head h3 { font-size: 16px; }
-.log__facts > div { grid-template-columns: 100px minmax(0, 1fr); }
+.kind--constraint { color: var(--poor); font-weight: 700; }
+.kind--assumption { color: var(--mixed); font-weight: 700; }
+.context-row--invalidated s { text-decoration-color: var(--poor); }
+.lines { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+.lines--yellow-flag, .lines--yellow-flag small { color: var(--mixed); }
+.lines--red-flag, .lines--red-flag small { color: var(--poor); }
+.slice-row--merged { opacity: 0.6; }
+.checkpoint { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 8px 14px; border: 1.5px dashed var(--undo-costly); border-radius: 8px; font-size: 13px; }
+.log__row--decided-by-agent th, .log__row--decided-with-user th { border-left: 3px dashed var(--ink-muted); }
+.log__row--firm th { border-left: 3px solid var(--ink); }
+.log__row--history { opacity: 0.6; }
+.legend__edge { width: 0; height: 14px; margin-left: 10px; border-left: 3px dashed var(--ink-muted); }
+.legend__edge--firm { border-left: 3px solid var(--ink); }
+.legend__edge:first-child { margin-left: 0; }
 
 /* Diagrams: grey is unchanged, blue with moving dashes is new, dashed grey is removed, red is pain. */
 .diagram { display: block; max-width: 100%; height: auto; }
@@ -319,12 +299,45 @@ figcaption { font-size: 13px; font-weight: 600; display: flex; flex-wrap: wrap; 
   .diagram .link path, .diagram .pain-mark circle { animation: none; }
 }
 
+/* Plan flowchart and problem tree. */
+.plan-link { fill: none; stroke: var(--ink-muted); stroke-width: 1.5; }
+.plan-link--waits { stroke: var(--accent); stroke-dasharray: 5 4; }
+.diagram .plan-slice text, .diagram .problem-box text { text-anchor: start; }
+.plan-slice .shape, .problem-box .shape { fill: var(--surface); stroke: var(--ink-muted); stroke-width: 1.5; }
+.plan-slice--merged .shape { fill: var(--paper); }
+.plan-slice--merged { opacity: 0.7; }
+.plan-slice--in-progress .shape, .plan-slice--in-review .shape { stroke: var(--accent); stroke-width: 2.5; }
+.plan-slice.is-waiting .shape { stroke-dasharray: 6 4; }
+.diagram .plan-slice__id, .diagram .problem-box__id { font: 700 12px var(--font-mono); fill: var(--accent); }
+.diagram .plan-slice__status, .diagram .problem-box__status { font-size: 10px; fill: var(--ink-muted); }
+.diagram .plan-slice__title { font-size: 11.5px; }
+.diagram .problem-box__title { font-size: 12px; font-weight: 600; }
+.plan-slice__risk { fill: none; stroke: var(--ink-muted); stroke-width: 1.2; }
+.plan-slice__risk.is-filled { fill: var(--ink-muted); }
+.plan-slice__track { fill: var(--paper); stroke: var(--rule); }
+.plan-slice__fill { fill: var(--good); }
+.load--yellow-flag .plan-slice__fill { fill: var(--mixed); }
+.load--red-flag .plan-slice__fill { fill: var(--poor); }
+.plan-slice__flag { stroke: var(--ink-muted); stroke-width: 1.5; }
+.plan-slice__lock circle { fill: var(--ink); }
+.plan-slice__lock rect { fill: var(--surface); }
+.plan-slice__lock path { fill: none; stroke: var(--surface); stroke-width: 1.4; }
+.plan-gate polygon { fill: var(--accent-wash); stroke: var(--accent); stroke-width: 2; }
+.diagram .plan-gate text { font: 700 11px var(--font-mono); fill: var(--accent); }
+.diagram .plan-gate .plan-gate__mark { font: 9px var(--font-body); }
+.problem-box--draft .shape { stroke-dasharray: 6 4; }
+.problem-box--resolved { opacity: 0.6; }
+.problem-box:first-of-type .shape { stroke: var(--ink); stroke-width: 2.5; }
+.problem-box__waiting rect { fill: var(--accent); }
+.diagram .problem-box__waiting text { font-size: 10px; font-weight: 700; fill: var(--surface); text-anchor: middle; }
+.legend__bar { width: 26px; height: 6px; border-radius: 3px; background: var(--good); }
+.legend__dots { width: 22px; height: 7px; margin-left: 10px; background: radial-gradient(circle, var(--ink-muted) 3px, transparent 3.5px) 0 0 / 8px 7px; }
+.legend__gate { width: 10px; height: 10px; margin: 0 2px 0 12px; transform: rotate(45deg); border: 2px solid var(--accent); background: var(--accent-wash); }
+.legend__lock { width: 12px; height: 12px; margin-left: 10px; border-radius: 50%; background: var(--ink); }
+
 @media (max-width: 720px) {
   .map { grid-template-columns: 1fr; }
   .map__rule--user, .map__rule--agent { grid-column: 1; }
   .map__rule--user { grid-row: 3; }
-  .slice__facts > div, .brief > div { grid-template-columns: 1fr; }
-  .size { grid-template-columns: 1fr auto; }
-  .size__note { grid-column: 1 / -1; }
 }
 `;
