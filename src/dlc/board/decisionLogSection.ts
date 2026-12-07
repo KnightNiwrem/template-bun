@@ -20,7 +20,8 @@ export function renderDecisionLogSection(board: Board): SafeHtml | false {
       <h2>Decided so far</h2>
       <h3 class="headline">
         ${cards.length} ${cards.length === 1 ? 'decision is' : 'decisions are'} in force.
-        ${byAgentCount > 0 && `The agent took ${byAgentCount} that are cheap to undo; overrule any of them.`}
+        ${byAgentCount === 1 && 'The agent took 1 that is cheap to undo; overrule it if you disagree.'}
+        ${byAgentCount > 1 && `The agent took ${byAgentCount} that are cheap to undo; overrule any of them.`}
         ${firmCount > 0 && `${firmCount} ${firmCount === 1 ? 'is' : 'are'} firm and only you can lift ${firmCount === 1 ? 'it' : 'them'}.`}
       </h3>
       <ul class="taken">

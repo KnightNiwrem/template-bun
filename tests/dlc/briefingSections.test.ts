@@ -135,7 +135,7 @@ test('decisions taken are one line each, with the reasons folded away', async ()
 
   expect(text).toStartWith(
     'Decided so far 2 decisions are in force. ' +
-      'The agent took 1 that are cheap to undo; overrule any of them. ' +
+      'The agent took 1 that is cheap to undo; overrule it if you disagree. ' +
       '1 is firm and only you can lift it. ' +
       'CSV writer Small in-house writer Trivial to undo the agent ' +
       'Exports are scoped to one customer One customer per export Cheap to undo you, firm',
