@@ -1,0 +1,13 @@
+id: S-006
+title: Board model
+status: in-review
+problem: P-001
+outcome: One problem's records are arranged into decision lanes, open questions, context, and an ordered plan.
+dependsOn: [S-005]
+reliesOn: [D-002]
+estimatedLines: 335
+risk: medium
+reviewFocus:
+  - "src/dlc/board/boardModel.ts compareAttention: the order in which decisions claim your attention."
+proof:
+  - bun test tests/dlc/boardModel.test.ts

@@ -1,0 +1,13 @@
+id: S-014
+title: This work's design decisions
+status: in-review
+problem: P-001
+outcome: The choices built into the lifecycle are recorded as tentative, and two are left open for the user.
+dependsOn: [S-013]
+estimatedLines: 398
+risk: medium
+reviewFocus:
+  - "dlc/decisions D-003: the split of authority between you and the agent."
+  - "dlc/decisions D-008 and D-009: the two that wait for your answer."
+proof:
+  - bun run dlc check reports no findings

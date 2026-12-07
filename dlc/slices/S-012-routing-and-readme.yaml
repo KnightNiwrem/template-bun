@@ -1,0 +1,12 @@
+id: S-012
+title: Agent routing and user documentation
+status: in-review
+problem: P-001
+outcome: AGENTS.md routes agents to the skill, the README tells a person what to expect, and CI validates records.
+dependsOn: [S-011]
+estimatedLines: 77
+risk: low
+reviewFocus:
+  - "AGENTS.md: three new instructions that every session will load."
+proof:
+  - bun run fmt:check, lint, check, test, and dlc check all pass

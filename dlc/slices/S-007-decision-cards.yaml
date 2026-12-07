@@ -1,0 +1,13 @@
+id: S-007
+title: Decision cards
+status: in-review
+problem: P-001
+outcome: A decision renders as a card with options side by side, meters, the recommendation, and the reply that answers it.
+dependsOn: [S-006]
+reliesOn: [D-002]
+estimatedLines: 323
+risk: low
+reviewFocus:
+  - "src/dlc/board/safeHtml.ts: all record text is escaped before it reaches the page."
+proof:
+  - bun test tests/dlc/decisionCards.test.ts tests/dlc/safeHtml.test.ts

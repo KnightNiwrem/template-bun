@@ -1,0 +1,15 @@
+id: S-001
+title: Record types and loader
+status: in-review
+problem: P-001
+outcome: Problems, context, decisions, and slices load from YAML files, and invalid fields are reported per field.
+reliesOn: [D-001, D-007]
+estimatedLines: 384
+risk: medium
+reviewFocus:
+  - "src/dlc/records.ts: are these the right fields? Every later slice builds on them."
+  - "src/dlc/recordStore.ts: a file that fails validation is reported and left out; is that the right failure mode?"
+skimSafe:
+  - bun.lock, which is generated
+proof:
+  - bun test tests/dlc/recordStore.test.ts

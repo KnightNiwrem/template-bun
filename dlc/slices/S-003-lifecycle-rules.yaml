@@ -1,0 +1,15 @@
+id: S-003
+title: Rules for decisions and slices
+status: in-review
+problem: P-001
+outcome: The check enforces who may decide what, flags decisions whose ground has moved, and flags oversized or blocked slices.
+dependsOn: [S-002]
+reliesOn: [D-003, D-004]
+estimatedLines: 462
+risk: high
+reviewFocus:
+  - "src/dlc/lifecycleRules.ts checkAgentAuthority: is cheap-or-trivial the right limit on what the agent may decide?"
+  - "src/dlc/decisionStanding.ts reversalCostAtStake: the cost at stake is that of the recommended option, not the worst one."
+  - "src/dlc/decisionStanding.ts reconfirmationReasons: are these the right triggers for asking you again?"
+proof:
+  - bun test tests/dlc/lifecycleRules.test.ts
