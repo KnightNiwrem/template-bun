@@ -54,33 +54,46 @@ Keeping a door open is usually worth a little extra code.
 ## Show it; do not describe it
 
 The user decides from what they can see. A decision that reaches them as paragraphs has not been
-prepared. Give every option something to look at, and pick the form by what needs to be understood:
+prepared, and a picture that makes no point is no better than a paragraph. Every visual exists to
+get one thing across; choose the form by what that thing is:
 
-| What the user needs to see                  | Put in the record                                              | Drawn as                                                  |
-| :------------------------------------------ | :------------------------------------------------------------- | :-------------------------------------------------------- |
-| How things work now and where it hurts      | `picture` on the problem, with `pain: true` on nodes and links | A boxes-and-arrows diagram, painful parts in red          |
-| How things would work under each option     | `today` on the decision and a `picture` on each option         | Stacked diagrams; what is new moves, what goes away fades |
-| What an option concretely produces          | `sample` on each option: a few columns and rows                | Small tables side by side                                 |
-| How the options compare                     | `criteria` and `ratings`                                       | A table with a full, half, or empty ball per cell         |
-| Where the risks sit                         | `risks` with likelihood and impact                             | A likelihood-by-impact grid with a marker per risk        |
-| When the choice stops being cheap to change | `hardensWhen` and `hardensAtSlice`                             | A timeline with a gate                                    |
-| What the decision holds up                  | `reliesOn` on the slices                                       | A diamond in the plan flowchart                           |
+| What the user needs to understand           | Put in the record                                      | Drawn as                                                              |
+| :------------------------------------------ | :----------------------------------------------------- | :-------------------------------------------------------------------- |
+| How things go today and where it hurts      | `picture` on the problem: a story                      | A strip of who does what, the painful step in red with its reason     |
+| How big the problem is                      | `measures` on the problem                              | A large number, and one mark per unit when it is part of a whole      |
+| How things would go under each option       | `today` on the decision and a `picture` on each option | Each option's story under today's, new steps marked, pain gone listed |
+| What an option concretely produces          | `sample` on each option: a few columns and rows        | Small tables side by side                                             |
+| How the options compare                     | `criteria` and `ratings`                               | A table with a full, half, or empty ball per cell                     |
+| Where the risks sit                         | `risks` with likelihood and impact                     | A likelihood-by-impact grid with a marker per risk                    |
+| When the choice stops being cheap to change | `hardensWhen` and `hardensAtSlice`                     | A timeline with a gate                                                |
+| What the decision holds up                  | `reliesOn` on the slices                               | A diamond in the roadmap                                              |
 
-Writing pictures:
+Writing a story:
 
-- Use a picture when the options change structure or flow: which parts exist and what passes
-  between them. Use a sample when they change what someone receives: a file, a screen, a message.
-- Give a node the same `id` in `today` and in every option's picture. The board lines them up and
-  works out by itself what each option adds and removes; draw each option as it would end up.
-- Keep a picture to what the decision is about: three to eight nodes. Label nodes with nouns and
-  links with short verbs. `kind` tells a person or team (`actor`) from a component (`step`), a
-  place data rests (`store`), and something outside your control (`external`).
-- Labels inside drawings and cells have hard length limits, and sentences have budgets that
-  `bun run dlc check` reports. When text runs over, move the idea into a picture, a criterion, or
-  a sample; do not abbreviate it into something cryptic.
+1. **Write `says` first.** It is the one thing the reader should take away, as a short sentence:
+   "Totals are retyped by hand every month". If you cannot state the point, you do not have a
+   picture yet. For an option, state the trade: "One click replaces retyping, but the largest
+   customer times out".
+2. **Then tell it in two to six steps**, each saying `who` acts and what it `does`, starting with a
+   verb. Include only the steps the point needs. `kind` tells a person or team from one of your own
+   systems from something outside your control.
+3. **Write `hurts` on the step where the problem is felt**: the reason in a few words, with the
+   number when there is one. This is what the eye goes to.
+4. **For an option, tell the same story as it would then go.** Keep the `id` of every step that
+   stays, so the board can mark what is new and list which pain is gone. Put the option's own
+   drawbacks on its steps as `hurts`; the trade-off is then visible in the story itself.
 
-`bun run dlc check` warns when a decision put to the user has fewer than two criteria or an option
-with neither a picture nor a sample.
+Use a story when options change who does what. Use a sample when they change what someone
+receives: a file, a screen, a message. One or the other is usually enough.
+
+Then look at the board and apply one test: could someone who has not read the records say what
+each picture shows within a few seconds? If not, the point is unclear or the steps are doing too
+much. Fix the record; do not add explanation beside the picture.
+
+Labels inside cards and cells have hard length limits, and sentences have budgets that
+`bun run dlc check` reports. When text runs over, the idea usually belongs in a step, a criterion,
+or a sample; do not abbreviate it into something cryptic. The check also warns when a decision put
+to the user has fewer than two criteria or an option with neither a picture nor a sample.
 
 ## Present it
 

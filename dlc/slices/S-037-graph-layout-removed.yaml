@@ -1,0 +1,15 @@
+id: S-037
+title: Graph layout code and dependency removed
+status: in-review
+problem: P-003
+outcome: The plan flowchart, the problem tree, the layout module, and the dagre dependency are gone.
+dependsOn: [S-036, S-035]
+estimatedLines: 552
+risk: low
+reviewFocus:
+  - "Over the yellow flag, but deletion only; nothing to study."
+skimSafe:
+  - The whole change
+  - bun.lock, which is generated
+proof:
+  - bun run check and bun test pass without the removed files

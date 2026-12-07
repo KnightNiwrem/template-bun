@@ -1,6 +1,6 @@
 id: S-032
 title: Board opens with the situation
-status: in-review
+status: dropped
 problem: P-003
 outcome: The board opens with the picture of how things work today, and each picture drops its empty rows.
 dependsOn: [S-024, S-025]

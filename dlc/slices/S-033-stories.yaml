@@ -1,0 +1,15 @@
+id: S-033
+title: Stories that state their point
+status: in-review
+problem: P-003
+outcome: A story record states its point and renders as a strip of who does what, with pain written on the step.
+dependsOn: [S-018]
+reliesOn: [D-012]
+estimatedLines: 232
+risk: medium
+reviewFocus:
+  - "src/dlc/records.ts storySchema: says, who, does, hurts. Is this what an agent should write?"
+  - "src/dlc/board/storyStrip.ts: what counts as new and what is listed as gone."
+proof:
+  - bun test tests/dlc/storyStrip.test.ts
+  - A hand-made prototype was judged on screen before building

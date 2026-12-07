@@ -1,6 +1,6 @@
 id: S-023
 title: Plan as a flowchart with a review table
-status: in-review
+status: dropped
 problem: P-003
 outcome: The plan is drawn as a flowchart of slices with decision gates and locks, above a table for reviewers.
 dependsOn: [S-019, S-008]

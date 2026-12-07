@@ -44,9 +44,12 @@ wrong guess would be costly.
 ## 4. Draft the problem
 
 - `statement`: who has which difficulty in which situation. No solution in it.
-- `picture`: how things work today, as a few nodes and links, with `pain: true` where the problem
-  is felt. This is the fastest way for the user to spot a misunderstanding; see the guidance on
-  writing pictures in [decisions.md](decisions.md).
+- `picture`: the story of how things go today, in a few steps of who does what, with `hurts` on
+  the step where the problem is felt. Its `says` states the problem as the user would recognise
+  it. This is the fastest way for the user to spot a misunderstanding; see "Writing a story" in
+  [decisions.md](decisions.md).
+- `measures`: up to three counted facts that show how big the problem is, such as 14 of 40 recent
+  support tickets. Count what you can; a number the user can check is worth more than an adjective.
 - `evidence`: what shows the problem is real. If this is empty, say so; it is a finding.
 - `desiredOutcome`: a state of the world, not a feature.
 - `successSignals`: what someone could observe once it is solved. "The feature exists" is not one.

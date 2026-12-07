@@ -1,6 +1,6 @@
 id: S-019
 title: Diagram layout and drawing
-status: in-review
+status: dropped
 problem: P-003
 outcome: A diagram in a record is laid out and drawn as SVG, and related pictures share one frame.
 dependsOn: [S-018]

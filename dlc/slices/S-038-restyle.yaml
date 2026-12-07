@@ -1,0 +1,15 @@
+id: S-038
+title: Board restyled as one visual system
+status: in-review
+problem: P-003
+outcome: One stylesheet with readable sizes, filled shapes, and colour reserved for meaning.
+dependsOn: [S-037]
+estimatedLines: 583
+risk: low
+reviewFocus:
+  - "Open the board in light and dark themes: is anything hard to read?"
+  - "Over the yellow flag because the stylesheet was rewritten whole."
+skimSafe:
+  - src/dlc/board/boardStyles.ts line by line
+proof:
+  - Screenshots of both boards

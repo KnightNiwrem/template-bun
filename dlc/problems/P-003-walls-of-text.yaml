@@ -8,6 +8,7 @@ affected:
   - The person who directs the agent
 evidence:
   - The user found the first decision board too text-heavy (C-010)
+  - The user found the diagrams that followed hard to read and unappealing (C-015)
 desiredOutcome: The user understands the situation and the options from pictures, tables, and charts.
 successSignals:
   - The user can answer a round of decisions reading little beyond labels and one line of recommendation

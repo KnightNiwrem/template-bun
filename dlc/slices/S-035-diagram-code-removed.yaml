@@ -1,0 +1,14 @@
+id: S-035
+title: Boxes-and-arrows diagram code removed
+status: in-review
+problem: P-003
+outcome: The diagram record shape, its renderer, and its tests are gone.
+dependsOn: [S-034]
+estimatedLines: 345
+risk: low
+reviewFocus:
+  - "Nothing to study; this is deletion."
+skimSafe:
+  - The whole change
+proof:
+  - bun run check and bun test pass without the removed files

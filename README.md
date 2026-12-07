@@ -50,16 +50,20 @@ verifies the result.
 
 `bun run dlc board` writes `dlc/board.html`, a single page that needs no server or network:
 
-- **Problem tree**: a problem and the problems that are parts of it, with what waits in each.
+- **The situation**: the story of how things go today, told in a few steps of who does what, with
+  the painful step in red and its reason written on it; counted facts showing how big the problem
+  is; and the parts of the problem, each with what waits in it and how far it has got.
 - **Needs you**: every live decision placed by how hard it is to undo, then each waiting decision
-  shown rather than described: a picture of how things would work under each option or a sample of
+  shown rather than described: the story of how things would go under each option or a sample of
   what it produces, a table comparing the options on the same criteria, a grid of where the risks
   sit, and a timeline of when the choice hardens.
-- **Plan**: a flowchart of the slices in merge order, each sized against the review budget, with a
-  diamond where a slice waits for your answer and a lock where a decision gets harder to change.
-- **What this rests on**: a picture of how things work today and where it hurts, then the
-  problems and the facts, assumptions, and constraints as tables.
+- **Plan**: a roadmap with a lane per problem and a card per slice in merge order, each sized
+  against the review budget, with a diamond where a slice waits for your answer.
+- **What this rests on**: the problems and the facts, assumptions, and constraints as tables.
 - **Decisions so far**: a table of what was chosen, by whom, and what would reopen it.
+
+Every picture states the point it makes, so you can check at a glance whether the agent has
+understood the situation the way you do.
 
 Answer a decision by replying with its ID and an option, for example `D-001 a`.
 
@@ -88,7 +92,7 @@ Added and deleted lines both count, tests included. Files marked `linguist-gener
 ### Records
 
 Lifecycle records are YAML files under `dlc/`: `problems/`, `context/`, `decisions/`, and
-`slices/`. Besides text they hold what the board draws: diagrams as nodes and links, sample tables,
-and criteria with a rating per option. Their fields are defined in `src/dlc/records.ts`, and a complete worked example is in
+`slices/`. Besides text they hold what the board draws: stories as steps of who does what, counted
+measures, sample tables, and criteria with a rating per option. Their fields are defined in `src/dlc/records.ts`, and a complete worked example is in
 `.agents/skills/development-lifecycle/example`. The agent's instructions for each phase are in the
 [development-lifecycle skill](.agents/skills/development-lifecycle/SKILL.md).

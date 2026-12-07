@@ -1,0 +1,47 @@
+id: D-012
+title: What form a picture takes
+question: What kind of picture explains a situation well enough to share an understanding of it?
+status: tentative
+problem: P-003
+appliesTo: Pictures of how things work, on problems and on options. Tables and samples are unaffected.
+criteria:
+  - { id: readable, label: Understood within a few seconds }
+  - { id: pointed, label: Says what the reader should take away }
+  - { id: general, label: Can draw any structure }
+options:
+  - key: a
+    name: Stories with a stated point
+    summary: A headline states the point; a strip of who does what shows it, with the pain written on the step.
+    ratings:
+      - { criterion: readable, rating: strong, note: Read left to right like a sentence }
+      - { criterion: pointed, rating: strong, note: The headline is required }
+      - { criterion: general, rating: fair, note: Sequences only }
+    effort: medium
+    reversal:
+      cost: cheap
+      how: Pictures are a few lines per record; redraw them in another form.
+  - key: b
+    name: Boxes and arrows laid out automatically
+    summary: Nodes and links placed by a graph layout, differences shown by colour and dashes.
+    ratings:
+      - { criterion: readable, rating: weak, note: The user found them hard to read }
+      - { criterion: pointed, rating: weak, note: Nothing states the point }
+      - { criterion: general, rating: strong }
+    risks:
+      - risk: Diagrams are drawn because they can be, not because they explain
+        likelihood: high
+        impact: medium
+    effort: medium
+    reversal:
+      cost: cheap
+      how: Same as the stories.
+recommended: a
+rationale: A picture earns its place by making one point quickly; position should mean order, not layout luck.
+confidence: medium
+chosen: a
+decidedBy: agent
+decidedOn: 2026-12-07
+restsOn: [C-015]
+revisitWhen:
+  - A situation cannot be told as a sequence, such as where things live or how states change
+  - The user still finds the pictures hard to read

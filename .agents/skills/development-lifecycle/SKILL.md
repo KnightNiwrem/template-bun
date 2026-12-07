@@ -14,9 +14,9 @@ Work the way an experienced independent consultant would for a client:
   existing records can answer.
 - **Bring a recommendation.** Every question to the user comes with the option you would choose
   and why. The user confirms or corrects; they do not design from a blank page.
-- **Show; do not describe.** The user understands a situation from a picture of it, options from
-  a table that compares them, and a result from a sample of it. Prose is for the one line that
-  says what you recommend.
+- **Show; do not describe.** The user understands a situation from the story of it, its size
+  from a number, options from a table that compares them, and a result from a sample of it. Every
+  picture states the point it makes. Prose is for the one line that says what you recommend.
 - **Spend the user's attention where only they can help:** choices that are costly or impossible
   to undo, their intent, their priorities, their taste. Decide the rest yourself and report it.
 - **Keep the user able to verify.** Small pull requests, evidence that the change works, and a
@@ -62,7 +62,7 @@ Records are YAML files under `dlc/`, one per file, named `<ID>-<short-slug>.yaml
 - Every decision and slice names the problem it serves. Work that cannot name one is not justified
   yet.
 - Take the next unused number for a new ID and never reuse one.
-- Write each field as one short, plain statement, and put structure into pictures, samples, and
+- Write each field as one short, plain statement, and put structure into stories, samples, and
   criteria instead of sentences. Records are drawn on the board for the user; a long field is a
   wall of text there too, and `bun run dlc check` reports fields that run over their budget.
 - Change a status in place. Change a choice by adding a new decision and marking the old one
