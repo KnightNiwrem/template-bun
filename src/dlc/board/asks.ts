@@ -39,9 +39,17 @@ export function cardsInForce(board: Board): DecisionCard[] {
   );
 }
 
-/** The titles of the slices that cannot start until `card` is answered. */
+/**
+ * The titles of the unmerged slices that wait on `card`: those that rely on the decision, and
+ * those that depend on a slice held up by it.
+ */
 export function workHeldUpBy(board: Board, card: DecisionCard): string[] {
   return board.plan
-    .filter((step) => card.waitingSliceIds.includes(step.slice.id))
+    .filter(
+      (step) =>
+        step.slice.status !== 'merged' &&
+        (step.blockedByDecisionIds.includes(card.decision.id) ||
+          card.waitingSliceIds.includes(step.slice.id)),
+    )
     .map((step) => step.slice.title);
 }

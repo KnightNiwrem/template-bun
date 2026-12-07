@@ -30,7 +30,9 @@ test('a decision leads with the recommendation, then shows why, then says how to
   expect(positionOf('class="showcase"')).toBeLessThan(positionOf('class="matrix"'));
   expect(positionOf('class="matrix"')).toBeLessThan(positionOf('class="risks"'));
   expect(positionOf('class="risks"')).toBeLessThan(positionOf('class="hardening"'));
-  expect(text).toContain('Until you answer, this cannot start: Enable export for customers');
+  expect(text).toContain(
+    'Until you answer, this cannot start: Enable export for customers; Per-line-item export file',
+  );
   expect(markup).not.toContain('<details');
   expect(text).toContain(
     'Rests on this assumption: The accounting tools our customers use can import CSV files.',

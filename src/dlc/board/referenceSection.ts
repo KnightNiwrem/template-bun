@@ -20,7 +20,10 @@ export function renderReferenceSection(board: Board): SafeHtml {
     <section class="section" id="reference">
       <h2>Reference</h2>
       <details class="fold">
-        <summary>The ${problems.length === 1 ? 'problem' : `${problems.length} problem statements`} in full</summary>
+        <summary>
+          ${problems.length === 1 ? 'The problem' : `The problem and its ${problems.length - 1} parts`}
+          in full
+        </summary>
         <div class="scroll">
           <table class="grid-table">
             <thead>

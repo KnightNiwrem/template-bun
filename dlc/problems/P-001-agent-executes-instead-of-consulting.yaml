@@ -8,14 +8,14 @@ affected:
   - The person who directs the agent, decides, and reviews
 evidence:
   - You described agents doing everything at once, which pushes people to rely on automated review alone
-  - The first delivery of this very work was 4,879 lines on one branch, against your 1,000-line red flag
+  - This work's own first delivery was 4,879 lines on one branch, against your 1,000-line red flag
   - Anthropic's lifecycle write-ups keep humans accountable, but set no size limit and do not rate decisions
 desiredOutcome: >-
   The agent works like an independent consultant: it refines the problem with the user, owns it,
   recommends, and delivers work the user can verify.
 successSignals:
   - Each of its six parts is resolved
-  - On one real change in another repository, every pull request stays under 500 authored lines
+  - On one real change in another repository, no pull request passes 1,000 lines and most stay under 500
   - On that change, the user answers each round of asks from the briefing alone
 nonGoals:
   - Replacing automated review or CI; this adds a human layer beside them
@@ -45,13 +45,14 @@ proposal:
     - { id: slice, who: Agent, does: Builds in small pull requests }
     - { id: verify, who: You, kind: person, does: Review each one with a guide to where to look }
 mechanism:
-  says: The skill is instructions the agent follows, plus three tools that check its work
+  says: A skill is a folder of instructions an agent follows; this one adds three small tools
   steps:
-    - { id: records, who: Agent, does: Writes the problem and choices as records }
-    - { id: check, who: Check tool, does: Rejects records that break the rules }
-    - { id: board, who: Board tool, does: Draws this briefing from the records }
+    - { id: records, who: Agent, does: Writes the problem and choices as small files }
+    - { id: check, who: Check tool, does: Rejects files that break the rules }
+    - { id: board, who: Board tool, does: Draws a briefing like this one from them }
     - { id: answer, who: You, kind: person, does: Answer from the briefing }
-    - { id: budget, who: Budget tool, does: Measures each change against 500 lines }
+    - { id: build, who: Agent, does: Builds one small pull request at a time }
+    - { id: budget, who: Budget tool, does: Flags any change over 500 lines }
 raisedBy: user
 raisedOn: 2026-12-07
 revisitWhen:

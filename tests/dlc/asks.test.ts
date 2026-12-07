@@ -44,6 +44,7 @@ describe('asks', () => {
 
     expect(first?.kind === 'decide' && workHeldUpBy(board, first.card)).toEqual([
       'Enable export for customers',
+      'Per-line-item export file',
     ]);
     expect(cardsInForce(board).map((card) => card.decision.id)).toEqual(['D-003', 'D-005']);
   });
@@ -91,7 +92,7 @@ describe('standing', () => {
 
     expect(listNextSteps(buildBoard(records, buildProblem(), EXAMPLE_TODAY))).toEqual([
       'The agent opens the 1 pull request that is already written, in the order below.',
-      'The agent builds the remaining 2 pull requests.',
+      'The agent builds the 2 pull requests that wait on nothing.',
     ]);
   });
 });

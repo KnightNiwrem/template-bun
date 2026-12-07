@@ -84,11 +84,12 @@ export function listNextSteps(board: Board): string[] {
     board.plan.filter((step) => step.slice.status === state && !isWaiting(step)).length;
   const inReviewCount = countSlicesIn(board, 'in-review');
   const toBuildCount = ready('planned') + ready('in-progress');
+  const startable = waiting.filter((step) => step.slice.status === 'planned');
 
   return [
     askCount > 0 ? `You answer the ${plural(askCount, 'ask')} above.` : '',
-    waiting.length > 0
-      ? `With your answers, the agent starts what was waiting: ${waiting.map((step) => step.slice.title).join('; ')}.`
+    startable.length > 0
+      ? `With your answers, the agent starts what was waiting: ${startable.map((step) => step.slice.title).join('; ')}.`
       : '',
     ready('built') > 0
       ? `The agent opens the ${plural(ready('built'), 'pull request')} that ${ready('built') === 1 ? 'is' : 'are'} already written, in the order below.`
@@ -97,7 +98,7 @@ export function listNextSteps(board: Board): string[] {
       ? `You review the ${plural(inReviewCount, 'pull request')} that ${inReviewCount === 1 ? 'is' : 'are'} open.`
       : '',
     toBuildCount > 0
-      ? `The agent builds the remaining ${plural(toBuildCount, 'pull request')}.`
+      ? `The agent builds the ${plural(toBuildCount, 'pull request')} that ${toBuildCount === 1 ? 'waits' : 'wait'} on nothing.`
       : '',
   ].filter((step) => step !== '');
 }

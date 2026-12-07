@@ -132,7 +132,7 @@ describe('buildBoard on the worked example', () => {
       ['S-001', 'within-budget', [], []],
       ['S-002', 'within-budget', [], []],
       ['S-003', 'within-budget', ['D-001', 'D-002'], ['D-001', 'D-002']],
-      ['S-004', 'yellow-flag', ['D-002'], []],
+      ['S-004', 'yellow-flag', ['D-001', 'D-002'], []],
     ]);
   });
 });

@@ -1,0 +1,64 @@
+id: D-014
+title: Trial first, or review first
+question: Nineteen pull requests are written, and the skill has never been used on a real change. Which comes first?
+status: open
+problem: P-001
+appliesTo: The order of the next steps on this work. It changes no code.
+criteria:
+  - { id: lasting, label: You review code that will stay }
+  - { id: soon, label: You see pull requests soon }
+  - { id: proven, label: The skill is proven before it is used }
+options:
+  - key: a
+    name: Trial first
+    summary: Use the skill on one real change elsewhere, fix what that shows, then open the pull requests.
+    ratings:
+      - { criterion: lasting, rating: strong }
+      - { criterion: soon, rating: weak, note: After the trial }
+      - { criterion: proven, rating: strong }
+    picture:
+      says: The trial changes the code before you spend time reviewing it
+      steps:
+        - { id: package, who: Agent, does: Packages the tools to run elsewhere }
+        - { id: trial, who: Agent, does: Uses the skill on one real change }
+        - { id: fix, who: Agent, does: Fixes what the trial shows }
+        - { id: review, who: You, kind: person, does: Review the pull requests }
+    risks:
+      - risk: The trial reveals a flaw that reshapes much of the written code
+        likelihood: medium
+        impact: medium
+        mitigation: Better found now than after nineteen reviews
+    effort: medium
+    reversal:
+      cost: trivial
+      how: Open the pull requests at any point.
+  - key: b
+    name: Review first
+    summary: Open the nineteen pull requests now, and run the trial after they merge.
+    ratings:
+      - { criterion: lasting, rating: weak, note: Trial fixes land on reviewed code }
+      - { criterion: soon, rating: strong }
+      - { criterion: proven, rating: weak }
+    picture:
+      says: You review now, and the trial may change what you reviewed
+      steps:
+        - id: review
+          who: You
+          kind: person
+          does: Review the pull requests
+          hurts: About 19 hours on code no trial has tested
+        - { id: package, who: Agent, does: Packages the tools to run elsewhere }
+        - { id: trial, who: Agent, does: Uses the skill on one real change }
+        - id: fix
+          who: Agent
+          does: Fixes what the trial shows
+          hurts: More pull requests on top of reviewed code
+    effort: small
+    reversal:
+      cost: cheap
+      how: Pause the reviews and run the trial.
+recommended: a
+rationale: The one low-confidence assumption is that the skill works in practice; test that before spending your review time.
+confidence: medium
+mustAskBecause: It decides when your review time is spent, and on what.
+restsOn: [C-016]

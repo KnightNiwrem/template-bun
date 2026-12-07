@@ -38,8 +38,8 @@ function headlineFor(asks: readonly Ask[], decisionAsks: readonly DecisionCard[]
   const hardToUndo = decisionAsks.filter((card) => !isCheapToReverse(card.reversalCost)).length;
   if (hardToUndo === 0) {
     return decisionAsks.length === 1
-      ? `${count}. The one choice among them is cheap to undo.`
-      : `${count}. The ${decisionAsks.length} choices among them are cheap to undo.`;
+      ? `${count}. The decision among them is cheap to undo.`
+      : `${count}. The ${decisionAsks.length} decisions among them are cheap to undo.`;
   }
   return hardToUndo === 1
     ? `${count}. One choice is hard to undo; take that one slowly.`
@@ -105,10 +105,13 @@ function renderAskRow(board: Board, ask: Ask, number: number): SafeHtml {
 
 /** Says plainly when work has gone ahead of the confirmation it is asking for. */
 function describeUnconfirmedWork(board: Board): string {
-  const startedCount = board.plan.filter((step) => step.slice.status !== 'planned').length;
+  const started = board.plan.filter((step) => step.slice.status !== 'planned');
   const mergedCount = board.plan.filter((step) => step.slice.status === 'merged').length;
-  if (startedCount === 0) return 'Nothing is built until this is confirmed.';
+  if (started.length === 0) return 'Nothing is built until this is confirmed.';
+
+  const startedLines = started.reduce((total, step) => total + step.slice.estimatedLines, 0);
+  const ahead = `Work has run ahead of this confirmation: ${started.length} of ${board.plan.length} pull requests, about ${startedLines.toLocaleString('en-US')} lines, are under way or written on this reading of the problem.`;
   return mergedCount === 0
-    ? 'Work has started on this reading of the problem. Nothing has merged, so a correction only costs rework.'
-    : `Work has started on this reading of the problem, and ${mergedCount} pull requests have merged.`;
+    ? `${ahead} None has merged, so a correction costs rework on those and no rollback.`
+    : `${ahead} ${mergedCount} have merged, so a correction may mean reverting them.`;
 }

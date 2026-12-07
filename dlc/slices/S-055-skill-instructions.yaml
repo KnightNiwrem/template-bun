@@ -10,4 +10,4 @@ reviewFocus:
   - "references/decisions.md: who decides what, and how past decisions are treated."
   - "references/briefing.md: the bar a briefing is held to before it is shown."
 proof:
-  - Not yet exercised by an agent on a real change (C-016)
+  - Not yet exercised by an agent on a real change; the trial is planned as the last step

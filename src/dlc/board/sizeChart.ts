@@ -8,7 +8,14 @@ const STATES_IN_LEGEND = [
   { state: 'built', words: 'written, not yet opened' },
   { state: 'in-progress', words: 'being written' },
   { state: 'planned', words: 'planned' },
+  { state: 'waiting', words: 'waiting for your answer' },
 ] as const;
+
+/**
+ * How many lines an hour a reviewer can read before finding far fewer defects, from SmartBear's
+ * study of code review at Cisco. Used to turn a plan's size into the review time it asks for.
+ */
+const CAREFUL_REVIEW_LINES_PER_HOUR = 400;
 
 /** The plot runs a little past the red flag so that an oversized pull request overshoots it. */
 const PLOT_FULL_LINES = 1200;
@@ -26,7 +33,9 @@ export function renderSizeChart(board: Board): SafeHtml {
       <figcaption>
         Estimated size of each pull request, in merge order
         <span class="quiet">
-          about ${totalLines.toLocaleString('en-US')} authored lines in ${board.plan.length} pull requests
+          about ${totalLines.toLocaleString('en-US')} authored lines in ${board.plan.length} pull requests;
+          roughly ${Math.ceil(totalLines / CAREFUL_REVIEW_LINES_PER_HOUR)} hours of careful review at
+          ${CAREFUL_REVIEW_LINES_PER_HOUR} lines an hour
         </span>
       </figcaption>
       <div class="size-chart__plot">
@@ -39,7 +48,7 @@ export function renderSizeChart(board: Board): SafeHtml {
         <ol class="size-chart__bars">
           ${board.plan.map(
             (step, index) => html`
-              <li class="size-bar size-bar--${step.slice.status} load--${step.reviewLoad}"
+              <li class="size-bar size-bar--${step.blockedByDecisionIds.length > 0 ? 'waiting' : step.slice.status} load--${step.reviewLoad}"
                 title="${step.slice.title}: ${step.slice.estimatedLines} lines">
                 <span class="size-bar__lines">${step.slice.estimatedLines}</span>
                 <i style="height: ${share(step.slice.estimatedLines)}%"></i>
@@ -50,7 +59,10 @@ export function renderSizeChart(board: Board): SafeHtml {
       </div>
       <p class="legend">
         ${STATES_IN_LEGEND.filter(({ state }) =>
-          board.plan.some((step) => step.slice.status === state),
+          board.plan.some(
+            (step) =>
+              (step.blockedByDecisionIds.length > 0 ? 'waiting' : step.slice.status) === state,
+          ),
         ).map(
           ({ state, words }) =>
             html`<span><i class="legend__state size-bar--${state}"><i></i></i> ${words}</span>`,

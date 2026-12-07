@@ -7,7 +7,7 @@ statement: >-
 affected:
   - The person who reviews the agent's work
 evidence:
-  - Review quality falls sharply beyond a few hundred lines (C-007)
+  - In SmartBear's study of review at Cisco, reviewers found far fewer defects beyond 200 to 400 lines
 desiredOutcome: Work arrives in pull requests a person can review, each saying where to look.
 successSignals:
   - No pull request passes 1000 authored lines without a person acknowledging it

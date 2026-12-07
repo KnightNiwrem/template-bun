@@ -81,7 +81,21 @@ function renderParts(board: Board): SafeHtml {
       <ol class="parts">
         ${board.subProblems.map((part) => renderPart(board, part))}
       </ol>
+      ${renderWorkOnTheWhole(board)}
     </div>`;
+}
+
+/** Accounts for the pull requests that serve the problem as a whole, so the parts add up. */
+function renderWorkOnTheWhole(board: Board): SafeHtml | false {
+  const count = board.plan.filter((step) => step.slice.problem === board.problem.id).length;
+  return (
+    count > 0 &&
+    html`
+      <p class="quiet">
+        ${count} more pull ${count === 1 ? 'request serves' : 'requests serve'} the problem as a
+        whole.
+      </p>`
+  );
 }
 
 function renderPart(board: Board, part: Problem): SafeHtml {

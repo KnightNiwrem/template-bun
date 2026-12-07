@@ -35,6 +35,10 @@ options:
         likelihood: low
         impact: medium
         mitigation: The script checks for Bun first and says how to install it
+      - risk: The committed script drifts from the source it was built from
+        likelihood: medium
+        impact: medium
+        mitigation: CI rebuilds the script and fails when it differs
     effort: small
     reversal:
       cost: cheap

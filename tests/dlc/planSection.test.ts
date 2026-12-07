@@ -75,7 +75,9 @@ test('the size chart draws every pull request against the review budget and tota
   expect(heights).toEqual(['25', '50', '100']);
   expect(markupOf(chart)).toContain('<li class="size-bar size-bar--merged load--within-budget"');
   expect(markupOf(chart)).toContain('<li class="size-bar size-bar--planned load--red-flag"');
-  expect(visibleText(chart)).toContain('about 5,900 authored lines in 3 pull requests');
+  expect(visibleText(chart)).toContain(
+    'about 5,900 authored lines in 3 pull requests; roughly 15 hours of careful review at 400 lines an hour',
+  );
   expect(visibleText(chart)).toContain('1,000 lines: too large to review');
   expect(visibleText(chart)).toContain('500 lines: hard to review well');
 });

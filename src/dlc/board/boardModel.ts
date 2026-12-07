@@ -36,7 +36,10 @@ export type DecisionCard = {
 export type PlanStep = {
   slice: Slice;
   reviewLoad: ReviewLoad;
-  /** Open decisions the slice relies on; it cannot start until they are answered. */
+  /**
+   * Open decisions that keep the slice from starting: those it relies on, and those that any
+   * slice it depends on is waiting for.
+   */
   blockedByDecisionIds: string[];
   /** Decisions that become costlier to change once this slice merges. */
   hardeningDecisions: Decision[];
@@ -145,7 +148,13 @@ export function buildBoard(records: RecordSet, problem: Problem, today: string):
       slice,
       reviewLoad: classifyReviewLoad(slice.estimatedLines),
       blockedByDecisionIds: decisions
-        .filter((decision) => decision.status === 'open' && slice.reliesOn.includes(decision.id))
+        .filter(
+          (decision) =>
+            decision.status === 'open' &&
+            sliceAndItsDependencies(slice, slices).some((needed) =>
+              needed.reliesOn.includes(decision.id),
+            ),
+        )
         .map((decision) => decision.id),
       hardeningDecisions: decisions.filter(
         (decision) =>
@@ -155,6 +164,21 @@ export function buildBoard(records: RecordSet, problem: Problem, today: string):
       ),
     })),
   };
+}
+
+/** Returns `slice` and every slice it depends on, directly or through other slices. */
+function sliceAndItsDependencies(slice: Slice, slices: readonly Slice[]): Slice[] {
+  const collected = new Map([[slice.id, slice]]);
+  const pending = [slice];
+  for (let current = pending.pop(); current !== undefined; current = pending.pop()) {
+    for (const dependency of slices) {
+      if (current.dependsOn.includes(dependency.id) && !collected.has(dependency.id)) {
+        collected.set(dependency.id, dependency);
+        pending.push(dependency);
+      }
+    }
+  }
+  return [...collected.values()];
 }
 
 function laneOf(decision: Decision, reasonsToReconfirm: readonly string[]): DecisionLane {

@@ -1,8 +1,8 @@
 id: S-060
-title: Tools bundled into the skill folder
+title: Tools packaged to travel with the skill
 status: planned
 problem: P-007
-outcome: check, board, and budget run from one script inside the skill folder.
+outcome: The check, board, and budget tools run in a repository other than this one.
 dependsOn: [S-055]
 reliesOn: [D-011]
 estimatedLines: 250

@@ -141,7 +141,7 @@ test('the asks section says how weighty the asks are and lists them with what th
   expect(text).toStartWith(
     'Needed from you 4 things need you. 2 choices are hard to undo; take those slowly. ' +
       '1 Decide: Identifier in exported invoices Recommended: Printed invoice number. ' +
-      'Until you answer, this cannot start: Enable export for customers. ' +
+      'Until you answer, this cannot start: Enable export for customers; Per-line-item export file. ' +
       'Cannot be undone Compare options D-001 a',
   );
   expect(text).toContain(
@@ -168,7 +168,9 @@ test('the asks section is honest when work is ahead of the confirmation it asks 
 
   expect(textFor(withWork)).toContain(
     'One thing needs you. 1 Confirm the problem is understood ' +
-      'Work has started on this reading of the problem. Nothing has merged, so a correction only costs rework. ' +
+      'Work has run ahead of this confirmation: 1 of 1 pull requests, about 200 lines, ' +
+      'are under way or written on this reading of the problem. ' +
+      'None has merged, so a correction costs rework on those and no rollback. ' +
       'See the problem P-001 yes',
   );
   expect(textFor(buildRecordSet({ problems: [problem] }))).toContain(
