@@ -15,6 +15,10 @@ export const BOARD_STYLES = `
   --undo-cheap: #6f9426;
   --undo-costly: #c3740d;
   --undo-irreversible: #c0342a;
+  --added: #2743c4;
+  --added-wash: #e8ecfd;
+  --pain: #c0342a;
+  --pain-wash: #fbe9e7;
   --font-body: Seravek, 'Gill Sans Nova', Ubuntu, Calibri, 'DejaVu Sans', source-sans-pro, sans-serif;
   --font-mono: ui-monospace, 'Cascadia Code', 'Source Code Pro', Menlo, Consolas, monospace;
   color-scheme: light;
@@ -32,6 +36,10 @@ export const BOARD_STYLES = `
     --undo-cheap: #a6cc52;
     --undo-costly: #f0a441;
     --undo-irreversible: #f2685c;
+    --added: #93a5ff;
+    --added-wash: #232b4d;
+    --pain: #f2685c;
+    --pain-wash: #40211e;
     color-scheme: dark;
   }
 }
@@ -47,6 +55,10 @@ export const BOARD_STYLES = `
   --undo-cheap: #a6cc52;
   --undo-costly: #f0a441;
   --undo-irreversible: #f2685c;
+  --added: #93a5ff;
+  --added-wash: #232b4d;
+  --pain: #f2685c;
+  --pain-wash: #40211e;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -218,6 +230,38 @@ kbd {
 .log__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
 .log__head h3 { font-size: 16px; }
 .log__facts > div { grid-template-columns: 100px minmax(0, 1fr); }
+
+/* Diagrams: grey is unchanged, blue with moving dashes is new, dashed grey is removed, red is pain. */
+.diagram { display: block; max-width: 100%; height: auto; }
+.diagram text { font: 12px var(--font-body); fill: var(--ink); text-anchor: middle; }
+.diagram .shape { fill: var(--surface); stroke: var(--ink-muted); stroke-width: 1.5; }
+.diagram .shape--lid { fill: none; }
+.diagram .node--actor .shape { fill: var(--paper); }
+.diagram .node--external .shape { stroke-dasharray: 5 3; }
+.diagram .link path { fill: none; stroke: var(--ink-muted); stroke-width: 1.5; }
+.diagram .link text {
+  font-size: 11px; fill: var(--ink-muted);
+  paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round;
+}
+.arrowhead { fill: var(--ink-muted); }
+.diagram .tone--added .shape { stroke: var(--added); stroke-width: 2.5; fill: var(--added-wash); }
+.diagram .link.tone--added path { stroke: var(--added); stroke-width: 2.5; stroke-dasharray: 7 5; animation: flow 0.9s linear infinite; }
+.diagram .link.tone--added text { fill: var(--added); font-weight: 600; }
+.arrowhead.tone--added { fill: var(--added); }
+.diagram .tone--pain .shape { stroke: var(--pain); stroke-width: 2.5; fill: var(--pain-wash); }
+.diagram .link.tone--pain path { stroke: var(--pain); stroke-width: 2.5; }
+.diagram .link.tone--pain text { fill: var(--pain); font-weight: 600; }
+.arrowhead.tone--pain { fill: var(--pain); }
+.diagram .pain-mark circle { fill: var(--pain); animation: pulse 1.6s ease-in-out infinite; }
+.diagram .pain-mark text { fill: var(--surface); font-weight: 700; }
+.diagram .tone--removed { opacity: 0.45; }
+.diagram .tone--removed .shape, .diagram .link.tone--removed path { stroke-dasharray: 3 4; }
+.diagram .tone--removed text { text-decoration: line-through; }
+@keyframes flow { to { stroke-dashoffset: -12; } }
+@keyframes pulse { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) {
+  .diagram .link path, .diagram .pain-mark circle { animation: none; }
+}
 
 @media (max-width: 720px) {
   .map { grid-template-columns: 1fr; }
