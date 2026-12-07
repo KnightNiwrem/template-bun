@@ -136,6 +136,8 @@ export const contextSchema = z.discriminatedUnion('kind', [
     askedOf: text,
     /** What the answer changes, so the person asked can see why it matters. */
     because: label(120).optional(),
+    /** What the work proceeds on until the question is answered, so it does not stall. */
+    assumedMeanwhile: label(120).optional(),
   }),
 ]);
 export type Context = z.infer<typeof contextSchema>;

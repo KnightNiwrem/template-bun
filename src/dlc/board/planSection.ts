@@ -1,10 +1,9 @@
 import type { Problem, Slice } from '../records.ts';
-import { REVIEW_BUDGET } from '../reviewBudget.ts';
 import type { Board, PlanStep } from './boardModel.ts';
+import { renderReviewGuide } from './reviewGuide.ts';
 import { html, type SafeHtml } from './safeHtml.ts';
-import { levelScale } from './scales.ts';
 import { renderSizeChart } from './sizeChart.ts';
-import { describePlanStates, listNextSteps } from './standing.ts';
+import { isWaitingForAnAnswer, listNextSteps } from './standing.ts';
 
 const STATE_WORDS: Record<Slice['status'], string> = {
   planned: 'Planned',
@@ -15,23 +14,22 @@ const STATE_WORDS: Record<Slice['status'], string> = {
   dropped: 'Dropped',
 };
 
-/** Plans longer than this are summarised by part, with the full list folded underneath. */
-const LONGEST_PLAN_LISTED_OPEN = 6;
+/** Plans longer than this are also summarised by the part of the problem each step serves. */
+const LONGEST_PLAN_WITHOUT_SUMMARY = 6;
 
 /**
- * The plan: a headline saying where it stands, what happens next and who does it, the estimated
- * size of every pull request against the review budget, the work by part of the problem, the
- * pull requests in the order they merge with what each delivers, and a guide for reviewers.
+ * The plan: what happens next and who does it, then every pull request drawn against the review
+ * budget with the state it is in, and the last cheap moment to change a decision. The pull
+ * requests in the order they merge and a guide for reviewers open from underneath.
  */
 export function renderPlanSection(board: Board): SafeHtml | false {
   if (board.plan.length === 0) return false;
   const nextSteps = listNextSteps(board);
-  const isLong = board.plan.length > LONGEST_PLAN_LISTED_OPEN;
+  const isLong = board.plan.length > LONGEST_PLAN_WITHOUT_SUMMARY;
 
   return html`
     <section class="section" id="plan">
-      <h2>Plan</h2>
-      <h3 class="headline">${headlineFor(board)}</h3>
+      <h2>What happens next</h2>
       ${
         nextSteps.length > 0 &&
         html`
@@ -41,9 +39,9 @@ export function renderPlanSection(board: Board): SafeHtml | false {
       }
       <div class="panel">${renderSizeChart(board)}</div>
       ${board.plan.map(renderHardeningCheckpoint)}
-      ${isLong && board.subProblems.length > 0 && renderWorkByPart(board)}
-      <details class="fold" ${isLong ? '' : 'open'}>
-        <summary>The ${board.plan.length} pull requests in merge order, and what each delivers</summary>
+      <details class="fold">
+        <summary>Each pull request, and what it delivers</summary>
+        ${isLong && board.subProblems.length > 0 && renderWorkByPart(board)}
         <div class="scroll">
           <table class="grid-table">
             <thead>
@@ -62,38 +60,10 @@ export function renderPlanSection(board: Board): SafeHtml | false {
         </div>
       </details>
       <details class="fold">
-        <summary>For reviewers: where to look in each pull request, and the proof it works</summary>
-        <div class="scroll">
-          <table class="grid-table">
-            <thead>
-              <tr>
-                <th>Pull request</th>
-                <th>Look closely at</th>
-                <th>Safe to skim</th>
-                <th>Proof</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${board.plan.map(renderReviewRow)}
-            </tbody>
-          </table>
-        </div>
+        <summary>For reviewers: where to look, and the proof it works</summary>
+        ${renderReviewGuide(board, board.plan)}
       </details>
     </section>`;
-}
-
-function isWaiting(step: PlanStep): boolean {
-  return step.blockedByDecisionIds.length > 0;
-}
-
-function headlineFor(board: Board): string {
-  const overCount = board.plan.filter((step) => step.reviewLoad !== 'within-budget').length;
-  const limit = REVIEW_BUDGET.yellowFlagAboveLines;
-  const sizes =
-    overCount === 0
-      ? `Each is estimated at ${limit} lines or fewer.`
-      : `${overCount} ${overCount === 1 ? 'is' : 'are'} estimated above ${limit} lines.`;
-  return `${describePlanStates(board)} ${sizes}`;
 }
 
 function renderHardeningCheckpoint(step: PlanStep, index: number): SafeHtml | false {
@@ -102,7 +72,7 @@ function renderHardeningCheckpoint(step: PlanStep, index: number): SafeHtml | fa
   return html`
     <p class="checkpoint">
       <strong>Last cheap moment to change your mind is before pull request ${index + 1} merges:</strong>
-      ${step.hardeningDecisions.map((decision) => html`<span>${decision.title}</span>`)}
+      ${step.hardeningDecisions.map((decision) => decision.title).join('; ')}
     </p>`;
 }
 
@@ -148,34 +118,20 @@ function renderWorkByPart(board: Board): SafeHtml {
 
 function renderPlanRow(step: PlanStep, index: number): SafeHtml {
   const { slice } = step;
+  const isWaiting = isWaitingForAnAnswer(step);
 
   return html`
-    <tr class="plan-row plan-row--${slice.status} ${isWaiting(step) ? 'is-waiting' : ''}">
-      <td><span class="order">${index + 1}</span></td>
+    <tr class="plan-row plan-row--${slice.status} ${isWaiting ? 'is-waiting' : ''}">
+      <td class="lines">${index + 1}</td>
       <th scope="row">
         ${slice.title}
         <small>${slice.outcome}</small>
       </th>
       <td class="lines lines--${step.reviewLoad}">${slice.estimatedLines}</td>
-      <td>${levelScale('', slice.risk)}</td>
+      <td>${slice.risk}</td>
       <td>
-        ${isWaiting(step) ? 'Waits for your answer' : STATE_WORDS[slice.status]}
+        ${isWaiting ? 'Waits for your answer' : STATE_WORDS[slice.status]}
         ${slice.pullRequest !== undefined && html`<small>${slice.pullRequest}</small>`}
       </td>
     </tr>`;
-}
-
-function renderReviewRow(step: PlanStep, index: number): SafeHtml {
-  const { slice } = step;
-  return html`
-    <tr>
-      <th scope="row"><span class="order">${index + 1}</span> ${slice.title}</th>
-      <td>${renderCellList(slice.reviewFocus)}</td>
-      <td>${renderCellList(slice.skimSafe)}</td>
-      <td>${renderCellList(slice.proof)}</td>
-    </tr>`;
-}
-
-function renderCellList(items: readonly string[]): SafeHtml {
-  return html`<ul>${items.map((item) => html`<li>${item}</li>`)}</ul>`;
 }

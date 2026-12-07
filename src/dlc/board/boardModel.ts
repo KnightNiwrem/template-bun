@@ -1,5 +1,6 @@
 import {
   compareReversalCost,
+  type ReconfirmationReason,
   reconfirmationReasons,
   reversalCostAtStake,
 } from '../decisionStanding.ts';
@@ -8,7 +9,8 @@ import { classifyReviewLoad, type ReviewLoad } from '../reviewBudget.ts';
 
 /**
  * What the board shows for one problem and the problems that are parts of it: their decisions
- * sorted into lanes by who must act, the context they rest on, and the slice plan. Rendering lives in `boardHtml.ts`.
+ * sorted into lanes by who must act, the context they rest on, and the slice plan. Rendering
+ * starts in `boardHtml.ts`.
  */
 
 /** Who has to act on a decision, from most to least demanding of the user's attention. */
@@ -28,9 +30,14 @@ export type DecisionCard = {
   reversalCost: ReversalCost;
   /** Unmerged slices that rely on this decision. */
   waitingSliceIds: string[];
-  reconfirmationReasons: string[];
+  reconfirmationReasons: ReconfirmationReason[];
   /** Context records the decision rests on. */
   restsOn: Context[];
+  /**
+   * Where in the merge order the slice that hardens this decision comes, counting from 1, when
+   * the decision names one that is in the plan.
+   */
+  hardensAtMergePosition?: number;
 };
 
 export type PlanStep = {
@@ -121,9 +128,16 @@ export function buildBoard(records: RecordSet, problem: Problem, today: string):
   const isOpenQuestion = (context: Context): boolean =>
     context.kind === 'question' && context.status === 'active';
 
+  const slicesInMergeOrder = orderForMerging(slices);
+  const mergePositionOf = (sliceId: string | undefined): number | undefined => {
+    const index = slicesInMergeOrder.findIndex((slice) => slice.id === sliceId);
+    return index < 0 ? undefined : index + 1;
+  };
+
   const decisionCards = decisions
     .map((decision): DecisionCard => {
       const reasons = reconfirmationReasons(decision, records, today);
+      const hardensAtMergePosition = mergePositionOf(decision.hardensAtSlice);
       return {
         decision,
         lane: laneOf(decision, reasons),
@@ -133,6 +147,7 @@ export function buildBoard(records: RecordSet, problem: Problem, today: string):
           .map((slice) => slice.id),
         reconfirmationReasons: reasons,
         restsOn: records.contexts.filter((context) => decision.restsOn.includes(context.id)),
+        ...(hardensAtMergePosition === undefined ? {} : { hardensAtMergePosition }),
       };
     })
     .sort(compareAttention);
@@ -144,7 +159,7 @@ export function buildBoard(records: RecordSet, problem: Problem, today: string):
     decisionCards,
     openQuestions: contexts.filter(isOpenQuestion),
     understanding: contexts.filter((context) => context.kind !== 'question'),
-    plan: orderForMerging(slices).map((slice) => ({
+    plan: slicesInMergeOrder.map((slice) => ({
       slice,
       reviewLoad: classifyReviewLoad(slice.estimatedLines),
       blockedByDecisionIds: decisions
@@ -181,7 +196,10 @@ function sliceAndItsDependencies(slice: Slice, slices: readonly Slice[]): Slice[
   return [...collected.values()];
 }
 
-function laneOf(decision: Decision, reasonsToReconfirm: readonly string[]): DecisionLane {
+function laneOf(
+  decision: Decision,
+  reasonsToReconfirm: readonly ReconfirmationReason[],
+): DecisionLane {
   switch (decision.status) {
     case 'open':
       return 'awaiting-answer';

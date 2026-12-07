@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { cardsInForce, listAsks, workHeldUpBy } from '../../src/dlc/board/asks.ts';
 import { type Board, buildBoard, selectBoardProblem } from '../../src/dlc/board/boardModel.ts';
-import { describeStanding, listNextSteps } from '../../src/dlc/board/standing.ts';
+import { listNextSteps } from '../../src/dlc/board/standing.ts';
 import { EXAMPLE_TODAY, loadExampleRecords } from './exampleRecords.ts';
 import { buildFact, buildProblem, buildRecordSet, buildSlice } from './recordBuilders.ts';
 
@@ -11,7 +11,7 @@ async function exampleBoard(): Promise<Board> {
 }
 
 describe('asks', () => {
-  test('come costliest decision first, then re-confirmations, then questions', async () => {
+  test('come costliest decision first, then re-confirmations, questions, and reviews', async () => {
     const asks = listAsks(await exampleBoard());
 
     expect(asks.map((ask) => (ask.kind === 'decide' ? ask.card.decision.id : ask.kind))).toEqual([
@@ -19,6 +19,7 @@ describe('asks', () => {
       'D-002',
       'D-004',
       'answer',
+      'review',
     ]);
   });
 
@@ -50,36 +51,11 @@ describe('asks', () => {
   });
 });
 
-describe('standing', () => {
-  test('says how many pull requests are in each state, and nothing about a confirmed problem', async () => {
-    expect(describeStanding(await exampleBoard())).toEqual([
-      '4 pull requests: 1 merged, 1 open for your review, 2 waiting for your answer.',
-    ]);
-  });
-
-  test('says when the problem is unconfirmed and when nothing is planned', () => {
-    const problem = buildProblem({ status: 'draft' });
-    const board = buildBoard(buildRecordSet({ problems: [problem] }), problem, EXAMPLE_TODAY);
-
-    expect(describeStanding(board)).toEqual([
-      'The problem is not yet confirmed.',
-      'No pull requests are planned yet.',
-    ]);
-  });
-
-  test('tells written from opened, and counts one pull request as one', () => {
-    const records = buildRecordSet({ slices: [buildSlice({ status: 'built' })] });
-
-    expect(describeStanding(buildBoard(records, buildProblem(), EXAMPLE_TODAY))).toEqual([
-      '1 pull request: 1 written and not yet opened.',
-    ]);
-  });
-
+describe('next steps', () => {
   test('lists what happens next and who does it', async () => {
     expect(listNextSteps(await exampleBoard())).toEqual([
-      'You answer the 4 asks above.',
-      'With your answers, the agent starts what was waiting: Enable export for customers; Per-line-item export file.',
-      'You review the 1 pull request that is open.',
+      'You answer the 5 asks above.',
+      'Then the agent starts what was waiting: Enable export for customers; Per-line-item export file.',
     ]);
   });
 
@@ -94,8 +70,21 @@ describe('standing', () => {
     });
 
     expect(listNextSteps(buildBoard(records, buildProblem(), EXAMPLE_TODAY))).toEqual([
-      'The agent opens the 1 pull request that is already written, in the order below.',
+      'The agent opens the pull request that is already written, for your review.',
       'The agent builds the 2 pull requests that wait on nothing.',
+    ]);
+  });
+
+  test('opens several written pull requests one at a time', () => {
+    const records = buildRecordSet({
+      slices: [
+        buildSlice({ id: 'S-001', status: 'built' }),
+        buildSlice({ id: 'S-002', status: 'built' }),
+      ],
+    });
+
+    expect(listNextSteps(buildBoard(records, buildProblem(), EXAMPLE_TODAY))).toEqual([
+      'The agent opens the 2 written pull requests one at a time for your review.',
     ]);
   });
 });

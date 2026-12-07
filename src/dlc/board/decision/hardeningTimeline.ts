@@ -16,7 +16,9 @@ export function renderHardeningTimeline(card: DecisionCard): SafeHtml | false {
   const { decision } = card;
   if (decision.hardensWhen === undefined) return false;
   const gateLabel =
-    decision.hardensAtSlice === undefined ? 'Later' : `When ${decision.hardensAtSlice} merges`;
+    card.hardensAtMergePosition === undefined
+      ? 'Later'
+      : `When pull request ${card.hardensAtMergePosition} merges`;
 
   return html`
     <figure class="hardening">
@@ -28,6 +30,6 @@ export function renderHardeningTimeline(card: DecisionCard): SafeHtml | false {
           ${REVERSAL_COST_LABEL[card.reversalCost]}
         </span>
       </div>
-      <p class="hardening__event">${decision.hardensWhen}</p>
+      <p class="hardening__event">What makes it harder to change: ${decision.hardensWhen}</p>
     </figure>`;
 }

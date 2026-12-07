@@ -1,6 +1,7 @@
+import { proposedOption } from '../../decisionStanding.ts';
 import type { Decision } from '../../records.ts';
 import { html, type SafeHtml } from '../safeHtml.ts';
-import { levelScale, optionKey } from '../scales.ts';
+import { optionKey } from '../scales.ts';
 import { preferenceTag } from './optionShowcase.ts';
 
 /**
@@ -9,7 +10,7 @@ import { preferenceTag } from './optionShowcase.ts';
  * on; a risk with no mitigation says so.
  */
 export function renderRiskTable(decision: Decision): SafeHtml | false {
-  const preferredKey = decision.chosen ?? decision.recommended;
+  const preferredKey = proposedOption(decision)?.key;
   const risks = decision.options
     .flatMap((option) => option.risks.map((risk) => ({ option, risk })))
     .sort(
@@ -36,8 +37,8 @@ export function renderRiskTable(decision: Decision): SafeHtml | false {
               <tr data-option="${option.key}">
                 <th scope="row">${risk.risk}</th>
                 <td>${optionKey(option.key)} ${option.name} ${preferenceTag(decision, option)}</td>
-                <td>${levelScale('', risk.likelihood)}</td>
-                <td>${levelScale('', risk.impact)}</td>
+                <td>${risk.likelihood}</td>
+                <td>${risk.impact}</td>
                 <td>${risk.mitigation ?? html`<span class="quiet">Nothing planned</span>`}</td>
               </tr>`,
           )}

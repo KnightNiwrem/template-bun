@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test';
 import { renderBoardHtml } from '../../src/dlc/board/boardHtml.ts';
 import { buildBoard, selectBoardProblem } from '../../src/dlc/board/boardModel.ts';
+import { measureReadingLoad } from '../../src/dlc/board/readingLoad.ts';
 import { EXAMPLE_TODAY, loadExampleRecords } from './exampleRecords.ts';
 import { buildProblem, buildRecordSet } from './recordBuilders.ts';
 
@@ -19,29 +20,31 @@ test('renders one self-contained document with no scripts or network requests', 
   expect(page).not.toMatch(/url\(/);
 });
 
-test('is ordered as a briefing: the answer, the understanding, the asks, then the rest', async () => {
+test('is ordered as a briefing: the problem and proposal, the asks, the plan, then background', async () => {
   const page = await renderExampleBoard();
-  const order = [
-    'class="masthead"',
-    'id="problem"',
-    'id="asks"',
-    'id="decisions"',
-    'id="plan"',
-    'id="reference"',
-  ].map((fragment) => page.indexOf(fragment));
+  const order = ['id="problem"', 'id="asks"', 'id="plan"', 'id="background"'].map((fragment) =>
+    page.indexOf(fragment),
+  );
 
   expect(order.every((position) => position > 0)).toBe(true);
   expect(order).toEqual([...order].sort((left, right) => left - right));
 });
 
-test('says each problem statement once outside the reference section', async () => {
+test('says the problem statement once, in the background', async () => {
   const page = await renderExampleBoard();
-  const beforeReference = page.slice(0, page.indexOf('id="reference"'));
+  const beforeBackground = page.slice(0, page.indexOf('id="background"'));
 
-  expect(beforeReference).not.toContain(
+  expect(beforeBackground).not.toContain(
     'Finance staff at customer companies retype invoice totals',
   );
   expect(page.match(/Finance staff at customer companies retype invoice totals/g)).toHaveLength(1);
+});
+
+test('the open page of the worked example is within the reading budget', async () => {
+  const reading = measureReadingLoad(await renderExampleBoard());
+
+  expect(reading.readingLoad).toBe('within-budget');
+  expect(reading.foldedWords).toBeGreaterThan(reading.openWords);
 });
 
 test('escapes record text', () => {

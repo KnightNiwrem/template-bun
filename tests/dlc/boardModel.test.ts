@@ -99,10 +99,15 @@ describe('buildBoard on the worked example', () => {
 
     expect(cardFor('D-002')?.waitingSliceIds).toEqual(['S-003', 'S-004']);
     expect(cardFor('D-003')?.waitingSliceIds).toEqual([]);
-    expect(cardFor('D-004')?.reconfirmationReasons).toEqual([
-      'it rests on C-006, which has been invalidated',
-    ]);
+    expect(
+      cardFor('D-004')?.reconfirmationReasons.map((reason) => [
+        reason.kind,
+        reason.kind === 'basis-invalidated' && reason.context.id,
+      ]),
+    ).toEqual([['basis-invalidated', 'C-006']]);
     expect(cardFor('D-004')?.restsOn.map((context) => context.id)).toEqual(['C-004', 'C-006']);
+    expect(cardFor('D-001')?.hardensAtMergePosition).toBe(3);
+    expect(cardFor('D-004')?.hardensAtMergePosition).toBeUndefined();
   });
 
   test('separates questions for the user from what is understood', async () => {

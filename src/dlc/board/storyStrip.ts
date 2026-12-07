@@ -34,33 +34,37 @@ export function renderStory(
   baseline?: Story,
   listsEndedPains = true,
 ): SafeHtml {
-  const baselineIds = new Set(baseline?.steps.map((step) => step.id));
   const endedPains = listsEndedPains ? painsEndedBy(story, baseline) : [];
 
   return html`
     <figure class="story">
       <figcaption class="story__head">
-        <span class="story__label">${label}</span>
+        <span class="story__label ${typeof label === 'string' ? 'story__label--stage' : ''}">${label}</span>
         <strong class="story__says">${story.says}</strong>
       </figcaption>
-      <ol class="steps">
-        ${story.steps.map((step) =>
-          renderStep(step, baseline !== undefined && !baselineIds.has(step.id)),
-        )}
-      </ol>
+      ${renderSteps(story, baseline)}
       ${endedPains.length > 0 && renderEndedPains(endedPains)}
     </figure>`;
+}
+
+/** The steps of a story on their own, for a story whose point is already stated beside them. */
+export function renderSteps(story: Story, baseline?: Story): SafeHtml {
+  const baselineIds = new Set(baseline?.steps.map((step) => step.id));
+  return html`
+    <ol class="steps">
+      ${story.steps.map((step) =>
+        renderStep(step, baseline !== undefined && !baselineIds.has(step.id)),
+      )}
+    </ol>`;
 }
 
 /** The pains a story or a set of stories does away with, each named by what the step did. */
 export function renderEndedPains(endedPains: readonly string[], lead = 'No more'): SafeHtml {
   return html`
-    <ul class="story__ended">
-      ${endedPains.map(
-        (pain) =>
-          html`<li><span class="mark mark--good" aria-hidden="true">✓</span> ${lead}: ${pain}</li>`,
-      )}
-    </ul>`;
+    <p class="story__ended">
+      <span class="mark mark--good" aria-hidden="true">✓</span> ${lead}:
+      ${endedPains.map((pain) => html`<span class="story__pain">${pain}</span>`)}
+    </p>`;
 }
 
 function renderStep(step: Step, isNew: boolean): SafeHtml {

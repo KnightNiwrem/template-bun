@@ -1,16 +1,18 @@
 import type { Decision } from '../../records.ts';
 import { html, type SafeHtml } from '../safeHtml.ts';
-import { effortMeter, optionKey, reversalMeter } from '../scales.ts';
+import { optionKey, reversalMeter } from '../scales.ts';
 import { preferenceClass, preferenceTag } from './optionShowcase.ts';
 
 const RATING_MEANING = { strong: 'does well', fair: 'partly', weak: 'does poorly' } as const;
 
 /**
  * Compares the options on the same rows: one row per criterion with a filled, half, or empty
- * ball, then effort and what undoing the option would take.
+ * ball, then effort in a word and what undoing the option would take.
  */
 export function renderComparisonMatrix(decision: Decision): SafeHtml {
   const { options } = decision;
+  /** When every option costs the same to undo, the ask already says so; the cells say only how. */
+  const undoCostsDiffer = new Set(options.map((option) => option.reversal.cost)).size > 1;
 
   return html`
     <div class="matrix__scroll">
@@ -52,7 +54,7 @@ export function renderComparisonMatrix(decision: Decision): SafeHtml {
             ${options.map(
               (option) => html`
                 <td class="${preferenceClass(decision, option)}" data-option="${option.key}">
-                  ${effortMeter(option.effort)}
+                  ${option.effort}
                 </td>`,
             )}
           </tr>
@@ -61,8 +63,11 @@ export function renderComparisonMatrix(decision: Decision): SafeHtml {
             ${options.map(
               (option) => html`
                 <td class="${preferenceClass(decision, option)}" data-option="${option.key}">
-                  ${reversalMeter(option.reversal.cost)}
-                  <small>${option.reversal.how}</small>
+                  ${
+                    undoCostsDiffer
+                      ? html`${reversalMeter(option.reversal.cost)} <small>${option.reversal.how}</small>`
+                      : option.reversal.how
+                  }
                 </td>`,
             )}
           </tr>

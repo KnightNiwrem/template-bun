@@ -1,6 +1,7 @@
 import {
   findOption,
   isCheapToReverse,
+  describeReconfirmationReason,
   reconfirmationReasons,
   reversalCostAtStake,
 } from './decisionStanding.ts';
@@ -83,7 +84,7 @@ function checkDecision(decision: Decision, records: RecordSet, today: string): F
   }
 
   for (const reason of reconfirmationReasons(decision, records, today)) {
-    report('warning', `needs re-confirmation: ${reason}`);
+    report('warning', `needs re-confirmation: ${describeReconfirmationReason(reason)}`);
   }
   return findings;
 }

@@ -67,8 +67,8 @@ options:
     reversal:
       cost: costly
       how: Stored files and their retention policy outlive the code.
-recommended: a
-rationale: With at most 5,000 invoices a month the stream finishes in under two seconds.
+recommended: b
+rationale: The largest customer has 61,000 invoices a month, more than a web request can stream before it times out.
 chosen: a
 decidedBy: user
 decidedOn: 2026-11-05

@@ -1,45 +1,40 @@
-import type { Context, Problem } from '../records.ts';
+import type { Context } from '../records.ts';
 import type { Board } from './boardModel.ts';
+import { renderDecisionLog } from './decisionLog.ts';
+import { renderProblemDepth } from './problemSection.ts';
 import { html, type SafeHtml } from './safeHtml.ts';
-import { levelScale, recordId } from './scales.ts';
+import { recordId } from './scales.ts';
 
 const KIND_ORDER: readonly Context['kind'][] = ['constraint', 'assumption', 'fact', 'question'];
 
 /**
- * Material to look things up in, folded away so it does not compete with the briefing: the
- * problems in full, and the constraints, assumptions, and facts the work rests on with their
- * sources.
+ * Material a reader may want but does not need in order to answer, each piece folded under a line
+ * that says what is inside: the problem in depth, the decisions already taken, and the
+ * constraints, assumptions, and facts the work rests on with their sources.
+ *
+ * While the problem is waiting to be confirmed, its depth opens from that ask instead, so it is
+ * left out here.
  */
-export function renderReferenceSection(board: Board): SafeHtml {
-  const problems = [board.problem, ...board.subProblems];
+export function renderBackgroundSection(board: Board): SafeHtml {
+  const isConfirmed = [board.problem, ...board.subProblems].every(
+    (problem) => problem.status !== 'draft',
+  );
   const understanding = [...board.understanding].sort(
     (left, right) => KIND_ORDER.indexOf(left.kind) - KIND_ORDER.indexOf(right.kind),
   );
 
   return html`
-    <section class="section" id="reference">
-      <h2>Reference</h2>
-      <details class="fold">
-        <summary>
-          ${problems.length === 1 ? 'The problem' : `The problem and its ${problems.length - 1} parts`}
-          in full
-        </summary>
-        <div class="scroll">
-          <table class="grid-table">
-            <thead>
-              <tr>
-                <th>Problem</th>
-                <th>Who has what difficulty</th>
-                <th>Solved when</th>
-                <th>Not in scope</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${problems.map(renderProblemRow)}
-            </tbody>
-          </table>
-        </div>
-      </details>
+    <section class="section" id="background">
+      <h2>Background</h2>
+      ${
+        isConfirmed &&
+        html`
+          <details class="fold">
+            <summary>The problem in depth</summary>
+            ${renderProblemDepth(board)}
+          </details>`
+      }
+      ${renderDecisionLog(board)}
       ${
         understanding.length > 0 &&
         html`
@@ -75,16 +70,6 @@ function describeKinds(understanding: readonly Context[]): string {
     .join(', ');
 }
 
-function renderProblemRow(problem: Problem): SafeHtml {
-  return html`
-    <tr>
-      <th scope="row">${problem.title} <small>${recordId(problem.id)} ${problem.status}</small></th>
-      <td>${problem.statement}</td>
-      <td>${renderCellList(problem.successSignals)}</td>
-      <td>${renderCellList(problem.nonGoals)}</td>
-    </tr>`;
-}
-
 function renderContextRow(context: Context): SafeHtml {
   const isInvalidated = context.status === 'invalidated';
   return html`
@@ -96,14 +81,10 @@ function renderContextRow(context: Context): SafeHtml {
         ${context.kind === 'assumption' && html`<small>To check: ${context.verifyBy}</small>`}
         <small>${recordId(context.id)}</small>
       </td>
-      <td>${context.kind === 'assumption' && levelScale('', context.confidence)}</td>
+      <td>${context.kind === 'assumption' && context.confidence}</td>
       <td>
         ${context.kind === 'question' ? context.askedOf : context.source}
         <small>as of ${context.asOf}</small>
       </td>
     </tr>`;
-}
-
-function renderCellList(items: readonly string[]): SafeHtml {
-  return html`<ul>${items.map((item) => html`<li>${item}</li>`)}</ul>`;
 }

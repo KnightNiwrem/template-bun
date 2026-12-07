@@ -1,6 +1,7 @@
 import { parseArgs } from 'node:util';
 import { renderBoardHtml } from './board/boardHtml.ts';
 import { buildBoard, selectBoardProblem } from './board/boardModel.ts';
+import { formatReadingMeasurement, measureReadingLoad } from './board/readingLoad.ts';
 import { checkBriefingReadiness } from './briefingRules.ts';
 import { formatChangeMeasurement, measureChange } from './changeBudget.ts';
 import { checkCitations, collectTrackedCitations } from './citationRules.ts';
@@ -24,8 +25,9 @@ Commands:
       Validate lifecycle records and report findings. Citations of records in tracked files
       (dlc: followed by a record ID) are checked against the records unless skipped.
   board [<problem-id>] [--dir <path>] [--out <file>]
-      Write the briefing for a problem as a self-contained HTML file. The problem may be
-      left out when exactly one is draft or accepted.
+      Write the briefing for a problem as a self-contained HTML file, and report how many
+      words it asks its reader to read before opening anything. Fails when that is a wall of
+      text. The problem may be left out when exactly one is draft or accepted.
   budget --base <ref> [--head <ref>] [--format text|markdown] [--red-flag-acknowledged]
       Measure authored lines changed since the work diverged from <ref>. Without --head, the
       working tree is measured, untracked files included. Exits 1 on a red flag unless a
@@ -79,9 +81,13 @@ async function runBoard(commandArguments: string[]): Promise<number> {
   for (const finding of findings) console.error(formatFinding(finding));
 
   const problem = selectBoardProblem(records, positionals[0]);
-  await Bun.write(values.out, renderBoardHtml(buildBoard(records, problem, todayAsIsoDate())));
-  console.log(`Wrote the board for ${problem.id} to ${values.out}`);
-  return hasErrors(findings) ? 1 : 0;
+  const page = renderBoardHtml(buildBoard(records, problem, todayAsIsoDate()));
+  await Bun.write(values.out, page);
+  console.log(`Wrote the briefing for ${problem.id} to ${values.out}`);
+
+  const reading = measureReadingLoad(page);
+  console.log(formatReadingMeasurement(reading));
+  return hasErrors(findings) || reading.readingLoad === 'red-flag' ? 1 : 0;
 }
 
 async function runBudget(commandArguments: string[]): Promise<number> {

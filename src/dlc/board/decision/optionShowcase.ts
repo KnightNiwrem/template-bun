@@ -1,3 +1,4 @@
+import { proposedOption } from '../../decisionStanding.ts';
 import type { Decision, DecisionOption, Sample } from '../../records.ts';
 import { html, type SafeHtml } from '../safeHtml.ts';
 import { optionKey } from '../scales.ts';
@@ -57,7 +58,8 @@ function renderStories(
         )
       }
     </div>`;
-  const isPreferred = (option: DecisionOption): boolean => preferredKey(decision) === option.key;
+  const isPreferred = (option: DecisionOption): boolean =>
+    proposedOption(decision)?.key === option.key;
   const opened = showsEveryStory ? pictured : pictured.filter(isPreferred);
   const folded = showsEveryStory ? [] : pictured.filter((option) => !isPreferred(option));
 
@@ -106,16 +108,14 @@ function renderSample(
     </figure>`;
 }
 
-/** Marks the option the user is steered towards: the current choice, else the recommendation. */
+/** Marks the option the user is steered towards: the recommendation, else the current choice. */
 export function preferenceClass(decision: Decision, option: DecisionOption): string {
-  return preferredKey(decision) === option.key ? 'is-preferred' : '';
+  return proposedOption(decision)?.key === option.key ? 'is-preferred' : '';
 }
 
+/** Names the option's standing: the choice in force, or the one recommended in its place. */
 export function preferenceTag(decision: Decision, option: DecisionOption): SafeHtml | false {
-  if (preferredKey(decision) !== option.key) return false;
-  return html`<span class="tag">${decision.chosen === undefined ? 'Recommended' : 'Current choice'}</span>`;
-}
-
-function preferredKey(decision: Decision): string | undefined {
-  return decision.chosen ?? decision.recommended;
+  if (decision.chosen === option.key) return html`<span class="tag">Current choice</span>`;
+  if (decision.recommended === option.key) return html`<span class="tag">Recommended</span>`;
+  return false;
 }

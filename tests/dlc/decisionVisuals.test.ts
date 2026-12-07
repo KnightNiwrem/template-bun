@@ -38,7 +38,8 @@ describe('option showcase', () => {
     const markup = markupOf(showcase);
 
     expect(markup.match(/<figure class="story">/g)).toHaveLength(3);
-    expect(markup).toContain('<div class="story-frame is-preferred" data-option="a">');
+    expect(markup).toContain('<div class="story-frame is-preferred" data-option="b">');
+    expect(visibleText(showcase)).toContain('b Background job Recommended Works at any size');
     expect(visibleText(showcase)).toContain('Today Totals are retyped by hand Finance staff Open');
     expect(visibleText(showcase)).toContain(
       'a Inside the web request Current choice One click replaces retyping, but the largest customer times out',
@@ -60,8 +61,8 @@ describe('option showcase', () => {
     const markup = markupOf(renderOptionShowcase((await exampleCard('D-004')).decision, false));
     const folded = markup.slice(markup.indexOf('<details class="fold">'));
 
-    expect(folded).toContain('data-option="b"');
-    expect(folded).not.toContain('data-option="a"');
+    expect(folded).toContain('data-option="a"');
+    expect(folded).not.toContain('data-option="b"');
   });
 
   test('is left out when a decision has nothing to show', () => {
@@ -84,7 +85,19 @@ test('the comparison matrix rates every option on the same rows', async () => {
     /data-option="b">\s*<span class="ball ball--weak"/,
   );
   expect(visibleText(matrix)).toContain('a One row per invoice Recommended Totals only');
-  expect(visibleText(matrix)).toContain('Effort small medium To undo later Costly to undo');
+  expect(visibleText(matrix)).toContain(
+    'Effort small medium To undo later Customers save import mappings per column',
+  );
+});
+
+test('the comparison matrix draws what undoing costs only where the options differ in it', async () => {
+  const sameCost = visibleText(renderComparisonMatrix((await exampleCard('D-002')).decision));
+  const differingCost = visibleText(renderComparisonMatrix((await exampleCard('D-004')).decision));
+
+  expect(sameCost).not.toContain('Costly to undo');
+  expect(differingCost).toContain(
+    'To undo later Cheap to undo Move generation behind a job without changing the file. Costly to undo',
+  );
 });
 
 describe('risk table', () => {
@@ -108,7 +121,8 @@ test('the hardening timeline shows the gate and what undoing costs after it', as
   const text = visibleText(renderHardeningTimeline(await exampleCard('D-001')));
 
   expect(text).toBe(
-    'When this gets harder to change Now: still easy to change When S-003 merges Cannot be undone The first customer imports an export.',
+    'When this gets harder to change Now: still easy to change When pull request 3 merges Cannot be undone ' +
+      'What makes it harder to change: The first customer imports an export.',
   );
   expect(renderHardeningTimeline(await exampleCard('D-003'))).toBe(false);
 });

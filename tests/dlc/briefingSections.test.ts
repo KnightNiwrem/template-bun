@@ -1,14 +1,14 @@
 import { expect, test } from 'bun:test';
 import { renderAsksSection } from '../../src/dlc/board/asksSection.ts';
+import { renderBackgroundSection } from '../../src/dlc/board/backgroundSection.ts';
 import { type Board, buildBoard, selectBoardProblem } from '../../src/dlc/board/boardModel.ts';
-import { renderDecisionLogSection } from '../../src/dlc/board/decisionLogSection.ts';
-import { renderProblemSection } from '../../src/dlc/board/problemSection.ts';
-import { renderReferenceSection } from '../../src/dlc/board/referenceSection.ts';
-import { renderSummary } from '../../src/dlc/board/summarySection.ts';
-import { contextSchema } from '../../src/dlc/records.ts';
+import { renderProblemDepth, renderProblemSection } from '../../src/dlc/board/problemSection.ts';
+import { measureReadingLoad } from '../../src/dlc/board/readingLoad.ts';
+import { contextSchema, type RecordSet } from '../../src/dlc/records.ts';
 import { markupOf, visibleText } from './briefingText.ts';
 import { EXAMPLE_TODAY, loadExampleRecords } from './exampleRecords.ts';
 import {
+  buildOpenDecision,
   buildOption,
   buildProblem,
   buildRecordSet,
@@ -21,85 +21,100 @@ async function exampleBoard(): Promise<Board> {
   return buildBoard(records, selectBoardProblem(records), EXAMPLE_TODAY);
 }
 
-test('the summary gives the proposal, where things stand, and the asks, under the problem', async () => {
-  const summary = renderSummary(await exampleBoard());
-
-  expect(visibleText(summary)).toBe(
-    'Briefing, as of 2026-12-07 Customers cannot get invoice data out of the app ' +
-      "The proposal One click exports the month's invoices as a file the accounting tool imports " +
-      'Where it stands 4 pull requests: 1 merged, 1 open for your review, 2 waiting for your answer. ' +
-      'Needed from you Decide: Identifier in exported invoices Decide: CSV row layout ' +
-      'Re-confirm: Where the export file is produced ' +
-      "Do accountants outside the customer's company need to download exports themselves?",
-  );
-  expect(markupOf(summary)).toContain('<a href="#ask-1">');
-  expect(visibleText(summary)).not.toContain('Problem confirmed');
-});
-
-test('the summary falls back to the outcome wanted, and says when nothing is needed', () => {
-  const text = visibleText(
-    renderSummary(buildBoard(buildRecordSet(), buildProblem(), EXAMPLE_TODAY)),
-  );
-
-  expect(text).toContain('The proposal Invoices can be exported without retyping.');
-  expect(text).toContain('Needed from you Nothing right now.');
-});
-
-test('the summary puts the least proven assumption up front', () => {
-  const records = buildRecordSet({
-    contexts: [
-      contextSchema.parse({
-        id: 'C-001',
-        kind: 'assumption',
-        status: 'active',
-        statement: 'Customers will find the export button.',
-        source: 'A guess.',
-        confidence: 'low',
-        verifyBy: 'Watch three customers use it.',
-        asOf: '2026-11-02',
-        relatesTo: ['P-001'],
-      }),
-    ],
+const assumption = (id: string, statement: string, confidence: 'low' | 'medium') =>
+  contextSchema.parse({
+    id,
+    kind: 'assumption',
+    status: 'active',
+    statement,
+    source: 'A guess.',
+    confidence,
+    verifyBy: 'Watch three customers use it.',
+    asOf: '2026-11-02',
+    relatesTo: ['P-001'],
   });
-  const summary = renderSummary(buildBoard(records, buildProblem(), EXAMPLE_TODAY));
 
-  expect(visibleText(summary)).toContain(
-    'Not yet proven: Customers will find the export button. How it will be checked',
-  );
-  expect(markupOf(summary)).toContain('<a href="#unproven">');
-});
-
-test('the problem section shows today, the proposal, how it works, and what would count as solved', async () => {
+test('the problem section shows today, how big it is, and the proposal, under the problem as title', async () => {
   const text = visibleText(renderProblemSection(await exampleBoard()));
 
-  expect(text).toContain('Today Every month, finance staff retype invoice totals by hand');
+  expect(text).toStartWith(
+    'Briefing, as of 2026-12-07 Customers cannot get invoice data out of the app ' +
+      '5 things need you ' +
+      'Today Every month, finance staff retype invoice totals by hand',
+  );
   expect(text).toContain('14 of 40 recent support tickets ask for an invoice export');
   expect(text).toContain("Proposed One click exports the month's invoices as a file");
   expect(text).toContain('Finance staff New Click Export for the month');
   expect(text).toContain('✓ No more: Retype each total');
-  expect(text).toContain(
-    "How it works The app reads one customer's invoices for the month and streams them as CSV",
+  expect(text.indexOf('Today')).toBeLessThan(text.indexOf('Proposed'));
+  expect(text).not.toContain('Who is affected');
+});
+
+test('the problem section says in a line how the proposal works, with the steps folded under it', async () => {
+  const markup = markupOf(renderProblemSection(await exampleBoard()));
+  const fold = markup.slice(markup.indexOf('<details class="fold">'));
+
+  expect(visibleText(fold)).toStartWith(
+    "How it works: The app reads one customer's invoices for the month and streams them as CSV " +
+      "Invoice app Reads one customer's invoices for the month Export writer Turns each invoice into a CSV row",
   );
+  expect(measureReadingLoad(fold.slice(0, fold.indexOf('</details>'))).openWords).toBe(17);
+});
+
+test('the problem section falls back to the statement and the outcome wanted when nothing is drawn', () => {
+  const text = visibleText(
+    renderProblemSection(buildBoard(buildRecordSet(), buildProblem(), EXAMPLE_TODAY)),
+  );
+
+  expect(text).toBe(
+    'Briefing, as of 2026-12-07 Invoices cannot be exported ' +
+      'Finance staff retype invoice totals because there is no export. ' +
+      'Wanted: Invoices can be exported without retyping.',
+  );
+});
+
+test('the problem section states the least proven assumption and folds how each will be checked', () => {
+  const records = buildRecordSet({
+    contexts: [
+      assumption('C-001', 'Accounting tools can import CSV.', 'medium'),
+      assumption('C-002', 'Customers will find the export button.', 'low'),
+    ],
+  });
+  const section = renderProblemSection(buildBoard(records, buildProblem(), EXAMPLE_TODAY));
+  const fold = markupOf(section).slice(markupOf(section).indexOf('<details'));
+
+  expect(visibleText(fold)).toBe(
+    'Not yet proven: Customers will find the export button. and 1 more ' +
+      'Confidence: low. To check: Watch three customers use it. ' +
+      'Accounting tools can import CSV. Confidence: medium. To check: Watch three customers use it.',
+  );
+  expect(fold).toStartWith('<details class="fold fold--caveat" id="unproven">');
+  expect(fold.match(/Customers will find the export button/g)).toHaveLength(1);
+});
+
+test('the problem section leaves out assumptions that are no longer held', async () => {
+  const text = visibleText(renderProblemSection(await exampleBoard()));
+
+  expect(text).toContain(
+    'Not yet proven: The accounting tools our customers use can import CSV files.',
+  );
+  expect(text).not.toContain('and 1 more');
+  expect(text).not.toContain('No customer has more than 5,000 invoices');
+});
+
+test('the problem in depth gives the statement and its terms', async () => {
+  const text = visibleText(renderProblemDepth(await exampleBoard()));
+
+  expect(text).toStartWith('Finance staff at customer companies retype invoice totals');
   expect(text).toContain(
     'Who is affected Finance staff at customer companies Our support team, who answer export requests by hand',
   );
   expect(text).toContain('Solved when Export-related support tickets fall below 2 a month');
   expect(text).toContain('Not in scope A general reporting or analytics feature');
-  expect(text.indexOf('Today')).toBeLessThan(text.indexOf('Proposed'));
-  expect(text.indexOf('Proposed')).toBeLessThan(text.indexOf('How it works'));
+  expect(text).not.toContain('parts');
 });
 
-test('the problem section states what is not yet proven, least certain first', async () => {
-  const text = visibleText(renderProblemSection(await exampleBoard()));
-
-  expect(text).toContain(
-    'Not yet proven The proposal rests on these assumptions. Correct any that are wrong. ' +
-      'The accounting tools our customers use can import CSV files. Confidence medium To check: Ask',
-  );
-  expect(text).not.toContain('No customer has more than 5,000 invoices');
-});
-
-test('the problem section shows each part with its statement and how far it has got', () => {
+test('the problem in depth shows each part with what would solve it and how far it has got', () => {
   const root = buildProblem({ id: 'P-001' });
   const records = buildRecordSet({
     problems: [
@@ -108,12 +123,16 @@ test('the problem section shows each part with its statement and how far it has 
         id: 'P-002',
         title: 'Totals are retyped by hand',
         statement: 'Staff retype every total.',
+        successSignals: ['Nobody retypes a total'],
+        nonGoals: [],
         partOf: 'P-001',
       }),
       buildProblem({
         id: 'P-003',
         title: 'Support exports by hand',
         statement: 'Support does it.',
+        successSignals: ['Support runs no exports'],
+        nonGoals: [],
         partOf: 'P-001',
       }),
     ],
@@ -121,39 +140,74 @@ test('the problem section shows each part with its statement and how far it has 
       buildSlice({ id: 'S-001', problem: 'P-002', status: 'merged' }),
       buildSlice({ id: 'S-002', problem: 'P-002' }),
       buildSlice({ id: 'S-003', problem: 'P-003' }),
+      buildSlice({ id: 'S-004', problem: 'P-001' }),
     ],
   });
 
-  const text = visibleText(renderProblemSection(buildBoard(records, root, EXAMPLE_TODAY)));
+  const text = visibleText(renderProblemDepth(buildBoard(records, root, EXAMPLE_TODAY)));
 
   expect(text).toContain(
-    'The problem has 2 parts ' +
-      'Totals are retyped by hand Staff retype every total. 1 of 2 pull requests merged ' +
-      'Support exports by hand Support does it. 1 pull request',
+    'The problem has 2 parts Part Who has what difficulty Solved when ' +
+      'Totals are retyped by hand 1 of 2 pull requests merged Staff retype every total. Nobody retypes a total ' +
+      'Support exports by hand 1 pull request Support does it. Support runs no exports ' +
+      '1 more pull request serves the problem as a whole.',
   );
 });
 
-test('the asks section says how weighty the asks are and lists them with what they block', async () => {
+test('the asks section says how weighty the asks are and gives one row each', async () => {
   const section = renderAsksSection(await exampleBoard());
-  const text = visibleText(section);
+  const rows = markupOf(section)
+    .split('<li class="ask"')
+    .slice(1)
+    .map((row) => visibleText(`<li${row.split('<div class="ask__detail">')[0]}`));
 
-  expect(text).toStartWith(
-    'Needed from you 4 things need you. 2 choices are hard to undo; take those slowly. ' +
-      '1 Decide: Identifier in exported invoices Recommended: Printed invoice number. ' +
-      'Until you answer, this cannot start: Enable export for customers; Per-line-item export file. ' +
-      'Cannot be undone Compare options D-001 a',
+  expect(visibleText(section)).toStartWith(
+    '5 things need you. 3 choices are hard to undo; take those slowly. ' +
+      'Reply to the agent with the code shown, or in your own words. Rows open for the reasoning.',
   );
-  expect(text).toContain(
-    '3 Re-confirm: Where the export file is produced Chosen earlier: Inside the web request. ' +
-      'What it rested on has changed; keep it or change it. ' +
-      'Until you answer, this cannot start: Export endpoint behind a feature flag. ' +
-      'Cheap to undo Compare options D-004 keep',
-  );
-  expect(text).toContain(
+  expect(rows).toEqual([
+    '1 Which identifier should each exported invoice carry? Recommended: Printed invoice number. Cannot be undone D-001 a',
+    '2 What is one row of the export? Recommended: One row per invoice. Costly to undo D-002 a',
+    '3 Re-confirm: Where is the export file produced? ' +
+      'Now recommended: Background job, in place of Inside the web request. ' +
+      'No longer true: No customer has more than 5,000 invoices in a month. Costly to undo D-004 b',
     "4 Do accountants outside the customer's company need to download exports themselves? " +
-      'If they do, exports need a way to share a file with someone who has no account. C-005: your answer',
+      'If they do, exports need a way to share a file with someone who has no account. ' +
+      'Until you answer, the agent assumes: No: only people with an account download exports. C-005: your answer',
+    '5 Review the open pull request: Export endpoint behind a feature flag, about 380 lines',
+  ]);
+});
+
+test('the reasoning behind each ask is folded into its row, one row open at a time', async () => {
+  const markup = markupOf(renderAsksSection(await exampleBoard()));
+
+  expect(markup.match(/<details name="ask">/g)).toHaveLength(4);
+  expect(markup.match(/<article class="decision /g)).toHaveLength(3);
+  expect(markup).not.toContain('<details name="ask" open');
+  expect(measureReadingLoad(markup).openWords).toBeLessThan(170);
+});
+
+test('a pull request open for review is an ask that opens to where to look', async () => {
+  const markup = markupOf(renderAsksSection(await exampleBoard()));
+  const reviewAsk = visibleText(markup.slice(markup.indexOf('id="ask-5"')));
+
+  expect(reviewAsk).toContain(
+    '2. Export endpoint behind a feature flag about 380 lines, #44 The customer filter in src/invoices/exportQuery.ts',
   );
-  expect(markupOf(section).match(/<article class="decision /g)).toHaveLength(3);
+  expect(reviewAsk).not.toContain('Turn invoices into export rows');
+});
+
+test('a decision kept under review offers to keep it when nothing else is advised', () => {
+  const records = buildRecordSet({
+    decisions: [buildTentativeDecision({ reviewBy: '2026-11-30', recommended: 'a' })],
+  });
+  const text = visibleText(renderAsksSection(buildBoard(records, buildProblem(), EXAMPLE_TODAY)));
+
+  expect(text).toContain(
+    '1 Re-confirm: Which format should the export produce? Chosen earlier: Option a. ' +
+      'It was due another look by 2026-11-30. Costly to undo D-001 keep',
+  );
+  expect(text).toEndWith('To answer, reply to the agent: D-001 keep (or b)');
 });
 
 test('the asks section is honest when work is ahead of the confirmation it asks for', () => {
@@ -166,63 +220,86 @@ test('the asks section is honest when work is ahead of the confirmation it asks 
     visibleText(renderAsksSection(buildBoard(records, problem, EXAMPLE_TODAY)));
 
   expect(textFor(withWork)).toContain(
-    'One thing needs you. 1 Confirm the problem is understood ' +
-      'Work has run ahead of this confirmation: 1 of 1 pull requests, about 200 lines, ' +
-      'are under way or written on this reading of the problem. ' +
-      'None has merged, so a correction costs rework on those and no rollback. ' +
-      'See the problem P-001 yes',
+    'One thing needs you. Reply to the agent with the code shown, or in your own words. ' +
+      'Rows open for the reasoning. ' +
+      '1 Is this the right problem to solve? ' +
+      'Work ran ahead of this question: 1 of 1 pull requests are already written or under way. ' +
+      'None has merged, so a correction costs rework, not a rollback. ' +
+      'P-001 yes Finance staff retype invoice totals because there is no export.',
   );
   expect(textFor(buildRecordSet({ problems: [problem] }))).toContain(
-    'Nothing is built until this is confirmed.',
+    'Nothing is built until you confirm it.',
   );
   expect(
     visibleText(renderAsksSection(buildBoard(buildRecordSet(), buildProblem(), EXAMPLE_TODAY))),
-  ).toBe('Needed from you Nothing is waiting on you.');
+  ).toBe('Nothing is waiting on you.');
 });
 
-test('decisions taken are one line each, with the reasons folded away', async () => {
-  const log = renderDecisionLogSection(await exampleBoard());
-  const beforeFold = markupOf(log).slice(0, markupOf(log).indexOf('<details class="fold">'));
+test('one reply accepts what is proposed, leaving out choices that are hard to undo', () => {
+  const problem = buildProblem({ status: 'draft' });
+  const cheap = [buildOption('a'), buildOption('b')];
+  const costly = [buildOption('a', 'costly'), buildOption('b')];
+  const textFor = (decisions: RecordSet['decisions']) =>
+    visibleText(
+      renderAsksSection(
+        buildBoard(buildRecordSet({ problems: [problem], decisions }), problem, EXAMPLE_TODAY),
+      ),
+    );
 
-  expect(visibleText(beforeFold)).toBe(
-    'Decided so far 2 decisions are in force. ' +
-      'The agent took 1 that is easy to undo; overrule it if you disagree. ' +
-      '1 is firm and only you can lift it. ' +
+  expect(
+    textFor([
+      buildOpenDecision({ id: 'D-001', options: cheap, recommended: 'a' }),
+      buildOpenDecision({ id: 'D-002', options: cheap, recommended: 'b' }),
+    ]),
+  ).toEndWith('Agree with all of it? Reply P-001 yes, D-001 a, D-002 b');
+  expect(textFor([buildOpenDecision({ id: 'D-001', options: cheap, recommended: 'a' })])).toContain(
+    'Compare the 2 options side by side',
+  );
+  expect(
+    textFor([
+      buildOpenDecision({ id: 'D-001', options: costly, recommended: 'a' }),
+      buildOpenDecision({ id: 'D-002', options: cheap, recommended: 'b' }),
+    ]),
+  ).toEndWith('Agree with numbers 1 and 3? Reply P-001 yes, D-002 b');
+  expect(
+    textFor([buildOpenDecision({ id: 'D-001', options: costly, recommended: 'a' })]),
+  ).not.toContain('Agree with');
+});
+
+test('the background folds the problem in depth, the decisions taken, and what the work rests on', async () => {
+  const background = renderBackgroundSection(await exampleBoard());
+  const text = visibleText(background);
+
+  expect(measureReadingLoad(markupOf(background)).openWords).toBeLessThan(30);
+  expect(text).toContain('Background The problem in depth Finance staff at customer companies');
+  expect(text).toContain(
+    '2 decisions already taken, 1 by the agent for you to overrule ' +
       'CSV writer Small in-house writer Trivial to undo the agent ' +
       'Exports are scoped to one customer One customer per export Cheap to undo you, firm',
   );
-  expect(visibleText(log)).toContain(
-    'Exports need to be parsed back in, or a second CSV producer appears',
-  );
-  expect(visibleText(log)).not.toContain('Identifier in exported invoices');
-});
-
-test('a long list of decisions taken is folded away whole', () => {
-  const options = [buildOption('a'), buildOption('b')];
-  const records = buildRecordSet({
-    decisions: Array.from({ length: 5 }, (_, index) =>
-      buildTentativeDecision({ id: `D-00${index + 1}`, decidedBy: 'agent', options }),
-    ),
-  });
-  const log = renderDecisionLogSection(buildBoard(records, buildProblem(), EXAMPLE_TODAY));
-  const beforeFold = markupOf(log).slice(0, markupOf(log).indexOf('<details class="fold">'));
-
-  expect(visibleText(beforeFold)).toBe(
-    'Decided so far 5 decisions are in force. The agent took 5 that are easy to undo; overrule any of them.',
-  );
-  expect(visibleText(log)).toContain('The 5 decisions, one line each');
-});
-
-test('reference material is folded away: problems in full and what the work rests on', async () => {
-  const reference = renderReferenceSection(await exampleBoard());
-  const text = visibleText(reference);
-
-  expect(markupOf(reference).match(/<details class="fold">/g)).toHaveLength(2);
-  expect(text).toContain('The problem in full');
+  expect(text).toContain('Exports need to be parsed back in, or a second CSV producer appears');
+  expect(text).not.toContain('Identifier in exported invoices');
   expect(text).toContain('What this rests on: 1 constraint, 2 assumptions, 2 facts');
-  expect(text).toContain('Export-related support tickets fall below 2 a month');
   expect(text).toContain('No customer has more than 5,000 invoices in a month. No longer true');
   expect(text.indexOf('Invoice data, including exported files')).toBeLessThan(
     text.indexOf('Invoices live in one table'),
   );
+});
+
+test('the background leaves the problem in depth to the ask while the problem is unconfirmed', () => {
+  const problem = buildProblem({ status: 'draft' });
+  const records = buildRecordSet({
+    problems: [problem],
+    decisions: [
+      buildTentativeDecision({
+        id: 'D-001',
+        decidedBy: 'agent',
+        options: [buildOption('a'), buildOption('b')],
+      }),
+    ],
+  });
+  const text = visibleText(renderBackgroundSection(buildBoard(records, problem, EXAMPLE_TODAY)));
+
+  expect(text).not.toContain('The problem in depth');
+  expect(text).toContain('1 decision already taken, 1 by the agent for you to overrule');
 });
