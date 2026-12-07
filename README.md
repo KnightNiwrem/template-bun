@@ -30,9 +30,10 @@ pull requests, and measures every pull request against the review budget.
 
 ## Development lifecycle
 
-The template includes a lifecycle for work done with an AI agent. The agent works like an
-independent consultant: it researches, recommends, and builds. You remain the one who decides what
-matters and who verifies the result.
+This repository is the workspace where the development-lifecycle skill and its tools are built.
+The skill is for work done with an AI agent: the agent works like an independent consultant that
+researches, recommends, and builds, while you remain the one who decides what matters and who
+verifies the result.
 
 ### What to expect
 
@@ -49,13 +50,16 @@ matters and who verifies the result.
 
 `bun run dlc board` writes `dlc/board.html`, a single page that needs no server or network:
 
+- **Problem tree**: a problem and the problems that are parts of it, with what waits in each.
 - **Needs you**: every live decision placed by how hard it is to undo, then each waiting decision
-  with its options side by side, the recommendation, and the reply that answers it.
-- **Plan**: the slices in merge order, each drawn against the review budget, with the points where
-  a decision gets harder to change.
-- **What this rests on**: the problem in full, and the facts, assumptions, and constraints behind
-  the work.
-- **Decisions so far**: what was chosen, by whom, and what would reopen it.
+  shown rather than described: a picture of how things would work under each option or a sample of
+  what it produces, a table comparing the options on the same criteria, a grid of where the risks
+  sit, and a timeline of when the choice hardens.
+- **Plan**: a flowchart of the slices in merge order, each sized against the review budget, with a
+  diamond where a slice waits for your answer and a lock where a decision gets harder to change.
+- **What this rests on**: a picture of how things work today and where it hurts, then the
+  problems and the facts, assumptions, and constraints as tables.
+- **Decisions so far**: a table of what was chosen, by whom, and what would reopen it.
 
 Answer a decision by replying with its ID and an option, for example `D-001 a`.
 
@@ -84,6 +88,7 @@ Added and deleted lines both count, tests included. Files marked `linguist-gener
 ### Records
 
 Lifecycle records are YAML files under `dlc/`: `problems/`, `context/`, `decisions/`, and
-`slices/`. Their fields are defined in `src/dlc/records.ts`, and a complete worked example is in
+`slices/`. Besides text they hold what the board draws: diagrams as nodes and links, sample tables,
+and criteria with a rating per option. Their fields are defined in `src/dlc/records.ts`, and a complete worked example is in
 `.agents/skills/development-lifecycle/example`. The agent's instructions for each phase are in the
 [development-lifecycle skill](.agents/skills/development-lifecycle/SKILL.md).

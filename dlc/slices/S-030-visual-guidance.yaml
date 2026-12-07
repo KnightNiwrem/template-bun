@@ -1,10 +1,10 @@
 id: S-030
 title: Skill guidance for visual records
-status: planned
+status: in-review
 problem: P-003
 outcome: The skill tells an agent which visual form suits which information and how to write records for it.
 dependsOn: [S-029]
-estimatedLines: 200
+estimatedLines: 97
 risk: medium
 reviewFocus:
   - "references/decisions.md: the table of which visual to use when."

@@ -10,6 +10,10 @@ A request usually names a solution ("add CSV export"). Ask what it is a solution
 struggling, in which situation, and how anyone knows. Keep the requested solution as one option
 for later; do not let it stand in for the problem.
 
+One statement holds one problem. When a request contains several, write each as its own problem
+and link them with `partOf` to a parent that states only what they have in common. The board draws
+the family as a tree.
+
 ## 2. Gather context yourself
 
 Before asking anything, read what can be read:
@@ -40,6 +44,9 @@ wrong guess would be costly.
 ## 4. Draft the problem
 
 - `statement`: who has which difficulty in which situation. No solution in it.
+- `picture`: how things work today, as a few nodes and links, with `pain: true` where the problem
+  is felt. This is the fastest way for the user to spot a misunderstanding; see the guidance on
+  writing pictures in [decisions.md](decisions.md).
 - `evidence`: what shows the problem is real. If this is empty, say so; it is a finding.
 - `desiredOutcome`: a state of the world, not a feature.
 - `successSignals`: what someone could observe once it is solved. "The feature exists" is not one.
@@ -50,8 +57,8 @@ Leave `status` as `draft`. Only the user accepts a problem.
 
 ## 5. Confirm with the user
 
-Show the board. A draft problem appears there as "Is this the right problem?", followed by the
-questions only the user can answer and the assumptions they should correct.
+Show the board. Draft problems appear there in one table to confirm, a reply per problem, with
+the picture of today, the questions only the user can answer, and the assumptions to correct.
 
 Keep a round to what the user can answer in a few minutes: at most about five items, the most
 consequential first. Do further rounds as answers raise new questions, and stop when another round

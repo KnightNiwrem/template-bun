@@ -38,24 +38,59 @@ Keeping a door open is usually worth a little extra code.
 
 - Two to four options that are really different. Include "defer" or "do nothing" when it is a real
   option.
-- For each option: a one-sentence summary; at most three gains and three costs; risks with
-  likelihood and impact; effort; and its reversal cost with what undoing would involve.
-- `recommended`, with a `rationale` and your `confidence`. Low confidence is acceptable; say what
-  would raise it.
+- `criteria`: the two to five things that matter in this choice, each a short label. Rate every
+  option on every criterion as `strong`, `fair`, or `weak`, with a note of a few words where the
+  rating needs one. The criteria are how the user compares options at a glance, so choose ones on
+  which the options actually differ.
+- For each option: a one-sentence `summary`; `risks` with likelihood and impact; `effort`; and its
+  `reversal` cost with what undoing would involve.
+- `recommended`, with a one-sentence `rationale` and your `confidence`. Low confidence is
+  acceptable; say what would raise it.
 - `restsOn`: the context records that, if they turned out false, would change your recommendation.
 - `appliesTo`: what the decision covers, stated narrowly, so nobody stretches it later to a case it
   never considered.
 - `revisitWhen`: the conditions under which it should be reopened.
+
+## Show it; do not describe it
+
+The user decides from what they can see. A decision that reaches them as paragraphs has not been
+prepared. Give every option something to look at, and pick the form by what needs to be understood:
+
+| What the user needs to see                  | Put in the record                                              | Drawn as                                                  |
+| :------------------------------------------ | :------------------------------------------------------------- | :-------------------------------------------------------- |
+| How things work now and where it hurts      | `picture` on the problem, with `pain: true` on nodes and links | A boxes-and-arrows diagram, painful parts in red          |
+| How things would work under each option     | `today` on the decision and a `picture` on each option         | Stacked diagrams; what is new moves, what goes away fades |
+| What an option concretely produces          | `sample` on each option: a few columns and rows                | Small tables side by side                                 |
+| How the options compare                     | `criteria` and `ratings`                                       | A table with a full, half, or empty ball per cell         |
+| Where the risks sit                         | `risks` with likelihood and impact                             | A likelihood-by-impact grid with a marker per risk        |
+| When the choice stops being cheap to change | `hardensWhen` and `hardensAtSlice`                             | A timeline with a gate                                    |
+| What the decision holds up                  | `reliesOn` on the slices                                       | A diamond in the plan flowchart                           |
+
+Writing pictures:
+
+- Use a picture when the options change structure or flow: which parts exist and what passes
+  between them. Use a sample when they change what someone receives: a file, a screen, a message.
+- Give a node the same `id` in `today` and in every option's picture. The board lines them up and
+  works out by itself what each option adds and removes; draw each option as it would end up.
+- Keep a picture to what the decision is about: three to eight nodes. Label nodes with nouns and
+  links with short verbs. `kind` tells a person or team (`actor`) from a component (`step`), a
+  place data rests (`store`), and something outside your control (`external`).
+- Labels inside drawings and cells have hard length limits, and sentences have budgets that
+  `bun run dlc check` reports. When text runs over, move the idea into a picture, a criterion, or
+  a sample; do not abbreviate it into something cryptic.
+
+`bun run dlc check` warns when a decision put to the user has fewer than two criteria or an option
+with neither a picture nor a sample.
 
 ## Present it
 
 Collect decisions into rounds rather than asking one at a time or unloading twenty. A round is at
 most about five items, costliest to undo first.
 
-Show the board. In the message that accompanies it, write one or two sentences on where things
-stand, then one line per waiting item with your recommendation and the reply that answers it. If a
-decision needs more than a few lines of explanation in chat, the explanation belongs in the record,
-where the board lays it out.
+Show the board, and look at it yourself first: if you would have to read a card to understand it,
+the record needs a better picture, sample, or criterion. In the message that accompanies it, write
+one or two sentences on where things stand, then one line per waiting item with your recommendation
+and the reply that answers it. Do not restate in chat what the board shows.
 
 When the session can only show text, use this compact form for each item:
 
